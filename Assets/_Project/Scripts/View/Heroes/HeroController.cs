@@ -178,9 +178,17 @@ namespace FotF.View.Heroes
                 : _moveInput * hero.moveSpeed * (1f - _statusSlow);
         }
 
+        /// <summary>Бессмертие дебаг режима: урон не проходит.</summary>
+        public bool GodMode { get; set; }
+        public WeaponCatalog Catalog => weapon ? weapon.Catalog : null;
+
+        /// <summary>Дебаг: полные HP, броня, мана.</summary>
+        public void RefillVitals() { Vitals.Init(State, _vitals); }
+
         public void TakeHit(in HitInfo hit)
         {
             if (State.IsDead) return;
+            if (GodMode) return;
             var result = Vitals.ApplyDamage(State, hit.Amount, _vitals);
             if (!result.Blocked && flash) flash.Flash();
             if (!result.Blocked && !result.Killed) ApplyStatuses(hit);

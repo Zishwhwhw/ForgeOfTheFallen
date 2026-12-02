@@ -198,6 +198,9 @@ namespace FotF.View.World
             if (hud) hud.ShowAnnouncement("Открылся портал вниз");
         }
 
+        /// <summary>Дебаг: сразу следующий этаж.</summary>
+        public void DebugNextFloor() => Next();
+
         void Next()
         {
             int next = FloorNumber + 1;
