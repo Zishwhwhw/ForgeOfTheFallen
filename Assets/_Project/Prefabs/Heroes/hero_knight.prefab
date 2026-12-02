@@ -337,6 +337,8 @@ MonoBehaviour:
   statuses: {fileID: 11400000, guid: a1744aa9fe6660d49b8872f55e05a27c, type: 2}
   interactRadius: 1.4
   seed: 12345
+  bombPrefab: {fileID: 5233112164626930508, guid: af93d4e9de4909042b1328a15301afd3, type: 3}
+  bombItem: {fileID: 11400000, guid: 526357ff9db82df40934cd4a5cbba1ab, type: 2}
 --- !u!210 &3385270013259935701
 SortingGroup:
   m_ObjectHideFlags: 0

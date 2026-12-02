@@ -164,6 +164,8 @@
 | price | int ≥0 (калибровать: null) |
 | areaDamage | int ≥0 (необязательно) |
 | breaksSecretWalls | bool (необязательно) |
+| fuseSeconds | число ≥0 (необязательно) |
+| radius | число ≥0 (необязательно) |
 
 Записи (6): `item.potion_hp_small`, `item.potion_hp_big`, `item.potion_mana`, `item.potion_mixed`, `item.bomb`, `item.chest_heart`
 

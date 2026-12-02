@@ -130,6 +130,18 @@ MonoBehaviour:
       kind: 0
       number: 0.1
       text: 
+    - key: secretWeaponChance
+      kind: 0
+      number: 0.5
+      text: 
+    - key: secretGoldMin
+      kind: 0
+      number: 40
+      text: 
+    - key: secretGoldMax
+      kind: 0
+      number: 60
+      text: 
   healing:
     entries:
     - key: afterBossFraction

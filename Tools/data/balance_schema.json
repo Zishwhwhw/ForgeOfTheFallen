@@ -607,6 +607,16 @@
     "breaksSecretWalls": {
      "type": "bool",
      "optional": true
+    },
+    "fuseSeconds": {
+     "type": "number",
+     "min": 0,
+     "optional": true
+    },
+    "radius": {
+     "type": "number",
+     "min": 0,
+     "optional": true
     }
    }
   },

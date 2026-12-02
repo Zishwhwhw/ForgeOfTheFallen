@@ -23,7 +23,6 @@ namespace FotF.View.World
             var L = new FloorLayout();
             foreach (var room in plan.Rooms)
             {
-                if (room.Hidden) continue;                                   // секреты — с бомбами (следующая поставка)
                 var t = pick(room);
                 if (t == null) continue;
                 var sb = t.ShapeBounds;

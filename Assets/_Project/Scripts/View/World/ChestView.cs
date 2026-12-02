@@ -19,6 +19,8 @@ namespace FotF.View.World
         [SerializeField] Vector2Int goldRange = new Vector2Int(10, 25);
         [SerializeField] LootPickupView itemPrefab;
         [SerializeField] WeaponPickupView weaponPrefab;
+        [Tooltip("Сундук секретной комнаты: оружие редкое+ или 40–60 золота")]
+        [SerializeField] bool secret;
 
         bool _opened;
         public bool CanInteract => !_opened;
@@ -33,7 +35,7 @@ namespace FotF.View.World
             else if (body) body.color = new Color(0.7f, 0.7f, 0.7f, 1f);
 
             var runner = FindAnyObjectByType<FloorRunner>();
-            var roll = runner ? runner.RollChest() : new LootRoll { Kind = LootKind.Gold, Amount = Random.Range(goldRange.x, goldRange.y + 1) };
+            var roll = runner ? (secret ? runner.RollSecretChest() : runner.RollChest()) : new LootRoll { Kind = LootKind.Gold, Amount = Random.Range(goldRange.x, goldRange.y + 1) };
             Vector3 drop = transform.position + Vector3.down * 0.9f;
             switch (roll.Kind)
             {

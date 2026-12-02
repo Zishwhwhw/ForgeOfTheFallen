@@ -15,6 +15,10 @@ namespace FotF.Data
         [Tooltip("Урон по области (бомба)")]
         public int areaDamage;
         public bool breaksSecretWalls;
+        [Tooltip("Бомба: задержка взрыва, с")]
+        public float fuseSeconds;
+        [Tooltip("Бомба: радиус взрыва, юниты")]
+        public float radius;
         public Sprite icon;
     }
 }

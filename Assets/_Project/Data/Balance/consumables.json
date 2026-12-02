@@ -38,7 +38,10 @@
       "mana": 0,
       "price": 40,
       "areaDamage": 40,
-      "breaksSecretWalls": true
+      "breaksSecretWalls": true,
+      "fuseSeconds": 1.2,
+      "radius": 2,
+      "_note_bomb": "fuseSeconds, radius — решение 02.12"
     },
     {
       "id": "item.chest_heart",

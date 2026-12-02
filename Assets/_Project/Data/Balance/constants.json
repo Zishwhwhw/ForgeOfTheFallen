@@ -39,7 +39,10 @@
         "rareWeapon": 0.3,
         "weaponCommon": 0.55,
         "weaponRare": 0.35,
-        "weaponEpic": 0.1
+        "weaponEpic": 0.1,
+        "secretWeaponChance": 0.5,
+        "secretGoldMin": 40,
+        "secretGoldMax": 60
       },
       "healing": {
         "afterBossFraction": 0.5,

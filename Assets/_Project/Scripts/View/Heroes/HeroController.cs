@@ -42,7 +42,7 @@ namespace FotF.View.Heroes
         public Team Team => Team.Player;
 
         Rigidbody2D _rb;
-        InputAction _move, _aim, _fire, _dash, _swap, _interact;
+        InputAction _move, _aim, _fire, _dash, _swap, _interact, _bomb;
         readonly System.Collections.Generic.List<Collider2D> _near = new System.Collections.Generic.List<Collider2D>();
 
         /// <summary>Ближайший объект для E (для подсказки в HUD).</summary>
@@ -71,6 +71,7 @@ namespace FotF.View.Heroes
             _move = map.FindAction("Move", true); _aim = map.FindAction("Aim", true);
             _fire = map.FindAction("Fire", true); _dash = map.FindAction("Dash", true); _swap = map.FindAction("Swap", true);
             _interact = map.FindAction("Interact", true);
+            _bomb = map.FindAction("Bomb", false);
         }
 
         void OnEnable() { controls.FindActionMap("Player").Enable(); }
@@ -120,6 +121,7 @@ namespace FotF.View.Heroes
                 return;
             }
 
+            if (_bomb != null && _bomb.WasPressedThisFrame()) DropBomb();
             Focus = FindInteractable();
             if (Focus != null && _interact.WasPressedThisFrame()) Focus.Interact(this);
 
@@ -213,6 +215,19 @@ namespace FotF.View.Heroes
             _dashCfg = new DashConfig(hero.dashCharges + FotF.Logic.Passives.PassiveRules.ExtraDashCharges(State), hero.dashCooldown, hero.dashDuration, hero.dashInvulnerability);
             State.MaxDashCharges = _dashCfg.Charges;
             State.DashCharges = Mathf.Min(State.DashCharges + FotF.Logic.Passives.PassiveRules.ExtraDashCharges(State), State.MaxDashCharges);
+        }
+
+        [Header("Бомба (Docs/design/Бомбы и секреты.md)")]
+        [SerializeField] World.BombView bombPrefab;
+        [SerializeField] ConsumableDefinition bombItem;
+
+        /// <summary>key.bomb: положить бомбу под ноги, если есть в запасе.</summary>
+        public void DropBomb()
+        {
+            if (State.Bombs <= 0 || bombPrefab == null || bombItem == null) return;
+            State.Bombs--;
+            var b = Instantiate(bombPrefab, transform.position, Quaternion.identity);
+            b.Arm(bombItem.areaDamage, bombItem.radius > 0f ? bombItem.radius : 2f, bombItem.fuseSeconds > 0f ? bombItem.fuseSeconds : 1.2f);
         }
 
         /// <summary>Лечение зельем с учётом Берсерка (зелья вдвое слабее).</summary>

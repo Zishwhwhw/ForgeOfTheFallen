@@ -46,6 +46,8 @@ namespace FotF.View.World
         [Header("Префабы")]
         [SerializeField] DoorView doorPrefab;
         [SerializeField] PortalView portalPrefab;
+        [Tooltip("Стена с трещиной перед секретной комнатой")]
+        [SerializeField] SecretWallView secretWallPrefab;
 
         [Header("Сетка (клеток-тайлов на комнату)")]
         [SerializeField] Vector2Int pitch = new Vector2Int(30, 24);
@@ -87,6 +89,20 @@ namespace FotF.View.World
             var roll = FotF.Logic.Loot.ChestLoot.Roll(LootTable(), pool, WeaponsFromChestsThisFloor, _lootRng ?? new SeededRandom(1));
             if (roll.Kind == FotF.Logic.Loot.LootKind.Weapon) WeaponsFromChestsThisFloor++;
             return roll;
+        }
+
+        /// <summary>Сундук секрета: с шансом secretWeaponChance — оружие редкое+, иначе secretGoldMin–Max золота.</summary>
+        public FotF.Logic.Loot.LootRoll RollSecretChest()
+        {
+            var l = constants ? constants.chestLoot : new ValueMap();
+            var rng = _lootRng ?? new SeededRandom(1);
+            if (rng.NextFloat() < l.Number("secretWeaponChance", 0.5f) && catalog)
+            {
+                var pool = new List<WeaponDefinition>();
+                foreach (var w in catalog.weapons) if (w && (w.rarity == Rarity.Rare || w.rarity == Rarity.Epic)) pool.Add(w);
+                if (pool.Count > 0) return new FotF.Logic.Loot.LootRoll { Kind = FotF.Logic.Loot.LootKind.Weapon, ItemId = pool[rng.NextInt(0, pool.Count)].id };
+            }
+            return new FotF.Logic.Loot.LootRoll { Kind = FotF.Logic.Loot.LootKind.Gold, Amount = rng.NextInt(l.Int("secretGoldMin", 40), l.Int("secretGoldMax", 60) + 1) };
         }
 
         public FotF.Logic.Loot.ChestLootTable LootTable()
@@ -141,7 +157,7 @@ namespace FotF.View.World
 
             var layout = _layout = FloorLayout.Compute(Plan, r => Pick(r.Kind, rng), pitch, corridorHalfWidth);
             foreach (var room in Plan.Rooms)
-                if (!room.Hidden && !layout.Rooms.ContainsKey(room)) Debug.LogError($"[Этаж] нет шаблона для {room.Kind}", this);
+                if (!layout.Rooms.ContainsKey(room)) Debug.LogError($"[Этаж] нет шаблона для {room.Kind}", this);
             foreach (var kv in layout.Rooms)
             {
                 var inst = Instantiate(kv.Value.Template, new Vector3(kv.Value.Offset.x, kv.Value.Offset.y, 0f), Quaternion.identity, contentRoot);
@@ -151,7 +167,18 @@ namespace FotF.View.World
             }
             var walk = layout.Walk;
             var doors = new Dictionary<FloorRoom, List<DoorView>>();
-            foreach (var d in layout.Doors) AddDoor(d.Room, d.Position, d.Sideways, doors);
+            foreach (var d in layout.Doors)
+            {
+                // вход в секрет: стена с трещиной на стороне соседней комнаты (GDD п.27)
+                var other = OtherEnd(d);
+                if (other != null && other.Hidden && secretWallPrefab)
+                {
+                    var wall = Instantiate(secretWallPrefab, d.Position, d.Sideways ? Quaternion.Euler(0, 0, 90f) : Quaternion.identity, _rooms[d.Room].transform);
+                    wall.transform.localScale = new Vector3((corridorHalfWidth * 2 + 1), 1f, 1f);
+                    continue;
+                }
+                AddDoor(d.Room, d.Position, d.Sideways, doors);
+            }
 
             var missing = DualGridPainter.Paint(walk, floorMap, collisionMap, tileset);
             if (missing.Count > 0) Debug.LogWarning($"[Этаж] в тайлсете нет тайлов для углов: {string.Join(", ", missing)}", this);
@@ -180,6 +207,21 @@ namespace FotF.View.World
             foreach (var e in encounters)
                 if (e && e.pool == pool && FloorNumber >= e.minFloor && FloorNumber <= e.maxFloor && e.id != "encounter.greybox") fits.Add(e);
             return fits.Count == 0 ? null : fits[rng.NextInt(0, fits.Count)];
+        }
+
+        /// <summary>Комната на другом конце коридора, у которого стоит дверь.</summary>
+        FloorRoom OtherEnd(FloorLayout.Door d)
+        {
+            FloorRoom best = null; float bestD = float.MaxValue;
+            foreach (var i in d.Room.Links)
+            {
+                var o = Plan.Rooms[i];
+                if (!_rooms.ContainsKey(o)) continue;
+                var c = new Vector2(o.Cell.X * pitch.x, o.Cell.Y * pitch.y);
+                float dist = (c - d.Position).sqrMagnitude;
+                if (dist < bestD) { bestD = dist; best = o; }
+            }
+            return best;
         }
 
         RoomTemplate Pick(RoomKind kind, IRandom rng)

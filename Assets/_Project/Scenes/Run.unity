@@ -1123,7 +1123,7 @@ MonoBehaviour:
   - {fileID: 4386166215232624175, guid: d81d9cf65a06f9b459095b6fff80960a, type: 3}
   - {fileID: 406274287532193, guid: 2ad5f091d14ad214f886f3ab1e990689, type: 3}
   - {fileID: 3374684755242903185, guid: cf4936ede415b3b4cba29f7c8df4ac99, type: 3}
-  - {fileID: 4076432007843102488, guid: f0390da69dbd6674bb8c6d0520fa5179, type: 3}
+  - {fileID: 4846197519629526882, guid: f0390da69dbd6674bb8c6d0520fa5179, type: 3}
   catalog: {fileID: 11400000, guid: 26fded2d4a6eafd4b887ccf09a4690fd, type: 2}
   consumables:
   - {fileID: 11400000, guid: 526357ff9db82df40934cd4a5cbba1ab, type: 2}
@@ -1185,6 +1185,7 @@ MonoBehaviour:
   passiveChoice: {fileID: 121660128}
   doorPrefab: {fileID: 7261979767679263933, guid: 5c575d9b89a7fad47b9fbc21afc93834, type: 3}
   portalPrefab: {fileID: 8766208212514861187, guid: 51a5d5726e9d3534b8f5e68a1bfb7132, type: 3}
+  secretWallPrefab: {fileID: 8119123257161123449, guid: 365e65f42249dd74d8c4505b2c4881f2, type: 3}
   pitch: {x: 30, y: 24}
   corridorHalfWidth: 1
   fixedSeed: 0
