@@ -153,6 +153,7 @@
 | penalty | object |
 
 Записи (4): `curse.blood`, `curse.greed`, `curse.darkness`, `curse.haste`
+Есть черновые числа (✏️, см. [[drafts-review]]): `curse.darkness`
 
 ## item — `consumables.json` → `ConsumableDefinition`
 
@@ -249,3 +250,23 @@
 | maxBranches | int ≥0 |
 
 Записи (1): `floor.castle`
+
+## helper — `helpers.json` → `HelperDefinition`
+
+| Поле | Тип |
+|---|---|
+| id | id |
+| nameKey | string |
+| displayName | string |
+| maxHp | int ≥1 |
+| weaponId | ссылка → weapon |
+| damageMultiplier | число ≥0 (калибровать: null) |
+| followMin | число ≥0 (калибровать: null) |
+| followMax | число ≥0 (калибровать: null) |
+| teleportDistance | число ≥0 (калибровать: null) |
+| attackRange | число ≥0 (калибровать: null) |
+| moveSpeed | число ≥0 (калибровать: null) |
+| cageHp | int ≥1 |
+
+Записи (1): `helper.squire`
+Есть черновые числа (✏️, см. [[drafts-review]]): `helper.squire`

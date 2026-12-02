@@ -36,8 +36,9 @@ namespace FotF.View.Enemies
         protected Vector2 ToTarget(out float distance)
         {
             var t = Owner.Target;
-            if (t == null || t.State.IsDead) { distance = float.MaxValue; return Vector2.zero; }
-            Vector2 to = (Vector2)t.transform.position - (Vector2)transform.position;
+            var aim = t != null && !t.State.IsDead ? Owner.AimTarget : null;
+            if (aim == null) { distance = float.MaxValue; return Vector2.zero; }
+            Vector2 to = (Vector2)aim.position - (Vector2)transform.position;
             distance = to.magnitude;
             return to;
         }

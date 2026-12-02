@@ -518,6 +518,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: FotF.View::FotF.View.UI.PassiveChoiceView
   panel: {fileID: 313700221}
+  header: {fileID: 1831170203}
   cards:
   - button: {fileID: 1701653650}
     icon: {fileID: 1004916815}
@@ -1119,9 +1120,9 @@ MonoBehaviour:
   - {fileID: 550710459049807976, guid: 9dc9708aa5ef2b34fbdc92e74aea469a, type: 3}
   - {fileID: 318153830608690273, guid: 4ec5b2968c4cef145bb7a4f2547ade3c, type: 3}
   - {fileID: 2037801911541877925, guid: b55d955645957fc40a148a441c9a7dcf, type: 3}
-  - {fileID: 2250327785936220387, guid: e915398b3c6b4a04d82e4a72bf14d9f1, type: 3}
-  - {fileID: 4386166215232624175, guid: d81d9cf65a06f9b459095b6fff80960a, type: 3}
-  - {fileID: 406274287532193, guid: 2ad5f091d14ad214f886f3ab1e990689, type: 3}
+  - {fileID: 2692619328736397372, guid: e915398b3c6b4a04d82e4a72bf14d9f1, type: 3}
+  - {fileID: 7720925079580393823, guid: d81d9cf65a06f9b459095b6fff80960a, type: 3}
+  - {fileID: 4018774359366291665, guid: 2ad5f091d14ad214f886f3ab1e990689, type: 3}
   - {fileID: 3374684755242903185, guid: cf4936ede415b3b4cba29f7c8df4ac99, type: 3}
   - {fileID: 7000653202505148709, guid: e903bd37973a2de45b6787d813e984ba, type: 3}
   - {fileID: 4846197519629526882, guid: f0390da69dbd6674bb8c6d0520fa5179, type: 3}
@@ -1184,6 +1185,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 56c0760ff76df6e469573bd94dbe50b3, type: 2}
   - {fileID: 11400000, guid: c01949463cd73c14c9c5acce6e41cd2f, type: 2}
   passiveChoice: {fileID: 121660128}
+  curses:
+  - {fileID: 11400000, guid: 705b0aae0efff6e41b61dd52803088a8, type: 2}
+  - {fileID: 11400000, guid: 502dc074dd51bd54e845ac1d2f0a6f06, type: 2}
+  - {fileID: 11400000, guid: 8b494eef62488a84ea4c50e8bad08888, type: 2}
+  - {fileID: 11400000, guid: 2b9eb3bd209929b43a525f07faecbb9f, type: 2}
   golemPrefab: {fileID: 7696216974661731282, guid: 2684d74b99f3b7546af4fb431a3d14f7, type: 3}
   bossHud: {fileID: 1997134896}
   golemFist: {fileID: 11400000, guid: 74ace688795beff4ba91fe2dbdad552f, type: 2}
@@ -1241,9 +1247,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1831170202}
-  - {fileID: 1701653649}
-  - {fileID: 750673181}
-  - {fileID: 793591278}
+  - {fileID: 2022551154}
   m_Father: {fileID: 121660127}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -2481,7 +2485,7 @@ RectTransform:
   - {fileID: 1784326128}
   - {fileID: 87334388}
   - {fileID: 887599782}
-  m_Father: {fileID: 313700222}
+  m_Father: {fileID: 2022551154}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -2741,7 +2745,7 @@ RectTransform:
   - {fileID: 647570194}
   - {fileID: 1132348290}
   - {fileID: 1961749403}
-  m_Father: {fileID: 313700222}
+  m_Father: {fileID: 2022551154}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -4183,7 +4187,7 @@ RectTransform:
   - {fileID: 1004916814}
   - {fileID: 71265019}
   - {fileID: 633712821}
-  m_Father: {fileID: 313700222}
+  m_Father: {fileID: 2022551154}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -4965,6 +4969,71 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2022551153
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2022551154}
+  - component: {fileID: 2022551155}
+  m_Layer: 0
+  m_Name: Cards
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2022551154
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2022551153}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1701653649}
+  - {fileID: 750673181}
+  - {fileID: 793591278}
+  m_Father: {fileID: 313700222}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -10}
+  m_SizeDelta: {x: 600, y: 190}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2022551155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2022551153}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.HorizontalLayoutGroup
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 0
+    m_Bottom: 0
+  m_ChildAlignment: 4
+  m_Spacing: 20
+  m_ChildForceExpandWidth: 0
+  m_ChildForceExpandHeight: 0
+  m_ChildControlWidth: 0
+  m_ChildControlHeight: 0
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
 --- !u!1001 &2051618150
 PrefabInstance:
   m_ObjectHideFlags: 0

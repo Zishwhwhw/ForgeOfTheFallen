@@ -9,8 +9,9 @@ using UnityEngine.UI;
 namespace FotF.View.UI
 {
     /// <summary>
-    /// Выбор пассивки 1 из 3 после этажа (Docs/design/Пассивки.md). Панель и 3 карточки собраны в сцене;
-    /// код только заполняет их. Время на паузе, выбор — клик по карточке или 1/2/3. Пропустить нельзя.
+    /// Экран выбора 1 из N карточек: пассивка после этажа (Docs/design/Пассивки.md), дар фонтана, сделка святилища.
+    /// Панель и карточки собраны в сцене; код только заполняет их. Время на паузе, выбор — клик или 1/2/3.
+    /// Пассивку пропустить нельзя; фонтан и святилище — Esc (отказ).
     /// </summary>
     public sealed class PassiveChoiceView : MonoBehaviour
     {
@@ -23,12 +24,21 @@ namespace FotF.View.UI
             public TextMeshProUGUI description;
         }
 
+        /// <summary>Карточка выбора. Disabled — серая, не выбирается (подпись объясняет почему).</summary>
+        public struct Option
+        {
+            public string Title, Text;
+            public Sprite Icon;
+            public bool Disabled;
+        }
+
         [SerializeField] GameObject panel;
+        [SerializeField] TextMeshProUGUI header;
         [SerializeField] Card[] cards = Array.Empty<Card>();
 
-        List<PassiveInstance> _options;
-        Action<PassiveInstance> _onPick;
-        Func<string, (Sprite icon, string text)> _look;
+        IReadOnlyList<Option> _options;
+        Action<int> _onPick;
+        bool _cancellable;
         float _timeScale = 1f;
 
         public bool IsOpen => panel && panel.activeSelf;
@@ -43,22 +53,35 @@ namespace FotF.View.UI
             }
         }
 
-        /// <summary>Показать варианты. look — иконка и описание по id пассивки.</summary>
+        /// <summary>Пассивки после этажа. look — иконка и описание по id пассивки.</summary>
         public void Show(List<PassiveInstance> options, Func<string, (Sprite icon, string text)> look, Action<PassiveInstance> onPick)
         {
             if (options == null || options.Count == 0) { onPick?.Invoke(null); return; }
-            _options = options; _onPick = onPick; _look = look;
+            var list = new List<Option>();
+            foreach (var p in options)
+            {
+                var (icon, text) = look != null ? look(p.Id) : (null, "");
+                list.Add(new Option { Title = p.DisplayName, Text = text, Icon = icon });
+            }
+            ShowOptions("Выбери пассивку (1 / 2 / 3)", list, false, i => onPick?.Invoke(i >= 0 ? options[i] : null));
+        }
+
+        /// <summary>Общий выбор: onPick(индекс) или onPick(-1) при отказе (Esc, если cancellable).</summary>
+        public void ShowOptions(string headerText, IReadOnlyList<Option> options, bool cancellable, Action<int> onPick)
+        {
+            if (options == null || options.Count == 0) { onPick?.Invoke(-1); return; }
+            _options = options; _onPick = onPick; _cancellable = cancellable;
+            if (header) header.text = headerText;
             for (int i = 0; i < cards.Length; i++)
             {
                 bool has = i < options.Count;
-                if (cards[i].button) cards[i].button.gameObject.SetActive(has);
+                if (cards[i].button) { cards[i].button.gameObject.SetActive(has); if (has) cards[i].button.interactable = !options[i].Disabled; }
                 if (!has) continue;
-                var (icon, text) = look != null ? look(options[i].Id) : (null, "");
-                if (cards[i].icon) { cards[i].icon.sprite = icon; cards[i].icon.enabled = icon != null; }
-                if (cards[i].title) cards[i].title.text = $"{i + 1}. {options[i].DisplayName}";
-                if (cards[i].description) cards[i].description.text = text;
+                if (cards[i].icon) { cards[i].icon.sprite = options[i].Icon; cards[i].icon.enabled = options[i].Icon != null; }
+                if (cards[i].title) cards[i].title.text = $"{i + 1}. {options[i].Title}";
+                if (cards[i].description) cards[i].description.text = options[i].Text;
             }
-            _timeScale = Time.timeScale;
+            if (!IsOpen) _timeScale = Time.timeScale;
             Time.timeScale = 0f;
             if (panel) panel.SetActive(true);
         }
@@ -71,16 +94,22 @@ namespace FotF.View.UI
             if (kb.digit1Key.wasPressedThisFrame) Pick(0);
             else if (kb.digit2Key.wasPressedThisFrame) Pick(1);
             else if (kb.digit3Key.wasPressedThisFrame) Pick(2);
+            else if (_cancellable && kb.escapeKey.wasPressedThisFrame) Close(-1);
         }
 
         public void Pick(int index)
         {
-            if (!IsOpen || _options == null || index < 0 || index >= _options.Count) return;
-            var chosen = _options[index];
-            _options = null;
+            if (!IsOpen || _options == null || index < 0 || index >= _options.Count || _options[index].Disabled) return;
+            Close(index);
+        }
+
+        void Close(int index)
+        {
+            var onPick = _onPick;
+            _options = null; _onPick = null;
             if (panel) panel.SetActive(false);
             Time.timeScale = _timeScale <= 0f ? 1f : _timeScale;
-            _onPick?.Invoke(chosen);
+            onPick?.Invoke(index);
         }
     }
 }

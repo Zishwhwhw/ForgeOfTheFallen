@@ -28,7 +28,7 @@ namespace FotF.EditorTools.Data
         {
             ["weapon"] = "Weapons", ["hero"] = "Heroes", ["enemy"] = "Enemies", ["boss"] = "Bosses",
             ["passive"] = "Passives", ["status"] = "Statuses", ["curse"] = "Curses", ["item"] = "Items",
-            ["constants"] = "Constants", ["fusion"] = "Fusion", ["encounter"] = "Rooms", ["gamefeel"] = "GameFeel", ["floor"] = "Floors",
+            ["constants"] = "Constants", ["fusion"] = "Fusion", ["encounter"] = "Rooms", ["gamefeel"] = "GameFeel", ["floor"] = "Floors", ["helper"] = "Helpers",
         };
 
         public sealed class Report

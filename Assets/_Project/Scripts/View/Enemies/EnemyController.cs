@@ -40,6 +40,8 @@ namespace FotF.View.Enemies
         public EnemyState State { get; } = new EnemyState();
         public Team Team => Team.Enemy;
         public event Action<EnemyController> Died;
+        /// <summary>Любой враг умер (счёт убийств, Сделка крови).</summary>
+        public static event Action<EnemyController> AnyDied;
         /// <summary>Враг породил другого (деление слизня, призыв): комната должна его учесть.</summary>
         public event Action<EnemyController> Spawned;
 
@@ -64,10 +66,10 @@ namespace FotF.View.Enemies
             return child;
         }
 
-        /// <summary>Удар по герою (ближний или особый).</summary>
-        public void HitHero(HeroController hero, int damage, Vector2 dir, Element[] elements = null, float statusChance = 0f)
+        /// <summary>Удар по герою или помощнику (ближний или особый).</summary>
+        public void HitHero(IDamageable hero, int damage, Vector2 dir, Element[] elements = null, float statusChance = 0f)
         {
-            if (hero) hero.TakeHit(new HitInfo(damage, false, dir, 0f, Team.Enemy, elements, statusChance, 0f));
+            if (hero != null && hero.Team == Team.Player) hero.TakeHit(new HitInfo(damage, false, dir, 0f, Team.Enemy, elements, statusChance, 0f));
         }
 
         Rigidbody2D _rb;
@@ -94,6 +96,9 @@ namespace FotF.View.Enemies
 
         public void SetTarget(HeroController hero) => _target = hero;
 
+        /// <summary>Куда бьёт враг: ближайший из героя и помощников (Docs/design/Клетка помощника.md). null — некого.</summary>
+        public Transform AimTarget => FotF.View.Heroes.HelperController.NearestPlayerSide(transform.position, _target);
+
         void Update()
         {
             if (State.IsDead) return;
@@ -102,8 +107,9 @@ namespace FotF.View.Enemies
             if (_disabled) { if (telegraph) telegraph.enabled = false; _desired = Vector2.zero; if (behaviour) behaviour.OnDisabled(); return; }
             if (_target == null) _target = FindAnyObjectByType<HeroController>();
             if (behaviour && behaviour.Tick(Time.deltaTime, out var wish)) { _desired = wish; return; }
-            Vector2 to = _target ? (Vector2)_target.transform.position - (Vector2)transform.position : Vector2.zero;
-            float dist = _target && !_target.State.IsDead ? to.magnitude : float.MaxValue;
+            var aim = _target && !_target.State.IsDead ? AimTarget : null;
+            Vector2 to = aim ? (Vector2)aim.position - (Vector2)transform.position : Vector2.zero;
+            float dist = aim ? to.magnitude : float.MaxValue;
 
             var before = State.Phase;
             var intent = EnemyBrain.Tick(State, _cfg, Time.deltaTime, dist);
@@ -138,9 +144,9 @@ namespace FotF.View.Enemies
             Physics2D.OverlapCircle(transform.position, definition.strikeRadius, filter, _hits);
             foreach (var c in _hits)
             {
-                var hero = c.GetComponentInParent<HeroController>();
-                if (hero == null) continue;
-                Vector2 to = (Vector2)hero.transform.position - (Vector2)transform.position;
+                var hero = c.GetComponentInParent<IDamageable>();
+                if (hero == null || hero.Team != Team.Player) continue;
+                Vector2 to = (Vector2)c.transform.position - (Vector2)transform.position;
                 if (Vector2.Angle(_strikeDir, to) > definition.strikeArcDegrees * 0.5f) continue;
                 float poison = definition.special != null ? definition.special.values.Number("poisonChance", 0f) : 0f;   // крыса: яд 20%
                 hero.TakeHit(new HitInfo(definition.attackDamage, false, to.normalized, 0f, Team.Enemy,
@@ -177,6 +183,7 @@ namespace FotF.View.Enemies
             if (behaviour) behaviour.OnDeath();
             SpreadStatuses();
             DropLoot();
+            AnyDied?.Invoke(this);
             Died?.Invoke(this);                       // труп остаётся до конца этажа (GDD §10.2)
         }
 

@@ -28,7 +28,7 @@ MonoBehaviour:
     values:
       entries:
       - key: multiplier
-        kind: 3
-        number: 0
+        kind: 0
+        number: 0.5
         text: 
   icon: {fileID: 0}

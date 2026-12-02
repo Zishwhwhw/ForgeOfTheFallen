@@ -35,7 +35,7 @@ namespace FotF.View.Enemies
                     _cooldown -= dt; _wobble += dt;
                     float r = Special("orbitRadius", 3f);
                     Vector2 around = new Vector2(Mathf.Cos(_wobble * 1.7f), Mathf.Sin(_wobble * 2.3f)) * r;   // хаотичная орбита
-                    Vector2 goal = (Vector2)Owner.Target.transform.position + around - (Vector2)transform.position;
+                    Vector2 goal = (Vector2)Owner.AimTarget.position + around - (Vector2)transform.position;
                     wish = goal.normalized * Owner.MoveSpeed;
                     Face(wish, "walk");
                     if (_cooldown <= 0f) { _phase = Phase.Windup; _t = 0f; _diveDir = to / dist; }
@@ -67,8 +67,8 @@ namespace FotF.View.Enemies
             Physics2D.OverlapCircle(transform.position, 0.6f, filter, Hits);
             foreach (var c in Hits)
             {
-                var hero = c.GetComponentInParent<HeroController>();
-                if (hero == null) continue;
+                var hero = c.GetComponentInParent<FotF.View.Combat.IDamageable>();
+                if (hero == null || hero.Team != FotF.View.Combat.Team.Player) continue;
                 int dmg = (int)Special("diveDamage", Owner.Definition.attackDamage);
                 float poison = Special("poisonChance", 0f);
                 Owner.HitHero(hero, dmg, _diveDir, poison > 0f ? new[] { Data.Element.Poison } : null, poison);

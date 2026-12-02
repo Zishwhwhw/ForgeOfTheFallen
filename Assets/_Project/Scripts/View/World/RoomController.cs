@@ -62,13 +62,32 @@ namespace FotF.View.World
                     break;
                 case EncounterEvent.Cleared:
                     foreach (var d in doors) d.SetLocked(false);
-                    if (chestPrefab) Instantiate(chestPrefab, chestPoint ? chestPoint.position : transform.position, Quaternion.identity, transform);
+                    SpawnReward();
                     Announce?.Invoke("Комната зачищена");
                     foreach (var loot in GetComponentsInChildren<LootPickupView>()) loot.Magnetize();   // GDD §7.9: сферы притягиваются после зачистки
                     Cleared?.Invoke(this);
                     break;
             }
         }
+
+        /// <summary>Сундук комнаты; Сделка жадности — с шансом вместо него мимик (Docs/design/Проклятия и святилище.md).</summary>
+        void SpawnReward()
+        {
+            if (!chestPrefab) return;
+            Vector3 at = chestPoint ? chestPoint.position : transform.position;
+            float mimicChance = _hero ? FotF.Logic.Curses.CurseRules.MimicChance(_hero.State) : 0f;
+            if (mimicChance > 0f && UnityEngine.Random.value < mimicChance)
+                foreach (var p in enemyPrefabs)
+                    if (p && p.Definition && p.Definition.id == MimicId)
+                    {
+                        var m = Instantiate(p, at, Quaternion.identity, transform);
+                        m.SetTarget(_hero);
+                        return;
+                    }
+            Instantiate(chestPrefab, at, Quaternion.identity, transform);
+        }
+
+        const string MimicId = "enemy.mimic";
 
         void Register(EnemyController e)
         {

@@ -1,0 +1,22 @@
+{
+  "kind": "helper",
+  "version": 1,
+  "_note": "Docs/design/Клетка помощника.md. Помощник из клетки идёт с героем до конца забега",
+  "items": [
+    {
+      "id": "helper.squire",
+      "nameKey": "helper.squire.name",
+      "displayName": "Спасённый оруженосец",
+      "maxHp": 60,
+      "weaponId": "weapon.repeating_crossbow",
+      "damageMultiplier": 0.6,
+      "followMin": 2,
+      "followMax": 4,
+      "teleportDistance": 12,
+      "attackRange": 9,
+      "moveSpeed": 4.5,
+      "cageHp": 30,
+      "_note_draft": "Черновик Claude 02.12: HP 60, урон ×0.6, 2–4 клетки, телепорт 12 — из заметки; attackRange 9, moveSpeed 4.5 (чуть медленнее героя), cageHp 30 — калибровать"
+    }
+  ]
+}

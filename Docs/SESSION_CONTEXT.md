@@ -174,3 +174,14 @@ PixelLab (подписка). Рыцарь X2 (рогатый латунный ш
 - Ловушка Unity: ассеты, загруженные ДО EditorSceneManager.OpenScene, сохраняются в сцену пустыми ссылками — грузить после открытия сцены.
 - Тесты 120/120. Конфиги расширены (structure): constants.merchant, item.fuseSeconds/radius, boss attack radius/speed/spreadDegrees, enemy.golem_shield — по утверждённым заметкам.
 - Дальше (нужны заметки на утверждение): проклятия и святилище, фонтан, клетка помощника, экран итогов, убежище и выбор героя (Маг), пролог, главное меню, локализация. Арт PixelLab — после плейтеста владельца (список в roadmap.md).
+
+### 02.12 (ночь): проклятия и святилище, фонтан, клетка помощника
+- Заметки `Фонтан.md`, `Проклятия и святилище.md`, `Клетка помощника.md` — владелец ответил кнопками: сделки — с алтаря святилища (2 на выбор или очищение), `helpers.json` — да, враги бьют ближайшего (героя или помощника).
+- Экран карточек `PassiveChoiceView` стал общим: `ShowOptions(header, options, cancellable, onPick)` — пассивки, фонтан, святилище; карточки в `Panel/Cards` (HorizontalLayoutGroup, центр), Esc — отказ там, где можно.
+- Проклятия: `Logic/Curses/CurseRules` (Offer/Take/Cleanse и множители), `HeroState.Curses`, `HeroController.AddCurse/RemoveCurse/RecomputeVitals`; кровь — `EnemyController.AnyDied` (+ счёт `HeroState.Kills` для будущего экрана итогов); жадность — мимик вместо сундука в `RoomController.SpawnReward`; тьма — `HeroLightView` + `Light2D` на `hero_knight` (View.asmdef теперь ссылается на `Unity.RenderPipelines.Universal.2D.Runtime`).
+- Фонтан: `FountainView` (исцеление серое при полном HP; крепость — `HeroState.BonusMaxHp`).
+- Помощник: `HelperDefinition` + `helpers.json` (новый вид в схеме), `HelperController` (следует 2–4, телепорт >12, стреляет в ближайшего врага, гибнет без лута, переживает пересборку этажа), `CageView` (слой Enemy, HP 30). Враги целятся через `EnemyController.AimTarget` (ближайший из героя и помощников); `HitHero` принимает `IDamageable`.
+- Префабы: `prop_fountain`, `prop_shrine`, `prop_cage`, `Heroes/npc_helper_squire`; комнаты room_fountain/shrine/cage пересобраны.
+- Проверено в Play: фонтан (лечение, +15, Esc), святилище (2 сделки, очищение), спешка −25 HP, тьма (радиус 7→3.5, общий свет ×0.5), кровь +1 мана, жадность → мимик, клетка ломается на 30, помощник убивает скелета и погибает от него. Тесты 127/127.
+- Ловушка проверки: тестовый враг, поставленный «справа на 3 клетки», может оказаться внутри стены — ставить на линию к герою.
+- Дальше (нужны заметки): экран итогов (счёт убийств уже есть), убежище и выбор героя (Маг), пролог, меню, локализация, перековка и дневник сплавов.

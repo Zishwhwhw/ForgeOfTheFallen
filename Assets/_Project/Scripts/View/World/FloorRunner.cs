@@ -43,6 +43,9 @@ namespace FotF.View.World
         [SerializeField] PassiveDefinition[] passives = System.Array.Empty<PassiveDefinition>();
         [SerializeField] PassiveChoiceView passiveChoice;
 
+        [Header("Проклятия (Docs/design/Проклятия и святилище.md)")]
+        [SerializeField] CurseDefinition[] curses = System.Array.Empty<CurseDefinition>();
+
         [Header("Босс Голем (после последнего этажа)")]
         [SerializeField] GolemController golemPrefab;
         [SerializeField] BossHudView bossHud;
@@ -68,6 +71,33 @@ namespace FotF.View.World
         public event System.Action<FloorRunner> FloorBuilt;
         public WeaponCatalog Catalog => catalog;
         public BalanceConstants Constants => constants;
+        /// <summary>Экран выбора карточек (пассивка, фонтан, святилище).</summary>
+        public PassiveChoiceView Choice => passiveChoice;
+        public HeroController Hero => hero;
+        public IRandom LootRng => _lootRng ?? (_lootRng = new SeededRandom(Seed));
+
+        /// <summary>Все сделки святилища как экземпляры для забега.</summary>
+        public List<FotF.State.CurseInstance> CursePool()
+        {
+            var list = new List<FotF.State.CurseInstance>();
+            foreach (var d in curses) if (d) list.Add(ToInstance(d));
+            return list;
+        }
+
+        public CurseDefinition CurseDef(string id)
+        {
+            foreach (var d in curses) if (d && d.id == id) return d;
+            return null;
+        }
+
+        static FotF.State.CurseInstance ToInstance(CurseDefinition d)
+        {
+            var c = new FotF.State.CurseInstance { Id = d.id, DisplayName = string.IsNullOrEmpty(d.displayName) ? d.id : d.displayName,
+                BonusEffect = d.bonus != null ? d.bonus.effect : null, PenaltyEffect = d.penalty != null ? d.penalty.effect : null };
+            if (d.bonus != null) foreach (var e in d.bonus.values.entries) if (e.kind == ValueMap.Kind.Number) c.BonusValues[e.key] = e.number;
+            if (d.penalty != null) foreach (var e in d.penalty.values.entries) if (e.kind == ValueMap.Kind.Number) c.PenaltyValues[e.key] = e.number;
+            return c;
+        }
 
         /// <summary>Расходники для прилавка торговца (без сердца — оно только из сундука).</summary>
         public List<ConsumableDefinition> ShopItems()

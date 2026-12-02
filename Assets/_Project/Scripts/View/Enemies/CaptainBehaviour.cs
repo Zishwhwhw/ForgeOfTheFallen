@@ -78,10 +78,10 @@ namespace FotF.View.Enemies
             Physics2D.OverlapCircle(transform.position, radius, filter, Hits);
             foreach (var c in Hits)
             {
-                var hero = c.GetComponentInParent<HeroController>();
-                if (hero == null) continue;
+                var hero = c.GetComponentInParent<FotF.View.Combat.IDamageable>();
+                if (hero == null || hero.Team != FotF.View.Combat.Team.Player) continue;
                 int dmg = Random.Range(Owner.Definition.attackDamage, (int)Special("maxDamage", Owner.Definition.attackDamage) + 1);
-                Owner.HitHero(hero, dmg, dir.sqrMagnitude > 0f ? dir : ((Vector2)(hero.transform.position - transform.position)).normalized);
+                Owner.HitHero(hero, dmg, dir.sqrMagnitude > 0f ? dir : ((Vector2)(c.transform.position - transform.position)).normalized);
                 return true;
             }
             return false;

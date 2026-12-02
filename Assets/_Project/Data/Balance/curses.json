@@ -50,9 +50,10 @@
       "penalty": {
         "effect": "LightRadiusMultiplier",
         "values": {
-          "multiplier": null
+          "multiplier": 0.5
         }
-      }
+      },
+      "_note_draft": "Черновик Claude 02.12: свет героя (радиус 7 на префабе) и общий свет ×0.5"
     },
     {
       "id": "curse.haste",

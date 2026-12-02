@@ -872,6 +872,63 @@
      "min": 0
     }
    }
+  },
+  "helper": {
+   "file": "helpers.json",
+   "so": "HelperDefinition",
+   "fields": {
+    "id": {
+     "type": "id"
+    },
+    "nameKey": {
+     "type": "string"
+    },
+    "displayName": {
+     "type": "string"
+    },
+    "maxHp": {
+     "type": "int",
+     "min": 1
+    },
+    "weaponId": {
+     "type": "ref",
+     "to": "weapon"
+    },
+    "damageMultiplier": {
+     "type": "number",
+     "min": 0,
+     "calibrate": true
+    },
+    "followMin": {
+     "type": "number",
+     "min": 0,
+     "calibrate": true
+    },
+    "followMax": {
+     "type": "number",
+     "min": 0,
+     "calibrate": true
+    },
+    "teleportDistance": {
+     "type": "number",
+     "min": 0,
+     "calibrate": true
+    },
+    "attackRange": {
+     "type": "number",
+     "min": 0,
+     "calibrate": true
+    },
+    "moveSpeed": {
+     "type": "number",
+     "min": 0,
+     "calibrate": true
+    },
+    "cageHp": {
+     "type": "int",
+     "min": 1
+    }
+   }
   }
  }
 }

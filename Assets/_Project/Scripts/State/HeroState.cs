@@ -44,6 +44,12 @@ namespace FotF.State
         public bool SwapShotReady;
         /// <summary>Покупок у торговцев в этом забеге (скидка за репутацию).</summary>
         public int ShopPurchases;
+        /// <summary>Проклятия-сделки забега (GDD §7.8).</summary>
+        public readonly System.Collections.Generic.List<CurseInstance> Curses = new System.Collections.Generic.List<CurseInstance>();
+        /// <summary>Прибавка к макс. HP за забег (фонтан «Крепость»).</summary>
+        public int BonusMaxHp;
+        /// <summary>Убийств за забег (экран итогов).</summary>
+        public int Kills;
 
         public bool IsDead => Hp <= 0;
         public bool IsDashing => DashTimeLeft > 0f;
@@ -56,5 +62,13 @@ namespace FotF.State
     {
         public string Id, Effect, DisplayName;
         public System.Collections.Generic.Dictionary<string, float> Values = new System.Collections.Generic.Dictionary<string, float>();
+    }
+
+    /// <summary>Проклятие в забеге: плюс и минус (из CurseDefinition).</summary>
+    public sealed class CurseInstance
+    {
+        public string Id, DisplayName, BonusEffect, PenaltyEffect;
+        public System.Collections.Generic.Dictionary<string, float> BonusValues = new System.Collections.Generic.Dictionary<string, float>();
+        public System.Collections.Generic.Dictionary<string, float> PenaltyValues = new System.Collections.Generic.Dictionary<string, float>();
     }
 }

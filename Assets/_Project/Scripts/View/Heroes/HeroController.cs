@@ -2,6 +2,7 @@ using System;
 using FotF.Data;
 using FotF.Logic;
 using FotF.Logic.Combat;
+using FotF.Logic.Curses;
 using FotF.State;
 using FotF.View.Animation;
 using FotF.View.Combat;
@@ -74,8 +75,17 @@ namespace FotF.View.Heroes
             _bomb = map.FindAction("Bomb", false);
         }
 
-        void OnEnable() { controls.FindActionMap("Player").Enable(); }
-        void OnDisable() { controls.FindActionMap("Player").Disable(); }
+        void OnEnable() { controls.FindActionMap("Player").Enable(); FotF.View.Enemies.EnemyController.AnyDied += OnEnemyDied; }
+        void OnDisable() { controls.FindActionMap("Player").Disable(); FotF.View.Enemies.EnemyController.AnyDied -= OnEnemyDied; }
+
+        /// <summary>Убийство: счёт для итогов; Сделка крови — мана.</summary>
+        void OnEnemyDied(FotF.View.Enemies.EnemyController e)
+        {
+            if (State.IsDead) return;
+            State.Kills++;
+            int mana = CurseRules.ManaPerKill(State);
+            if (mana > 0) Vitals.AddMana(State, mana);
+        }
 
         /// <summary>Положить экземпляр в слот (null — очистить).</summary>
         public void SetSlot(int slot, WeaponInstance w)
@@ -179,12 +189,14 @@ namespace FotF.View.Heroes
             if (State.IsDead) { _rb.linearVelocity = Vector2.zero; return; }
             _rb.linearVelocity = State.IsDashing
                 ? _dashDir * (hero.dashDistance / Mathf.Max(0.01f, hero.dashDuration))
-                : _moveInput * hero.moveSpeed * (1f - _statusSlow);
+                : _moveInput * hero.moveSpeed * CurseRules.SpeedMultiplier(State) * (1f - _statusSlow);
         }
 
         /// <summary>Статы атаки; Бережливость — шанс выстрела без маны.</summary>
         WeaponStats Stats(WeaponInstance w) =>
-            new WeaponStats(w.Damage, w.AttacksPerSecond, w.ManaCost > 0 && FotF.Logic.Passives.PassiveRules.FreeShot(State, _rng) ? 0 : w.ManaCost, w.CritChance);
+            new WeaponStats(w.Damage, w.AttacksPerSecond * CurseRules.SpeedMultiplier(State),
+                w.ManaCost > 0 && FotF.Logic.Passives.PassiveRules.FreeShot(State, _rng) ? 0 : w.ManaCost,
+                Mathf.Clamp01(w.CritChance + CurseRules.CritBonus(State)));
 
         /// <summary>Баффы пассивок на эту атаку; одноразовые (крит после рывка, двойной выстрел после смены) расходуются.</summary>
         AttackBuff ConsumeBuff(WeaponInstance w)
@@ -206,15 +218,52 @@ namespace FotF.View.Heroes
         {
             if (p == null || FotF.Logic.Passives.PassiveRules.Has(State, p.Effect)) return;
             State.Passives.Add(p);
-            var (maxHp, maxArmor, delay) = FotF.Logic.Passives.PassiveRules.Vitals(State, hero.maxHp, hero.maxArmor, hero.armorRegenDelay);
             float hpFrac = State.MaxHp > 0 ? (float)State.Hp / State.MaxHp : 1f;
-            _vitals = new VitalsConfig(maxHp, maxArmor, hero.maxMana, delay, hero.armorRegenPerSecond);
-            State.MaxHp = maxHp; State.MaxArmor = maxArmor;
-            State.Hp = Mathf.Clamp(Mathf.RoundToInt(maxHp * hpFrac), 1, maxHp);
-            State.Armor = Mathf.Min(State.Armor, maxArmor);
+            RecomputeVitals();
+            State.Hp = Mathf.Clamp(Mathf.RoundToInt(State.MaxHp * hpFrac), 1, State.MaxHp);
             _dashCfg = new DashConfig(hero.dashCharges + FotF.Logic.Passives.PassiveRules.ExtraDashCharges(State), hero.dashCooldown, hero.dashDuration, hero.dashInvulnerability);
             State.MaxDashCharges = _dashCfg.Charges;
             State.DashCharges = Mathf.Min(State.DashCharges + FotF.Logic.Passives.PassiveRules.ExtraDashCharges(State), State.MaxDashCharges);
+        }
+
+        /// <summary>
+        /// Макс. HP и броня из пассивок, фонтана и проклятий. HP не лечит: только срезает до нового максимума.
+        /// </summary>
+        void RecomputeVitals()
+        {
+            var (maxHp, maxArmor, delay) = FotF.Logic.Passives.PassiveRules.Vitals(State, hero.maxHp, hero.maxArmor, hero.armorRegenDelay);
+            if (!FotF.Logic.Passives.PassiveRules.Has(State, FotF.Logic.Passives.PassiveRules.IronVow))   // Железный обет держит HP = 1
+                maxHp = Mathf.Max(1, maxHp + State.BonusMaxHp + CurseRules.MaxHpFlat(State));
+            _vitals = new VitalsConfig(maxHp, maxArmor, hero.maxMana, delay, hero.armorRegenPerSecond);
+            State.MaxHp = maxHp; State.MaxArmor = maxArmor;
+            State.Hp = Mathf.Clamp(State.Hp, 1, maxHp);
+            State.Armor = Mathf.Min(State.Armor, maxArmor);
+        }
+
+        /// <summary>Фонтан «Исцеление»: HP до максимума.</summary>
+        public void HealFull() { if (!State.IsDead) State.Hp = State.MaxHp; }
+
+        /// <summary>Фонтан «Крепость»: +amount к макс. HP, новые HP приходят полными.</summary>
+        public void AddMaxHp(int amount)
+        {
+            State.BonusMaxHp += amount;
+            int before = State.MaxHp;
+            RecomputeVitals();
+            State.Hp = Mathf.Min(State.MaxHp, State.Hp + Mathf.Max(0, State.MaxHp - before));
+        }
+
+        /// <summary>Взять сделку святилища (Docs/design/Проклятия и святилище.md).</summary>
+        public void AddCurse(CurseInstance c)
+        {
+            if (!CurseRules.Take(State, c)) return;
+            RecomputeVitals();
+        }
+
+        /// <summary>Очищение: снять сделку вместе с плюсом. Максимум HP возвращается, но не лечит.</summary>
+        public void RemoveCurse(string id)
+        {
+            if (!CurseRules.Cleanse(State, id)) return;
+            RecomputeVitals();
         }
 
         [Header("Бомба (Docs/design/Бомбы и секреты.md)")]
@@ -231,7 +280,7 @@ namespace FotF.View.Heroes
         }
 
         /// <summary>Лечение зельем с учётом Берсерка (зелья вдвое слабее).</summary>
-        public void HealFromPotion(int amount) => Vitals.Heal(State, Mathf.RoundToInt(amount * FotF.Logic.Passives.PassiveRules.PotionHealMultiplier(State)));
+        public void HealFromPotion(int amount) => Vitals.Heal(State, Mathf.RoundToInt(amount * FotF.Logic.Passives.PassiveRules.PotionHealMultiplier(State) * CurseRules.PotionHealMultiplier(State)));
 
         /// <summary>Бессмертие дебаг режима: урон не проходит.</summary>
         public bool GodMode { get; set; }
@@ -292,7 +341,7 @@ namespace FotF.View.Heroes
         }
 
         /// <summary>Золото; Жадность — +50%.</summary>
-        public void AddGold(int amount) => State.Gold += Mathf.Max(0, Mathf.RoundToInt(amount * FotF.Logic.Passives.PassiveRules.GoldMultiplier(State)));
+        public void AddGold(int amount) => State.Gold += Mathf.Max(0, Mathf.RoundToInt(amount * FotF.Logic.Passives.PassiveRules.GoldMultiplier(State) * CurseRules.GoldMultiplier(State)));
 
         World.IInteractable FindInteractable()
         {
