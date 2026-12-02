@@ -12,6 +12,8 @@ namespace FotF.Data
         [Tooltip("Имя эффекта, который реализует код")]
         public string effect;
         public ValueMap values = new ValueMap();
+        [Tooltip("Текст карточки выбора (до локализации, RU)")]
+        [TextArea] public string description;
         public Sprite icon;
     }
 }

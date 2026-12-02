@@ -137,10 +137,14 @@ namespace FotF.View.Heroes
             {
                 WeaponAttack.Swap(State);
                 ChargeSeconds = 0f;
+                if (FotF.Logic.Passives.PassiveRules.Has(State, FotF.Logic.Passives.PassiveRules.DoubleHolster)) State.SwapShotReady = true;   // Двойная кобура
                 weapon.Show(State.ActiveWeapon.Instance);
             }
             if (_dash.WasPressedThisFrame() && Dash.TryStart(State, _dashCfg))
+            {
                 _dashDir = _moveInput.sqrMagnitude > 0.01f ? _moveInput.normalized : _aimDir;
+                if (FotF.Logic.Passives.PassiveRules.Has(State, FotF.Logic.Passives.PassiveRules.CritAfterDash)) State.CritReady = true;          // Тень рывка
+            }
 
             foreach (var slot in State.Weapons) WeaponSpecials.Tick(slot.Instance, dt);
             var w = State.ActiveWeapon.Instance;
@@ -151,18 +155,16 @@ namespace FotF.View.Heroes
                 if (_fire.IsPressed() && !State.IsDashing) ChargeSeconds += dt;
                 else if (ChargeSeconds > 0f)
                 {
-                    var stats = new WeaponStats(w.Damage, w.AttacksPerSecond, w.ManaCost, w.CritChance);
-                    if (WeaponAttack.TryAttack(State, State.ActiveWeapon, stats) == WeaponAttack.Result.Fired)
-                        weapon.Attack(_aimDir, Team, _rng, ChargeSeconds);
+                    if (WeaponAttack.TryAttack(State, State.ActiveWeapon, Stats(w)) == WeaponAttack.Result.Fired)
+                        weapon.Attack(_aimDir, Team, _rng, ChargeSeconds, ConsumeBuff(w));
                     ChargeSeconds = 0f;
                 }
             }
             else if (w != null && _fire.IsPressed() && !State.IsDashing && WeaponSpecials.CanFire(w))
             {
-                var stats = new WeaponStats(w.Damage, w.AttacksPerSecond, w.ManaCost, w.CritChance);
-                if (WeaponAttack.TryAttack(State, State.ActiveWeapon, stats) == WeaponAttack.Result.Fired)
+                if (WeaponAttack.TryAttack(State, State.ActiveWeapon, Stats(w)) == WeaponAttack.Result.Fired)
                 {
-                    weapon.Attack(_aimDir, Team, _rng);
+                    weapon.Attack(_aimDir, Team, _rng, -1f, ConsumeBuff(w));
                     WeaponSpecials.OnFired(w);
                 }
             }
@@ -177,6 +179,44 @@ namespace FotF.View.Heroes
                 ? _dashDir * (hero.dashDistance / Mathf.Max(0.01f, hero.dashDuration))
                 : _moveInput * hero.moveSpeed * (1f - _statusSlow);
         }
+
+        /// <summary>Статы атаки; Бережливость — шанс выстрела без маны.</summary>
+        WeaponStats Stats(WeaponInstance w) =>
+            new WeaponStats(w.Damage, w.AttacksPerSecond, w.ManaCost > 0 && FotF.Logic.Passives.PassiveRules.FreeShot(State, _rng) ? 0 : w.ManaCost, w.CritChance);
+
+        /// <summary>Баффы пассивок на эту атаку; одноразовые (крит после рывка, двойной выстрел после смены) расходуются.</summary>
+        AttackBuff ConsumeBuff(WeaponInstance w)
+        {
+            var b = new AttackBuff
+            {
+                DamageMultiplier = FotF.Logic.Passives.PassiveRules.DamageMultiplier(State) * (State.SwapShotReady ? FotF.Logic.Passives.PassiveRules.FirstShotAfterSwap(State) : 1f),
+                ForceCrit = State.CritReady,
+                ExtraPierce = FotF.Logic.Passives.PassiveRules.ExtraPierce(State, w.Family),
+                Bounces = FotF.Logic.Passives.PassiveRules.Bounces(State, w.Family),
+                ReflectProjectiles = FotF.Logic.Passives.PassiveRules.Has(State, FotF.Logic.Passives.PassiveRules.MeleeReflects),
+            };
+            State.CritReady = false; State.SwapShotReady = false;
+            return b;
+        }
+
+        /// <summary>Взять пассивку (выбор после этажа): пересчитать HP/броню и заряды рывка.</summary>
+        public void AddPassive(PassiveInstance p)
+        {
+            if (p == null || FotF.Logic.Passives.PassiveRules.Has(State, p.Effect)) return;
+            State.Passives.Add(p);
+            var (maxHp, maxArmor, delay) = FotF.Logic.Passives.PassiveRules.Vitals(State, hero.maxHp, hero.maxArmor, hero.armorRegenDelay);
+            float hpFrac = State.MaxHp > 0 ? (float)State.Hp / State.MaxHp : 1f;
+            _vitals = new VitalsConfig(maxHp, maxArmor, hero.maxMana, delay, hero.armorRegenPerSecond);
+            State.MaxHp = maxHp; State.MaxArmor = maxArmor;
+            State.Hp = Mathf.Clamp(Mathf.RoundToInt(maxHp * hpFrac), 1, maxHp);
+            State.Armor = Mathf.Min(State.Armor, maxArmor);
+            _dashCfg = new DashConfig(hero.dashCharges + FotF.Logic.Passives.PassiveRules.ExtraDashCharges(State), hero.dashCooldown, hero.dashDuration, hero.dashInvulnerability);
+            State.MaxDashCharges = _dashCfg.Charges;
+            State.DashCharges = Mathf.Min(State.DashCharges + FotF.Logic.Passives.PassiveRules.ExtraDashCharges(State), State.MaxDashCharges);
+        }
+
+        /// <summary>Лечение зельем с учётом Берсерка (зелья вдвое слабее).</summary>
+        public void HealFromPotion(int amount) => Vitals.Heal(State, Mathf.RoundToInt(amount * FotF.Logic.Passives.PassiveRules.PotionHealMultiplier(State)));
 
         /// <summary>Бессмертие дебаг режима: урон не проходит.</summary>
         public bool GodMode { get; set; }
@@ -232,11 +272,12 @@ namespace FotF.View.Heroes
             if (hit.Elements == null || hit.StatusChance <= 0f || statuses == null) return;
             if (_statusConfigs == null) _statusConfigs = Combat.StatusConfigs.From(statuses);
             foreach (var e in hit.Elements)
-                if (FotF.Logic.Status.StatusEffects.Exists(_statusConfigs, e) && _rng.NextFloat() < hit.StatusChance)
+                if (FotF.Logic.Status.StatusEffects.Exists(_statusConfigs, e) && !FotF.Logic.Passives.PassiveRules.ImmuneTo(State, e) && _rng.NextFloat() < hit.StatusChance)
                     FotF.Logic.Status.StatusEffects.Apply(Statuses, FotF.Logic.Status.StatusEffects.ConfigFor(_statusConfigs, e));
         }
 
-        public void AddGold(int amount) => State.Gold += Mathf.Max(0, amount);
+        /// <summary>Золото; Жадность — +50%.</summary>
+        public void AddGold(int amount) => State.Gold += Mathf.Max(0, Mathf.RoundToInt(amount * FotF.Logic.Passives.PassiveRules.GoldMultiplier(State)));
 
         World.IInteractable FindInteractable()
         {

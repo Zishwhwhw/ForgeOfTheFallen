@@ -26,4 +26,5 @@ MonoBehaviour:
       kind: 0
       number: 0.3
       text: 
-  icon: {fileID: 0}
+  description: "+40% \u0443\u0440\u043E\u043D\u0430, \u221230% \u043C\u0430\u043A\u0441. HP"
+  icon: {fileID: -9132378585795006267, guid: f865d40e4c8ac914db39ec053b0379f9, type: 3}

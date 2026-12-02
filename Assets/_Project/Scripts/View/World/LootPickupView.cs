@@ -49,7 +49,8 @@ namespace FotF.View.World
             if (_hero == null || _hero.State.IsDead) return;
             Vector3 to = _hero.transform.position + Vector3.up * 0.4f - transform.position;
             float d = to.magnitude;
-            if (_magnet || d < attractRadius) transform.position += to.normalized * Mathf.Min(d, magnetSpeed * Time.deltaTime);
+            bool magnetPassive = FotF.Logic.Passives.PassiveRules.Has(_hero.State, FotF.Logic.Passives.PassiveRules.Magnet);   // Магнит: летят сразу
+            if (_magnet || magnetPassive || d < attractRadius) transform.position += to.normalized * Mathf.Min(d, magnetSpeed * Time.deltaTime);
             if (d < pickupRadius) Collect(_hero);
         }
 
@@ -57,7 +58,7 @@ namespace FotF.View.World
         {
             _taken = true;
             if (kind == Kind.Gold) hero.AddGold(_amount);
-            else if (kind == Kind.Mana) Vitals.AddMana(hero.State, _amount);
+            else if (kind == Kind.Mana) Vitals.AddMana(hero.State, UnityEngine.Mathf.RoundToInt(_amount * FotF.Logic.Passives.PassiveRules.ManaOrbMultiplier(hero.State)));
             Destroy(gameObject);
         }
 
@@ -68,7 +69,7 @@ namespace FotF.View.World
             if (_item.id == "item.bomb") hero.State.Bombs++;
             else
             {
-                Vitals.Heal(hero.State, _item.heal);
+                hero.HealFromPotion(_item.heal);
                 Vitals.AddMana(hero.State, _item.mana);
             }
             if (floatingTextPrefab && _item.heal > 0) Instantiate(floatingTextPrefab, transform.position + Vector3.up, Quaternion.identity).Show(_item.heal, false);

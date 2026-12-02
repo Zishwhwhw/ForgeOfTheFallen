@@ -26,4 +26,5 @@ MonoBehaviour:
       kind: 0
       number: 0.5
       text: 
-  icon: {fileID: 0}
+  description: "\u0427\u0435\u043C \u043C\u0435\u043D\u044C\u0448\u0435 HP, \u0442\u0435\u043C \u0431\u043E\u043B\u044C\u0448\u0435 \u0443\u0440\u043E\u043D\u0430 (\u0434\u043E +60%); \u0437\u0435\u043B\u044C\u044F \u043B\u0435\u0447\u0430\u0442 \u0432\u0434\u0432\u043E\u0435 \u0441\u043B\u0430\u0431\u0435\u0435"
+  icon: {fileID: -5218090074095220193, guid: b9494983232b36c46a2fdbe59cd6c7ca, type: 3}

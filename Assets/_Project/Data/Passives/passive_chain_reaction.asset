@@ -18,4 +18,5 @@ MonoBehaviour:
   effect: StatusSpreadOnDeath
   values:
     entries: []
-  icon: {fileID: 0}
+  description: "\u0412\u0440\u0430\u0433, \u0443\u043C\u0435\u0440\u0448\u0438\u0439 \u043F\u043E\u0434 \u0441\u0442\u0430\u0442\u0443\u0441\u043E\u043C, \u043F\u0435\u0440\u0435\u0434\u0430\u0451\u0442 \u0435\u0433\u043E \u0431\u043B\u0438\u0436\u0430\u0439\u0448\u0435\u043C\u0443"
+  icon: {fileID: 8937620752574598686, guid: 3dd1dbd7184e7944aa56885fb402b213, type: 3}

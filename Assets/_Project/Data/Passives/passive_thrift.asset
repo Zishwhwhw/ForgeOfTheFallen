@@ -22,4 +22,5 @@ MonoBehaviour:
       kind: 0
       number: 0.25
       text: 
-  icon: {fileID: 0}
+  description: "25% \u0448\u0430\u043D\u0441 \u043D\u0435 \u043F\u043E\u0442\u0440\u0430\u0442\u0438\u0442\u044C \u043C\u0430\u043D\u0443"
+  icon: {fileID: 1797051049479257925, guid: 9e1b28fecc6498547bf90368b068bb54, type: 3}

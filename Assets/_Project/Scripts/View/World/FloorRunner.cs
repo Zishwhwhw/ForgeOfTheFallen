@@ -39,6 +39,10 @@ namespace FotF.View.World
         [SerializeField] TerrainTileset tileset;
         [SerializeField] Transform contentRoot;
 
+        [Header("Пассивки (выбор 1 из 3 после этажа)")]
+        [SerializeField] PassiveDefinition[] passives = System.Array.Empty<PassiveDefinition>();
+        [SerializeField] PassiveChoiceView passiveChoice;
+
         [Header("Префабы")]
         [SerializeField] DoorView doorPrefab;
         [SerializeField] PortalView portalPrefab;
@@ -194,8 +198,38 @@ namespace FotF.View.World
             foreach (var kv in _rooms) if (kv.Value.fight == room) { t = kv.Value; PortalRoom = kv.Key; }
             var at = t && t.portalPoint ? t.portalPoint.position : room.transform.position;
             _portal = Instantiate(portalPrefab, at, Quaternion.identity, contentRoot);
-            _portal.Used += _ => Next();
+            _portal.Used += _ => OfferPassiveThenNext();
             if (hud) hud.ShowAnnouncement("Открылся портал вниз");
+        }
+
+        /// <summary>После этажа — пассивка 1 из 3 (Docs/design/Пассивки.md), потом следующий этаж.</summary>
+        void OfferPassiveThenNext()
+        {
+            if (passiveChoice == null || passives.Length == 0) { Next(); return; }
+            var pool = new List<FotF.State.PassiveInstance>();
+            foreach (var p in passives) if (p) pool.Add(ToInstance(p));
+            int count = constants ? constants.passiveChoicesPerFloor : 3;
+            var offer = FotF.Logic.Passives.PassiveRules.Offer(pool, hero.State, count, false, _lootRng ?? new SeededRandom(Seed));
+            passiveChoice.Show(offer, Look, chosen =>
+            {
+                hero.AddPassive(chosen);
+                if (chosen != null && hud) hud.ShowAnnouncement("Пассивка: " + chosen.DisplayName);
+                Next();
+            });
+        }
+
+        (Sprite, string) Look(string id)
+        {
+            foreach (var p in passives) if (p && p.id == id) return (p.icon, p.description);
+            return (null, "");
+        }
+
+        static FotF.State.PassiveInstance ToInstance(PassiveDefinition d)
+        {
+            var p = new FotF.State.PassiveInstance { Id = d.id, Effect = d.effect, DisplayName = string.IsNullOrEmpty(d.displayName) ? d.id : d.displayName };
+            foreach (var e in d.values.entries)
+                if (e.kind == ValueMap.Kind.Number || e.kind == ValueMap.Kind.Bool) p.Values[e.key] = e.number;
+            return p;
         }
 
         /// <summary>Дебаг: сразу следующий этаж.</summary>

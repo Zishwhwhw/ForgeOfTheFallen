@@ -14,6 +14,7 @@ namespace FotF.View.Combat
         public float Knockback;              // отбрасывание попаданием
         public float KnockbackMaxDistance;   // 0 — всегда; иначе только вблизи (обрез)
         public System.Action<Vector3> OnImpact; // попадание в цель (химера лучник + культист)
+        public int Bounces;                  // рикошеты от стен (пассивки)
     }
 
     /// <summary>Снаряд: летит прямо (или доворачивает к врагу), попадает в IDamageable другой команды, гаснет о стену или по времени.</summary>
@@ -65,7 +66,7 @@ namespace FotF.View.Combat
 
         void OnTriggerEnter2D(Collider2D other)
         {
-            if (((1 << other.gameObject.layer) & wallMask) != 0) { Explode(); Destroy(gameObject); return; }
+            if (((1 << other.gameObject.layer) & wallMask) != 0) { if (_mods.Bounces > 0 && Bounce()) return; Explode(); Destroy(gameObject); return; }
             var target = other.GetComponentInParent<IDamageable>();
             if (target == null || target.Team == _hit.Source || !_hitAlready.Add(target)) return;
             bool close = _mods.KnockbackMaxDistance <= 0f || (transform.position - _origin).magnitude <= _mods.KnockbackMaxDistance;
@@ -75,6 +76,36 @@ namespace FotF.View.Combat
             if (_mods.Pierce > 0) { _mods.Pierce--; return; }
             Explode();
             Destroy(gameObject);
+        }
+
+        public Team Team => _hit.Source;
+        public Vector2 Velocity => _body ? _body.linearVelocity : Vector2.zero;
+
+        /// <summary>Отражение ближним ударом: снаряд меняет команду и летит обратно.</summary>
+        public void Reflect(Team newTeam, Vector2 dir)
+        {
+            _hit = new HitInfo(_hit.Amount, _hit.IsCrit, dir, _hit.StunSeconds, newTeam, _hit.Elements, _hit.StatusChance, _hit.Knockback, true);
+            _hitAlready.Clear();
+            _body.linearVelocity = dir * _speed;
+            transform.right = dir;
+            _lifeLeft = Mathf.Max(_lifeLeft, 1f);
+        }
+
+        /// <summary>Рикошет от стены: нормаль — лучом назад по ходу снаряда.</summary>
+        bool Bounce()
+        {
+            Vector2 v = _body.linearVelocity;
+            if (v.sqrMagnitude < 0.0001f) return false;
+            Vector2 back = (Vector2)transform.position - v.normalized * 0.5f;
+            var hit = Physics2D.Raycast(back, v.normalized, 1f, wallMask);
+            Vector2 n = hit.collider ? hit.normal : -v.normalized;
+            Vector2 r = Vector2.Reflect(v, n);
+            _body.linearVelocity = r;
+            transform.right = r;
+            transform.position = (Vector3)(hit.collider ? hit.point + n * 0.1f : back);
+            _mods.Bounces--;
+            _hitAlready.Clear();
+            return true;
         }
 
         /// <summary>Цепная молния: прыгает к ближайшим другим врагам в радиусе (посох грозы).</summary>

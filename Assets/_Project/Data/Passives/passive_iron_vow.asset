@@ -30,4 +30,5 @@ MonoBehaviour:
       kind: 0
       number: 1.5
       text: 
-  icon: {fileID: 0}
+  description: "HP = 1, \u0431\u0440\u043E\u043D\u044F \xD72, \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0435 \u0431\u0440\u043E\u043D\u0438 \u0437\u0430 1.5 \u0441"
+  icon: {fileID: 4993424885379189612, guid: c1daddead6a498e42bed781874b0eea3, type: 3}

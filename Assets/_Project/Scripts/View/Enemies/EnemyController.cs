@@ -175,6 +175,7 @@ namespace FotF.View.Enemies
             else if (body) body.Play("death", true);
             HitStop.Request(deathView && deathView.Feel ? deathView.Feel.killMicroPauseSeconds : 0.025f); // микропауза на убийстве
             if (behaviour) behaviour.OnDeath();
+            SpreadStatuses();
             DropLoot();
             Died?.Invoke(this);                       // труп остаётся до конца этажа (GDD §10.2)
         }
@@ -215,6 +216,22 @@ namespace FotF.View.Enemies
                     _ => c,
                 };
             _bodyRenderer.color = c;
+        }
+
+        /// <summary>Цепная реакция: враг, умерший под статусом, передаёт его ближайшему (пассивка героя).</summary>
+        void SpreadStatuses()
+        {
+            if (_target == null || State.Statuses.Count == 0 || _statusConfigs == null || !FotF.Logic.Passives.PassiveRules.Has(_target.State, FotF.Logic.Passives.PassiveRules.StatusSpread)) return;
+            EnemyController best = null; float bestD = 5f * 5f;
+            foreach (var e in FindObjectsByType<EnemyController>(FindObjectsInactive.Exclude))
+            {
+                if (e == this || e.State.IsDead) continue;
+                float d = ((Vector2)(e.transform.position - transform.position)).sqrMagnitude;
+                if (d < bestD) { bestD = d; best = e; }
+            }
+            if (best == null) return;
+            foreach (var st in State.Statuses)
+                FotF.Logic.Status.StatusEffects.Apply(best.State, FotF.Logic.Status.StatusEffects.ConfigFor(_statusConfigs, st.Element), _statusRng);
         }
 
         void DropLoot()

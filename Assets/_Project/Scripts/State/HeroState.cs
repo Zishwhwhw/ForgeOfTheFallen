@@ -36,10 +36,23 @@ namespace FotF.State
 
         public readonly WeaponSlotState[] Weapons = { new WeaponSlotState(), new WeaponSlotState() };
         public int ActiveSlot;
+        /// <summary>Пассивки забега (GDD §7.2).</summary>
+        public readonly System.Collections.Generic.List<PassiveInstance> Passives = new System.Collections.Generic.List<PassiveInstance>();
+        /// <summary>Тень рывка: следующая атака — крит.</summary>
+        public bool CritReady;
+        /// <summary>Двойная кобура: первый выстрел после смены.</summary>
+        public bool SwapShotReady;
 
         public bool IsDead => Hp <= 0;
         public bool IsDashing => DashTimeLeft > 0f;
         public bool IsInvulnerable => InvulnerableLeft > 0f;
         public WeaponSlotState ActiveWeapon => Weapons[ActiveSlot];
+    }
+
+    /// <summary>Пассивка в забеге: id, эффект и числа (из PassiveDefinition).</summary>
+    public sealed class PassiveInstance
+    {
+        public string Id, Effect, DisplayName;
+        public System.Collections.Generic.Dictionary<string, float> Values = new System.Collections.Generic.Dictionary<string, float>();
     }
 }

@@ -140,13 +140,22 @@ namespace FotF.View.Combat
 
         float _pivotHeight;
         Vector2 _lastAim = Vector2.right;
+        AttackBuff _buff = AttackBuff.None;
+
+        HitRoll Roll(int baseDamage, IRandom rng)
+        {
+            var r = WeaponAttack.RollDamage(Mathf.RoundToInt(baseDamage * _buff.DamageMultiplier), _buff.ForceCrit ? 1f : _weapon.CritChance, rng);
+            _buff.ForceCrit = false;                                          // гарантированный крит — на один удар/снаряд
+            return r;
+        }
 
         void Awake() { _pivotHeight = transform.localPosition.y; }
 
         /// <summary>Атака. heldSeconds — сколько держали кнопку (натяжение лука), иначе −1.</summary>
-        public void Attack(Vector2 aimDir, Team team, IRandom rng, float heldSeconds = -1f)
+        public void Attack(Vector2 aimDir, Team team, IRandom rng, float heldSeconds = -1f, AttackBuff buff = default)
         {
             if (_weapon == null) return;
+            _buff = buff.DamageMultiplier > 0f ? buff : AttackBuff.None;
             if (_weapon.AttackType == AttackType.Melee) { Swing(aimDir, team, rng); return; }
             var burst = _weapon.Special(WeaponSpecials.Burst);
             int shots = burst != null ? Mathf.Max(1, (int)burst.Get("shots", 3)) : 1;
@@ -179,6 +188,7 @@ namespace FotF.View.Combat
             var chain = _weapon.Special(WeaponSpecials.ChainLightning); if (chain != null) { mods.ChainTargets = (int)chain.Get("targets", 3); mods.ChainRange = chain.Get("range", 4f); }
             var knock = _weapon.Special(WeaponSpecials.Knockback);
             if (knock != null) { mods.Knockback = knock.Get("force", 6f); mods.KnockbackMaxDistance = knock.Get("closeRangeOnly", 0f) > 0f ? knock.Get("closeRange", 2.5f) : 0f; }
+            mods.Pierce += _buff.ExtraPierce; mods.Bounces = _buff.Bounces;
             var elements = _weapon.Elements.ToArray();
             for (int i = 0; i < count; i++)
             {
@@ -186,7 +196,7 @@ namespace FotF.View.Combat
                     ? Mathf.Lerp(-_weapon.SpreadDegrees * 0.5f, _weapon.SpreadDegrees * 0.5f, i / (float)(count - 1))
                     : (rng.NextFloat() - 0.5f) * _weapon.SpreadDegrees;
                 Vector2 dir = Quaternion.Euler(0, 0, spread) * aimDir;
-                var roll = WeaponAttack.RollDamage(baseDamage, _weapon.CritChance, rng);
+                var roll = Roll(baseDamage, rng);
                 var p = Instantiate(projectilePrefab, origin, Quaternion.identity);
                 p.Launch(dir, _weapon.ProjectileSpeed, _weapon.ProjectileLifetime,
                     new HitInfo(roll.Amount, roll.IsCrit, dir, _weapon.StunSeconds, team, elements, _weapon.StatusChance, 0f), mods);
@@ -209,10 +219,14 @@ namespace FotF.View.Combat
             {
                 Vector2 to = (Vector2)col.bounds.center - center;
                 if (Vector2.Angle(aimDir, to) > half) continue;
-                if (_weapon.CutsProjectiles && col.TryGetComponent(out ProjectileView projectile)) { Destroy(projectile.gameObject); continue; }
+                if (col.TryGetComponent(out ProjectileView projectile) && projectile.Team != team)
+                {
+                    if (_buff.ReflectProjectiles) { projectile.Reflect(team, -projectile.Velocity.normalized); continue; }   // Отражающий клинок
+                    if (_weapon.CutsProjectiles) { Destroy(projectile.gameObject); continue; }
+                }
                 var target = col.GetComponentInParent<IDamageable>();
                 if (target == null || target.Team == team || !_hitThisSwing.Add(target)) continue;
-                var roll = WeaponAttack.RollDamage(_weapon.Damage, _weapon.CritChance, rng);
+                var roll = Roll(_weapon.Damage, rng);
                 target.TakeHit(new HitInfo(roll.Amount, roll.IsCrit, to.normalized, _weapon.StunSeconds, team, elements, _weapon.StatusChance, knock));
                 hitSomething = true; crit |= roll.IsCrit;
             }
