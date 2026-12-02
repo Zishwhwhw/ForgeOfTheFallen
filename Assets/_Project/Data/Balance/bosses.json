@@ -17,20 +17,25 @@
               "id": "fist_slam",
               "damage": 30,
               "windupSeconds": 1.0,
-              "shape": "Circle"
+              "shape": "Circle",
+              "radius": 2.2
             },
             {
               "id": "shockwave",
               "damage": 20,
-              "windupSeconds": null,
-              "shape": "Ring"
+              "windupSeconds": 0.8,
+              "shape": "Ring",
+              "speed": 6,
+              "radius": 9
             },
             {
               "id": "helmet_throw",
               "damage": 15,
-              "windupSeconds": null,
+              "windupSeconds": 0.7,
               "shape": "Fan",
-              "count": 3
+              "count": 3,
+              "speed": 8,
+              "spreadDegrees": 40
             }
           ]
         },
@@ -44,14 +49,16 @@
             {
               "id": "shield_ram",
               "damage": 20,
-              "windupSeconds": null,
-              "shape": "Line"
+              "windupSeconds": 0.8,
+              "shape": "Line",
+              "speed": 11
             },
             {
               "id": "stomp",
               "damage": 25,
-              "windupSeconds": null,
-              "shape": "Circle"
+              "windupSeconds": 0.9,
+              "shape": "Circle",
+              "radius": 2.6
             }
           ]
         },
@@ -61,14 +68,17 @@
             {
               "id": "bullet_ring",
               "damage": 10,
-              "windupSeconds": null,
-              "shape": "Ring"
+              "windupSeconds": 0.7,
+              "shape": "Ring",
+              "speed": 6,
+              "count": 12
             },
             {
               "id": "core_dash",
               "damage": 35,
-              "windupSeconds": null,
-              "shape": "Line"
+              "windupSeconds": 0.9,
+              "shape": "Line",
+              "speed": 14
             }
           ]
         }
@@ -76,9 +86,10 @@
       "reward": {
         "healFraction": 0.5,
         "passiveChoices": 3,
-        "fistDropChance": null,
-        "crystals": null
-      }
+        "fistDropChance": 0.3,
+        "crystals": 50
+      },
+      "_note_draft": "Замахи 0.7–0.9 с, шанс кулака 30%, 50 кристаллов — решения 02.12 (Docs/design/Босс Голем.md); radius/speed/spreadDegrees — черновик Claude"
     }
   ]
 }

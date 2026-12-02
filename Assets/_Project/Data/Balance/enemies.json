@@ -370,6 +370,34 @@
       "parents": null,
       "_note": "Шансовая комната ~30% этажей",
       "_note_draft": "Пустые параметры поведения/скорости — черновик Claude 28.11, калибровать"
+    },
+    {
+      "id": "enemy.golem_shield",
+      "nameKey": "enemy.golem_shield.name",
+      "tier": "Elite",
+      "maxHp": 150,
+      "attackDamage": 20,
+      "windupSeconds": 0.8,
+      "moveSpeed": 2.5,
+      "attackRange": null,
+      "strikeRadius": null,
+      "strikeArcDegrees": null,
+      "recoverSeconds": 0.8,
+      "aggroRange": 30,
+      "goldMin": 0,
+      "goldMax": 0,
+      "special": {
+        "type": "Dive",
+        "values": {
+          "diveDamage": 20,
+          "orbitRadius": 3.5,
+          "diveCooldown": 3,
+          "diveSpeed": 11,
+          "diveSeconds": 0.45
+        }
+      },
+      "parents": null,
+      "_note": "Миньон фазы 2 Голема (GDD §7.7): летающий щит, таран по линии 20, 150 HP; поведение — пике"
     }
   ]
 }

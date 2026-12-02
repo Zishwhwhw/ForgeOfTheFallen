@@ -92,7 +92,7 @@
 | special | object (null = нет) |
 | parents | список ссылка → enemy |
 
-Записи (13): `enemy.skeleton_swordsman`, `enemy.skeleton_archer`, `enemy.skeleton_shieldbearer`, `enemy.rat`, `enemy.bat`, `enemy.slime`, `enemy.cultist`, `enemy.mimic`, `enemy.gargoyle`, `enemy.chimera_rat_bat`, `enemy.chimera_shield_gargoyle`, `enemy.chimera_archer_cultist`, `enemy.captain_of_the_guard`
+Записи (14): `enemy.skeleton_swordsman`, `enemy.skeleton_archer`, `enemy.skeleton_shieldbearer`, `enemy.rat`, `enemy.bat`, `enemy.slime`, `enemy.cultist`, `enemy.mimic`, `enemy.gargoyle`, `enemy.chimera_rat_bat`, `enemy.chimera_shield_gargoyle`, `enemy.chimera_archer_cultist`, `enemy.captain_of_the_guard`, `enemy.golem_shield`
 Есть черновые числа (✏️, см. [[drafts-review]]): `enemy.skeleton_archer`, `enemy.skeleton_shieldbearer`, `enemy.rat`, `enemy.bat`, `enemy.slime`, `enemy.cultist`, `enemy.mimic`, `enemy.gargoyle`, `enemy.chimera_rat_bat`, `enemy.chimera_shield_gargoyle`, `enemy.chimera_archer_cultist`, `enemy.captain_of_the_guard`
 
 ## boss — `bosses.json` → `BossDefinition`
@@ -108,6 +108,7 @@
 | reward | object |
 
 Записи (1): `boss.armor_golem`
+Есть черновые числа (✏️, см. [[drafts-review]]): `boss.armor_golem`
 
 ## passive — `passives.json` → `PassiveDefinition`
 

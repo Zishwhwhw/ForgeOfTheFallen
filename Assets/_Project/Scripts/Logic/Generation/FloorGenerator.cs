@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace FotF.Logic.Generation
 {
     /// <summary>Тип комнаты этажа (GDD §8.3).</summary>
-    public enum RoomKind { Start, Combat, Elite, MiniBoss, Forge, Merchant, Fountain, Shrine, Cage, Secret, Chest }
+    public enum RoomKind { Start, Combat, Elite, MiniBoss, Forge, Merchant, Fountain, Shrine, Cage, Secret, Chest, Boss }
 
     /// <summary>Клетка сетки этажа (одна комната на клетку; решение владельца 28.11: сетка + коридоры).</summary>
     public readonly struct Cell : IEquatable<Cell>

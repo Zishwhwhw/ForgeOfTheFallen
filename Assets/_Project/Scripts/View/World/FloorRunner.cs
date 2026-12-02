@@ -43,6 +43,11 @@ namespace FotF.View.World
         [SerializeField] PassiveDefinition[] passives = System.Array.Empty<PassiveDefinition>();
         [SerializeField] PassiveChoiceView passiveChoice;
 
+        [Header("Босс Голем (после последнего этажа)")]
+        [SerializeField] GolemController golemPrefab;
+        [SerializeField] BossHudView bossHud;
+        [SerializeField] WeaponDefinition golemFist;
+
         [Header("Префабы")]
         [SerializeField] DoorView doorPrefab;
         [SerializeField] PortalView portalPrefab;
@@ -283,24 +288,95 @@ namespace FotF.View.World
             return p;
         }
 
+        public bool InBossArena { get; private set; }
+
+        /// <summary>
+        /// Арена Голема (Docs/design/Босс Голем.md): одна комната-шаблон Boss в той же сцене — герой сохраняет билд.
+        /// Победа: лечение, сильная пассивка 1 из 3, шанс «Кулака Голема», кристаллы в профиль, портал → новый забег.
+        /// </summary>
+        public void BuildBossArena()
+        {
+            Clear();
+            InBossArena = true;
+            FloorNumber = floor.floorsPerBiome + 1;
+            Plan = new FloorPlan();
+            var room = new FloorRoom { Index = 0, Kind = RoomKind.Boss, Cell = new Cell(0, 0), OnMainPath = true };
+            Plan.Rooms.Add(room);
+            var rng = new SeededRandom(Seed + 99);
+            var layout = _layout = FloorLayout.Compute(Plan, r => Pick(r.Kind, rng), pitch, corridorHalfWidth);
+            if (!layout.Rooms.TryGetValue(room, out var placed)) { Debug.LogError("[Этаж] нет шаблона арены босса", this); return; }
+            var arena = Instantiate(placed.Template, new Vector3(placed.Offset.x, placed.Offset.y, 0f), Quaternion.identity, contentRoot);
+            arena.name = "BossArena";
+            arena.shape.GetComponent<TilemapRenderer>().enabled = false;
+            _rooms[room] = arena;
+            DualGridPainter.Paint(layout.Walk, floorMap, collisionMap, tileset);
+            var b = placed.Bounds;
+            Vector3 center = new Vector3(b.center.x, b.center.y + 0.5f, 0f);       // Голем в кадре с героем
+            hero.transform.position = new Vector3(b.center.x, b.center.y - 2.5f, 0f);
+            var golem = Instantiate(golemPrefab, center, Quaternion.identity, arena.transform);
+            golem.SetTarget(hero);
+            golem.Defeated += OnGolemDefeated;
+            if (bossHud) bossHud.Show(golem);
+            if (hud) hud.ShowAnnouncement("Голем из доспехов");
+            FloorBuilt?.Invoke(this);
+        }
+
+        void OnGolemDefeated(GolemController g)
+        {
+            var r = g.Definition.reward;
+            FotF.Logic.Combat.Vitals.Heal(hero.State, Mathf.RoundToInt(hero.State.MaxHp * r.healFraction));
+            var rng = _lootRng ?? new SeededRandom(Seed);
+            if (golemFist && rng.NextFloat() < r.fistDropChance && catalog)
+            {
+                var pickupPrefab = FindPickupPrefab();
+                if (pickupPrefab) Instantiate(pickupPrefab, g.transform.position, Quaternion.identity, contentRoot).Init(WeaponFactory.Create(golemFist));
+            }
+            SaveVictory(r.crystals);
+            if (hud) hud.ShowAnnouncement($"Победа! +{r.crystals} кристаллов");
+            void OpenPortal()
+            {
+                _portal = Instantiate(portalPrefab, g.transform.position + Vector3.down * 2f, Quaternion.identity, contentRoot);
+                _portal.Used += _ => UnityEngine.SceneManagement.SceneManager.LoadScene(gameObject.scene.buildIndex >= 0 ? gameObject.scene.buildIndex : 0);   // экран итогов и убежище — позже
+            }
+            if (passiveChoice && passives.Length > 0)
+            {
+                var pool = new List<FotF.State.PassiveInstance>();
+                foreach (var p in passives) if (p) pool.Add(ToInstance(p));
+                var offer = FotF.Logic.Passives.PassiveRules.Offer(pool, hero.State, r.passiveChoices, true, rng);
+                passiveChoice.Show(offer, Look, chosen => { hero.AddPassive(chosen); OpenPortal(); });
+            }
+            else OpenPortal();
+        }
+
+        WeaponPickupView FindPickupPrefab() => pickupPrefab;
+
+        [SerializeField] WeaponPickupView pickupPrefab;
+
+        /// <summary>Кристаллы и победа — в profile.json (поля уже есть в save-structure).</summary>
+        static void SaveVictory(int crystals)
+        {
+            var load = FotF.View.Save.GameSaves.LoadProfile();
+            var profile = load.Data;
+            profile.crystals += crystals;
+            profile.stats.victories++;
+            FotF.View.Save.GameSaves.Save(profile);
+        }
+
         /// <summary>Дебаг: сразу следующий этаж.</summary>
         public void DebugNextFloor() => Next();
 
         void Next()
         {
             int next = FloorNumber + 1;
-            if (next > floor.floorsPerBiome)
-            {
-                // Босс Голем — отдельная сцена (следующая поставка). Пока — новый забег с первого этажа.
-                next = 1;
-            }
+            if (next > floor.floorsPerBiome && golemPrefab) { BuildBossArena(); return; }
+            if (next > floor.floorsPerBiome) next = 1;
             Build(next);
-            if (hud && FloorNumber == 1) hud.ShowAnnouncement("Босс Голем — скоро. Новый забег: этаж 1");
         }
 
         public void Clear()
         {
-            _required.Clear(); _rooms.Clear(); _portal = null; PortalRoom = null; _layout = null;
+            _required.Clear(); _rooms.Clear(); _portal = null; PortalRoom = null; _layout = null; InBossArena = false;
+            if (bossHud) bossHud.Show(null);
             if (contentRoot) for (int i = contentRoot.childCount - 1; i >= 0; i--) Destroy(contentRoot.GetChild(i).gameObject);
             foreach (var p in FindObjectsByType<WeaponPickupView>(FindObjectsInactive.Exclude)) Destroy(p.gameObject);
             foreach (var p in FindObjectsByType<ProjectileView>(FindObjectsInactive.Exclude)) Destroy(p.gameObject);

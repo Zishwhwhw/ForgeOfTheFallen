@@ -17,6 +17,12 @@ namespace FotF.Data
             public AttackShape shape;
             [Tooltip("Сколько снарядов/волн (веер шлемов и т.п.)")]
             public int count = 1;
+            [Tooltip("Радиус круга / предел кольца, юниты")]
+            public float radius;
+            [Tooltip("Скорость снарядов, волны или рывка, юниты/с")]
+            public float speed;
+            [Tooltip("Разброс веера, градусы")]
+            public float spreadDegrees;
         }
 
         [Serializable]
