@@ -42,6 +42,8 @@ namespace FotF.State
         public bool CritReady;
         /// <summary>Двойная кобура: первый выстрел после смены.</summary>
         public bool SwapShotReady;
+        /// <summary>Покупок у торговцев в этом забеге (скидка за репутацию).</summary>
+        public int ShopPurchases;
 
         public bool IsDead => Hp <= 0;
         public bool IsDashing => DashTimeLeft > 0f;

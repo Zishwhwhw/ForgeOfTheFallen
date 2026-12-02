@@ -60,6 +60,15 @@ namespace FotF.View.World
         public IReadOnlyDictionary<FloorRoom, RoomTemplate> Rooms => _rooms;
         public event System.Action<FloorRunner> FloorBuilt;
         public WeaponCatalog Catalog => catalog;
+        public BalanceConstants Constants => constants;
+
+        /// <summary>Расходники для прилавка торговца (без сердца — оно только из сундука).</summary>
+        public List<ConsumableDefinition> ShopItems()
+        {
+            var list = new List<ConsumableDefinition>();
+            foreach (var c in consumables) if (c && c.id != "item.chest_heart") list.Add(c);
+            return list;
+        }
         public int WeaponsFromChestsThisFloor { get; private set; }
         IRandom _lootRng;
 

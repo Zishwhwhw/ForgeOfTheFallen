@@ -21,5 +21,7 @@ namespace FotF.Data
         public int passiveChoicesPerFloor = 3;
         [Tooltip("Дроп с врагов: manaOrbMin, manaOrbMax, manaPerOrb (черновик)")]
         public ValueMap drops = new ValueMap();
+        [Tooltip("Торговец: weaponSlots, itemSlots, discountPerPurchase, maxDiscount")]
+        public ValueMap merchant = new ValueMap();
     }
 }

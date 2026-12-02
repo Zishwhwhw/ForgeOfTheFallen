@@ -47,7 +47,7 @@ namespace FotF.EditorTools.World
             new Spec { name = "room_combat_cross", w = 20, h = 14, cut = 4, kinds = new[] { RoomKind.Combat }, fight = true },
             new Spec { name = "room_forge", w = 14, h = 10, kinds = new[] { RoomKind.Forge }, prop = Interact + "/prop_forge.prefab" },
             new Spec { name = "room_chest", w = 10, h = 8, kinds = new[] { RoomKind.Chest }, prop = Interact + "/prop_chest.prefab" },
-            new Spec { name = "room_merchant", w = 12, h = 10, kinds = new[] { RoomKind.Merchant }, label = "Торговец\n(следующая поставка)" },
+            new Spec { name = "room_merchant", w = 12, h = 10, kinds = new[] { RoomKind.Merchant }, prop = Interact + "/prop_merchant.prefab" },
             new Spec { name = "room_fountain", w = 10, h = 10, kinds = new[] { RoomKind.Fountain }, decor = "prop_fountain", label = "Фонтан\n(следующая поставка)" },
             new Spec { name = "room_shrine", w = 10, h = 10, kinds = new[] { RoomKind.Shrine }, decor = "prop_shrine", label = "Святилище\n(следующая поставка)" },
             new Spec { name = "room_cage", w = 10, h = 10, kinds = new[] { RoomKind.Cage }, decor = "prop_helper_cage", label = "Клетка помощника\n(следующая поставка)" },

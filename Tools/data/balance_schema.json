@@ -658,6 +658,9 @@
     },
     "drops": {
      "type": "map"
+    },
+    "merchant": {
+     "type": "map"
     }
    }
   },

@@ -157,3 +157,21 @@ MonoBehaviour:
       kind: 0
       number: 6
       text: 
+  merchant:
+    entries:
+    - key: weaponSlots
+      kind: 0
+      number: 2
+      text: 
+    - key: itemSlots
+      kind: 0
+      number: 3
+      text: 
+    - key: discountPerPurchase
+      kind: 0
+      number: 0.1
+      text: 
+    - key: maxDiscount
+      kind: 0
+      number: 0.3
+      text: 

@@ -183,6 +183,7 @@
 | corpseLimitPerFloor | int ≥0 |
 | passiveChoicesPerFloor | int ≥0 |
 | drops | map |
+| merchant | map |
 
 Записи (1): `constants.slice`
 

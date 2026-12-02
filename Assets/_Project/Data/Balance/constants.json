@@ -53,7 +53,14 @@
         "manaOrbMax": 2,
         "manaPerOrb": 6
       },
-      "_note_loot": "chestLoot: goldOrPotion/weapon/bombOrRare/maxWeaponsPerFloor — GDD §7.9; доли внутри веток и редкость оружия — черновик Claude 28.11. drops — черновик (сферы маны в GDD без чисел)"
+      "_note_loot": "chestLoot: goldOrPotion/weapon/bombOrRare/maxWeaponsPerFloor — GDD §7.9; доли внутри веток и редкость оружия — черновик Claude 28.11. drops — черновик (сферы маны в GDD без чисел)",
+      "merchant": {
+        "weaponSlots": 2,
+        "itemSlots": 3,
+        "discountPerPurchase": 0.1,
+        "maxDiscount": 0.3
+      },
+      "_note_merchant": "merchant — решения 02.12 (Docs/design/Торговец.md): 2 оружия + 3 предмета, скидка −10% за покупку до −30%"
     }
   ]
 }
