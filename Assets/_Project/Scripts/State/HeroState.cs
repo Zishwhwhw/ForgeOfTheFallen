@@ -8,12 +8,26 @@ namespace FotF.State
         public WeaponInstance Instance;
         /// <summary>Секунд до следующей атаки.</summary>
         public float CooldownLeft;
+
+        // Перегрев (Тарахтелка): 0..1, при 1 — блок до полного остывания
+        public float Heat;
+        public bool Overheated;
+        // Натяжение (лук): сколько секунд держим
+        public bool Charging;
+        public float ChargeTime;
+        // Очередь (арбалет): сколько выстрелов осталось и пауза до следующего
+        public int BurstLeft;
+        public float BurstTimer;
+
+        public void ResetTransient() { Heat = 0f; Overheated = false; Charging = false; ChargeTime = 0f; BurstLeft = 0; BurstTimer = 0f; }
+
         public bool IsEmpty => string.IsNullOrEmpty(WeaponId);
     }
 
     /// <summary>Runtime-состояние героя в забеге (A3: отдельно от Data). Меняется только через Logic.</summary>
     public sealed class HeroState
     {
+        public string HeroId;
         public int Hp, MaxHp;
         public int Armor, MaxArmor;
         public int Mana, MaxMana;
@@ -31,6 +45,24 @@ namespace FotF.State
 
         /// <summary>Золото забега (GDD §9.3: только внутри забега).</summary>
         public int Gold;
+
+        /// <summary>Постоянная прибавка к макс. HP в забеге (фонтан +15, сердце из сундука +20).</summary>
+        public int MaxHpBonus;
+        /// <summary>Бомбы в кармане (ломают секретные стены, GDD §7.9).</summary>
+        public int Bombs;
+        /// <summary>Секунд до готовности ульты (GDD §4.1: ~60 с).</summary>
+        public float UltimateCooldownLeft;
+
+        /// <summary>id пассивок забега (passive.*), порядок получения.</summary>
+        public readonly System.Collections.Generic.List<string> Passives = new System.Collections.Generic.List<string>();
+        /// <summary>id активных проклятий (curse.*).</summary>
+        public readonly System.Collections.Generic.List<string> Curses = new System.Collections.Generic.List<string>();
+        public readonly StatusSet Statuses = new StatusSet();
+
+        /// <summary>«Тень рывка»: следующая атака — гарантированный крит.</summary>
+        public bool CritPrimed;
+        /// <summary>«Двойная кобура»: первый выстрел после смены — двойной.</summary>
+        public bool SwapPrimed;
 
         public readonly WeaponSlotState[] Weapons = { new WeaponSlotState(), new WeaponSlotState() };
         public int ActiveSlot;
