@@ -38,7 +38,9 @@
       "mana": 0,
       "price": 40,
       "areaDamage": 40,
-      "breaksSecretWalls": true
+      "breaksSecretWalls": true,
+      "areaRadius": null,
+      "_note": "areaRadius — калибровать (GDD §7.6 радиус не задан), по умолчанию 2"
     },
     {
       "id": "item.chest_heart",

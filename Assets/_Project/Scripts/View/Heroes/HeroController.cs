@@ -2,8 +2,12 @@ using System;
 using FotF.Data;
 using FotF.Logic;
 using FotF.Logic.Combat;
+using FotF.Logic.Enemies;
+using FotF.Logic.Passives;
+using FotF.Logic.Status;
 using FotF.State;
 using FotF.View.Animation;
+using FotF.View.Bridge;
 using FotF.View.Combat;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -12,7 +16,7 @@ namespace FotF.View.Heroes
 {
     /// <summary>
     /// Герой на сцене. Input → команды в Logic (A5); View только исполняет движение и показывает состояние (A4).
-    /// Все числа берутся из HeroDefinition / WeaponDefinition (A2).
+    /// Числа — из HeroDefinition / WeaponDefinition (A2); пассивки и проклятия — HeroModifiers из CombatContext.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public sealed class HeroController : MonoBehaviour, IDamageable
@@ -30,37 +34,47 @@ namespace FotF.View.Heroes
         [SerializeField] WeaponView weapon;
         [SerializeField] Camera worldCamera;
         [SerializeField] SpriteFlash flash;
+        [Tooltip("Префаб бомбы (GDD §7.6: 40 урона по площади, ломает секретные стены)")]
+        [SerializeField] BombView bombPrefab;
         [Tooltip("Радиус взаимодействия клавишей E, юниты")]
         [SerializeField] float interactRadius = 1.4f;
         [SerializeField] int seed = 12345;
 
-        public HeroState State { get; } = new HeroState();
+        public HeroState State { get; private set; } = new HeroState();
+        public HeroDefinition Definition => hero;
         public event Action<HitInfo, DamageResult> Damaged;
         public event Action Died;
         public Team Team => Team.Player;
 
         Rigidbody2D _rb;
-        InputAction _move, _aim, _fire, _dash, _swap, _interact;
+        InputAction _move, _aim, _fire, _dash, _swap, _interact, _bomb;
         readonly System.Collections.Generic.List<Collider2D> _near = new System.Collections.Generic.List<Collider2D>();
 
         /// <summary>Ближайший объект для E (для подсказки в HUD).</summary>
         public World.IInteractable Focus { get; private set; }
-        VitalsConfig _vitals;
-        DashConfig _dashCfg;
+        HeroSpec _spec;
+        HeroStats _stats;
         IRandom _rng;
+        readonly HeroModifiers _noMods = new HeroModifiers();
         Vector2 _moveInput, _aimDir = Vector2.down, _dashDir;
+        bool _frozen;
 
         public Vector2 AimDirection => _aimDir;
         public Vector2 AimWorldPoint { get; private set; }
+        public HeroModifiers Mods => CombatContext.ModsOrDefault ?? _noMods;
+        public HeroStats Stats => _stats;
+        /// <summary>Запрет управления (меню выбора пассивки, переход между этажами).</summary>
+        public bool InputLocked { get; set; }
+        /// <summary>Серая коробка: E после смерти перезапускает сцену. RunDirector выключает.</summary>
+        public bool RestartSceneOnDeath { get; set; } = true;
 
         void Awake()
         {
             _rb = GetComponent<Rigidbody2D>();
             _rng = new SeededRandom(seed);
-            _vitals = new VitalsConfig(hero.maxHp, hero.maxArmor, hero.maxMana, hero.armorRegenDelay, hero.armorRegenPerSecond);
-            _dashCfg = new DashConfig(hero.dashCharges, hero.dashCooldown, hero.dashDuration, hero.dashInvulnerability);
-            Vitals.Init(State, _vitals);
-            Dash.Init(State, _dashCfg);
+            _spec = DataBridge.Hero(hero);
+            _stats = HeroStats.Compute(_spec, Mods, State.MaxHpBonus);
+            HeroSetup.InitNew(State, _spec, _stats);
             SetSlot(0, WeaponFactory.Create(hero.startWeapon));
             SetSlot(1, WeaponFactory.Create(secondWeapon));
             if (worldCamera == null) worldCamera = Camera.main;
@@ -69,17 +83,35 @@ namespace FotF.View.Heroes
             _move = map.FindAction("Move", true); _aim = map.FindAction("Aim", true);
             _fire = map.FindAction("Fire", true); _dash = map.FindAction("Dash", true); _swap = map.FindAction("Swap", true);
             _interact = map.FindAction("Interact", true);
+            _bomb = map.FindAction("Bomb", false);        // необязательно: в старых ассетах ввода действия нет
         }
 
         void OnEnable() { controls.FindActionMap("Player").Enable(); }
         void OnDisable() { controls.FindActionMap("Player").Disable(); }
 
+        /// <summary>Подменить состояние (продолжение забега из сейва/RunDirector) и пересчитать статы.</summary>
+        public void Adopt(HeroState state)
+        {
+            State = state ?? new HeroState();
+            RecomputeStats();
+            weapon.Show(State.ActiveWeapon.Instance);
+        }
+
+        /// <summary>После пассивки/проклятия/фонтана: новые максимумы. maxHpGain — лечение вместе с ростом максимума.</summary>
+        public void RecomputeStats(int maxHpGain = 0)
+        {
+            _stats = HeroStats.Compute(_spec, Mods, State.MaxHpBonus);
+            HeroSetup.ApplyStats(State, _stats, maxHpGain);
+        }
+
         /// <summary>Положить экземпляр в слот (null — очистить).</summary>
         public void SetSlot(int slot, WeaponInstance w)
         {
-            State.Weapons[slot].Instance = w;
-            State.Weapons[slot].WeaponId = w?.DefinitionId;
-            State.Weapons[slot].CooldownLeft = 0f;
+            var s = State.Weapons[slot];
+            s.Instance = w;
+            s.WeaponId = w?.DefinitionId;
+            s.CooldownLeft = 0f;
+            s.ResetTransient();
             if (slot == State.ActiveSlot) weapon.Show(w);
         }
 
@@ -106,42 +138,53 @@ namespace FotF.View.Heroes
         void Update()
         {
             float dt = Time.deltaTime;
-            Vitals.Tick(State, _vitals, dt);
-            Dash.Tick(State, _dashCfg, dt);
-            foreach (var s in State.Weapons) WeaponAttack.Tick(s, dt);
+            var mods = Mods;
+            var rules = CombatContext.StatusRulesOrDefault;
+            Vitals.Tick(State, _stats.Vitals, dt);
+            Dash.Tick(State, _stats.Dash, dt);
+            if (State.UltimateCooldownLeft > 0f) State.UltimateCooldownLeft = Mathf.Max(0f, State.UltimateCooldownLeft - dt);
+            if (!State.IsDead)
+            {
+                var st = HeroDefense.TickStatuses(State, _stats.Vitals, rules, dt, mods.BurnImmune);
+                _frozen = st.Incapacitated;
+                if (st.Damage > 0 && flash) flash.Flash();
+                if (State.IsDead) { OnDeath(); return; }
+            }
             if (State.IsDead)
             {
-                // GDD §3.1: быстрый перезапуск; в срезе — панель итогов и «В убежище», здесь — рестарт сцены
-                if (_interact.WasPressedThisFrame())
+                _moveInput = Vector2.zero;
+                // серая коробка: E — перезапуск сцены; в забеге панель итогов показывает RunDirector
+                if (RestartSceneOnDeath && _interact.WasPressedThisFrame())
                     UnityEngine.SceneManagement.SceneManager.LoadScene(gameObject.scene.buildIndex >= 0 ? gameObject.scene.buildIndex : 0);
                 return;
             }
 
-            Focus = FindInteractable();
+            Focus = InputLocked ? null : FindInteractable();
             if (Focus != null && _interact.WasPressedThisFrame()) Focus.Interact(this);
 
-            _moveInput = Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f);
+            bool control = !InputLocked && !_frozen;
+            _moveInput = control ? Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f) : Vector2.zero;
             Vector2 screen = _aim.ReadValue<Vector2>();
             AimWorldPoint = worldCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -worldCamera.transform.position.z));
             Vector2 toAim = AimWorldPoint - (Vector2)transform.position;
             if (toAim.sqrMagnitude > 0.01f) _aimDir = toAim.normalized;
             weapon.Aim(_aimDir);
 
-            if (_swap.WasPressedThisFrame())
-            {
-                WeaponAttack.Swap(State);
+            if (control && _swap.WasPressedThisFrame() && WeaponDriver.Swap(State, mods))
                 weapon.Show(State.ActiveWeapon.Instance);
-            }
-            if (_dash.WasPressedThisFrame() && Dash.TryStart(State, _dashCfg))
-                _dashDir = _moveInput.sqrMagnitude > 0.01f ? _moveInput.normalized : _aimDir;
-
-            var w = State.ActiveWeapon.Instance;
-            if (w != null && _fire.IsPressed() && !State.IsDashing)
+            if (control && _dash.WasPressedThisFrame() && Dash.TryStart(State, _stats.Dash))
             {
-                var stats = new WeaponStats(w.Damage, w.AttacksPerSecond, w.ManaCost, w.CritChance);
-                if (WeaponAttack.TryAttack(State, State.ActiveWeapon, stats) == WeaponAttack.Result.Fired)
-                    weapon.Attack(_aimDir, Team, _rng);
+                _dashDir = _moveInput.sqrMagnitude > 0.01f ? _moveInput.normalized : _aimDir;
+                WeaponDriver.OnDash(State, mods);
             }
+            if (control && _bomb != null && _bomb.WasPressedThisFrame()) ThrowBomb();
+
+            // оружие: активный слот получает спуск, второй — только перезарядку/остывание
+            bool fireOk = control && !State.IsDashing;
+            var input = new TriggerInput(fireOk && _fire.IsPressed(), fireOk && _fire.WasPressedThisFrame(), _fire.WasReleasedThisFrame(), _aimDir.Deg());
+            var plan = WeaponDriver.Tick(State, State.ActiveWeapon, mods, input, dt, _rng);
+            WeaponDriver.Tick(State, State.Weapons[1 - State.ActiveSlot], mods, new TriggerInput(false, false, false, 0f), dt, _rng);
+            if (plan != null) weapon.Execute(plan, Team);
 
             body.SetFacing(_aimDir);
             body.Play(State.IsDashing ? "dash" : _moveInput.sqrMagnitude > 0.01f ? "run" : "idle");
@@ -150,21 +193,45 @@ namespace FotF.View.Heroes
         void FixedUpdate()
         {
             if (State.IsDead) { _rb.linearVelocity = Vector2.zero; return; }
+            float slow = StatusService.Speed(State.Statuses, CombatContext.StatusRulesOrDefault);
             _rb.linearVelocity = State.IsDashing
-                ? _dashDir * (hero.dashDistance / Mathf.Max(0.01f, hero.dashDuration))
-                : _moveInput * hero.moveSpeed;
+                ? _dashDir * (_spec.DashDistance / Mathf.Max(0.01f, _spec.DashDuration))
+                : _moveInput * _stats.MoveSpeed * slow;
         }
 
         public void TakeHit(in HitInfo hit)
         {
-            if (State.IsDead) return;
-            var result = Vitals.ApplyDamage(State, hit.Amount, _vitals);
-            if (!result.Blocked && flash) flash.Flash();
-            Damaged?.Invoke(hit, result);
-            if (result.Killed) { body.Play("idle", true); Died?.Invoke(); }
+            if (State.IsDead || hit.Source == Team.Player) return;
+            var r = HeroDefense.TakeHit(State, _stats.Vitals, hit.Amount, hit.Element, hit.StatusChance,
+                                        CombatContext.StatusRulesOrDefault, _rng, Mods.BurnImmune);
+            if (!r.Damage.Blocked && flash) flash.Flash();
+            Damaged?.Invoke(hit, r.Damage);
+            if (r.Damage.Killed) OnDeath();
         }
 
-        public void AddGold(int amount) => State.Gold += Mathf.Max(0, amount);
+        void OnDeath()
+        {
+            body.Play("idle", true);
+            Died?.Invoke();
+        }
+
+        public void AddGold(int amount) => State.Gold += Mathf.Max(0, Mathf.RoundToInt(amount * Mods.GoldMultiplier));
+
+        public void Heal(int amount)
+        {
+            if (State.IsDead || amount <= 0) return;
+            State.Hp = Mathf.Min(State.MaxHp, State.Hp + Mathf.RoundToInt(amount * Mods.PotionHealMultiplier));
+        }
+
+        public void AddMana(int amount) => Vitals.AddMana(State, amount);
+        public void AddBombs(int count) => State.Bombs += Mathf.Max(0, count);
+
+        void ThrowBomb()
+        {
+            if (State.Bombs <= 0 || bombPrefab == null) return;
+            State.Bombs--;
+            Instantiate(bombPrefab, transform.position, Quaternion.identity).Throw(AimWorldPoint, Team);
+        }
 
         World.IInteractable FindInteractable()
         {

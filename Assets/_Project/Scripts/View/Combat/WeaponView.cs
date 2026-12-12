@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using FotF.Data;
-using FotF.Logic;
 using FotF.Logic.Combat;
 using FotF.State;
 using UnityEngine;
@@ -67,46 +66,59 @@ namespace FotF.View.Combat
         float _pivotHeight;
         void Awake() { _pivotHeight = transform.localPosition.y; }
 
-        public void Attack(Vector2 aimDir, Team team, IRandom rng)
+        /// <summary>Исполнить план атаки из WeaponDriver: взмах или снаряды (очередь арбалета — с задержкой).</summary>
+        public void Execute(AttackPlan plan, Team team)
         {
-            if (_weapon == null) return;
-            if (_weapon.AttackType == AttackType.Melee) Swing(aimDir, team, rng);
-            else Shoot(aimDir, team, rng);
-        }
-
-        void Shoot(Vector2 aimDir, Team team, IRandom rng)
-        {
-            if (projectilePrefab == null) return;
-            Vector3 origin = muzzle ? muzzle.position : transform.position;
-            int count = Mathf.Max(1, _weapon.ProjectilesPerShot);
-            for (int i = 0; i < count; i++)
+            if (plan == null) return;
+            if (plan.IsMelee) Swing(plan.Swing, team);
+            foreach (var shot in plan.Shots)
             {
-                float spread = count > 1
-                    ? Mathf.Lerp(-_weapon.SpreadDegrees * 0.5f, _weapon.SpreadDegrees * 0.5f, i / (float)(count - 1))
-                    : (rng.NextFloat() - 0.5f) * _weapon.SpreadDegrees;
-                Vector2 dir = Quaternion.Euler(0, 0, spread) * aimDir;
-                var roll = WeaponAttack.RollDamage(_weapon.Damage, _weapon.CritChance, rng);
-                var p = Instantiate(projectilePrefab, origin, Quaternion.identity);
-                p.Launch(dir, _weapon.ProjectileSpeed, _weapon.ProjectileLifetime, new HitInfo(roll.Amount, roll.IsCrit, dir, _weapon.StunSeconds, team));
+                if (shot.Delay > 0f) StartCoroutine(Delayed(shot, team));
+                else Spawn(shot, team);
             }
         }
 
-        void Swing(Vector2 aimDir, Team team, IRandom rng)
+        System.Collections.IEnumerator Delayed(ProjectileShot shot, Team team)
+        {
+            yield return new WaitForSeconds(shot.Delay);
+            Spawn(shot, team);
+        }
+
+        void Spawn(in ProjectileShot shot, Team team)
+        {
+            if (projectilePrefab == null) return;
+            Vector3 origin = muzzle ? muzzle.position : transform.position;
+            Instantiate(projectilePrefab, origin, Quaternion.identity).Launch(shot, team);
+        }
+
+        void Swing(in MeleeSwing swing, Team team)
         {
             _hitThisSwing.Clear();
             var filter = new ContactFilter2D { useTriggers = true, useLayerMask = true, layerMask = hittableMask };
             Vector2 center = transform.parent.position + Vector3.up * _pivotHeight;
-            Physics2D.OverlapCircle(center, _weapon.MeleeRadius, filter, _overlaps);
-            float half = _weapon.MeleeArcDegrees * 0.5f;
+            Vector2 aimDir = VecExt.Dir(swing.AngleDeg);
+            Physics2D.OverlapCircle(center, swing.Radius, filter, _overlaps);
+            float half = swing.ArcDeg * 0.5f;
             foreach (var col in _overlaps)
             {
                 Vector2 to = (Vector2)col.bounds.center - center;
                 if (Vector2.Angle(aimDir, to) > half) continue;
-                if (_weapon.CutsProjectiles && col.TryGetComponent(out ProjectileView projectile)) { Destroy(projectile.gameObject); continue; }
+                if (col.TryGetComponent(out ProjectileView projectile))
+                {
+                    if (projectile.Team == team) continue;
+                    if (swing.ReflectsProjectiles) projectile.Reflect(team, Mathf.Max(projectile.Damage, swing.Hit.Damage));   // «Отражение клинка»
+                    else if (swing.CutsProjectiles) Destroy(projectile.gameObject);
+                    continue;
+                }
                 var target = col.GetComponentInParent<IDamageable>();
                 if (target == null || target.Team == team || !_hitThisSwing.Add(target)) continue;
-                var roll = WeaponAttack.RollDamage(_weapon.Damage, _weapon.CritChance, rng);
-                target.TakeHit(new HitInfo(roll.Amount, roll.IsCrit, to.normalized, _weapon.StunSeconds, team));
+                HitResolver.Deliver(target, col.bounds.center, swing.Hit, to.normalized, team, false, center);
+            }
+            if (swing.ShockwaveRadius > 0f)                                         // Кулак Голема: волна по площади
+            {
+                var wave = swing.Hit; wave.ExplosionRadius = 0f; wave.ChainTargets = 0;
+                HitResolver.Area(center, swing.ShockwaveRadius, wave, team, center, _hitThisSwing);
+                if (CombatContext.Current) CombatContext.Current.Explosion(center, swing.ShockwaveRadius);
             }
             if (swingEffect) { swingEffect.enabled = true; _swingFxLeft = swingEffectSeconds; }
         }

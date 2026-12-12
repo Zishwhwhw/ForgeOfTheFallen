@@ -607,6 +607,12 @@
     "breaksSecretWalls": {
      "type": "bool",
      "optional": true
+    },
+    "areaRadius": {
+     "type": "float",
+     "min": 0,
+     "optional": true,
+     "calibrate": true
     }
    }
   },

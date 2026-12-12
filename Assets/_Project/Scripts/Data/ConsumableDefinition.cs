@@ -13,6 +13,7 @@ namespace FotF.Data
         public int price;
         public int areaDamage;
         public bool breaksSecretWalls;
+        [Tooltip("Радиус взрыва бомбы, юниты (калибровать)")] public float areaRadius = 2f;
         public Sprite icon;
     }
 }

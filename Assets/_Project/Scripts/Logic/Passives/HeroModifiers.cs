@@ -20,7 +20,9 @@ namespace FotF.Logic.Passives
         public float FreeManaChance;
         public bool CritAfterDash;
         public bool StatusSpreadOnDeath;
+        public float StatusSpreadRadius = 2.5f;   // калибровать: радиус «Цепной реакции»
         public bool Magnet;
+        public float MagnetRadius = 4f;           // калибровать: радиус притяжения «Магнита»
         public float ManaOrbMultiplier = 1f;
         public bool IronVow;
         public float IronVowArmorMultiplier = 1f;
@@ -70,8 +72,8 @@ namespace FotF.Logic.Passives
                 case "BurnImmunity": m.BurnImmune = true; break;
                 case "FreeManaChance": m.FreeManaChance = 1f - (1f - m.FreeManaChance) * (1f - e.Get("chance", 0.25f)); break;
                 case "CritAfterDash": m.CritAfterDash = true; break;
-                case "StatusSpreadOnDeath": m.StatusSpreadOnDeath = true; break;
-                case "Magnet": m.Magnet = true; m.ManaOrbMultiplier *= 1f + e.Get("manaOrbBonus", 0.5f); break;
+                case "StatusSpreadOnDeath": m.StatusSpreadOnDeath = true; m.StatusSpreadRadius = e.Get("radius", m.StatusSpreadRadius); break;
+                case "Magnet": m.Magnet = true; m.MagnetRadius = e.Get("radius", m.MagnetRadius); m.ManaOrbMultiplier *= 1f + e.Get("manaOrbBonus", 0.5f); break;
                 case "IronVow":
                     m.IronVow = true;
                     m.IronVowArmorMultiplier = e.Get("armorMultiplier", 2f);
