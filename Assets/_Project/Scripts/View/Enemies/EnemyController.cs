@@ -136,10 +136,15 @@ namespace FotF.View.Enemies
             if (beam) beam.enabled = false;
             Execute(o, self, heroPos, heroAlive);
 
-            if (o.DamagingContact && heroAlive && _contactCooldown <= 0f && Vector2.Distance(self, heroPos) <= contactRadius + heroRadius)
-            {
-                _contactCooldown = 0.5f;
-                _target.TakeHit(HitInfo.FromEnemy(o.Attack.Damage, (heroPos - self).normalized, self, false));
+            if (heroAlive && _contactCooldown <= 0f && Vector2.Distance(self, heroPos) <= contactRadius + heroRadius)
+            {                                                  // касание любого врага ранит (решение владельца 13.12)
+                var eco = CombatContext.Current ? CombatContext.Current.Economy : null;
+                int dmg = ContactDamage.Amount(State.Phase, o.DamagingContact, o.Attack.Damage, eco != null ? eco.ContactDamage : 5);
+                if (dmg > 0)
+                {
+                    _contactCooldown = eco != null ? eco.ContactCooldown : 0.5f;
+                    _target.TakeHit(HitInfo.FromEnemy(dmg, (heroPos - self).normalized, self, false));
+                }
             }
 
             if (body)

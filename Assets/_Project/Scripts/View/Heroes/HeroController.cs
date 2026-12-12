@@ -54,7 +54,7 @@ namespace FotF.View.Heroes
         public Team Team => Team.Player;
 
         Rigidbody2D _rb;
-        InputAction _move, _aim, _fire, _dash, _swap, _interact, _bomb, _skill, _ult;
+        InputAction _move, _aim, _fire, _dash, _swap, _interact, _bomb, _skill, _ult, _potion;
         readonly System.Collections.Generic.List<Collider2D> _near = new System.Collections.Generic.List<Collider2D>();
 
         /// <summary>Ближайший объект для E (для подсказки в HUD).</summary>
@@ -74,6 +74,8 @@ namespace FotF.View.Heroes
         public bool InputLocked { get; set; }
         /// <summary>Серая коробка: E после смерти перезапускает сцену. RunDirector выключает.</summary>
         public bool RestartSceneOnDeath { get; set; } = true;
+        /// <summary>Пролог (решение владельца 13.12): HP не опускается ниже 1.</summary>
+        public bool Immortal { get; set; }
 
         void Awake()
         {
@@ -93,6 +95,7 @@ namespace FotF.View.Heroes
             _bomb = map.FindAction("Bomb", false);        // необязательно: в старых ассетах ввода действия нет
             _skill = map.FindAction("Skill", false);
             _ult = map.FindAction("Ultimate", false);
+            _potion = map.FindAction("Potion", false);    // H — выпить зелье из запаса (решение владельца 13.12)
         }
 
         void OnEnable() { controls.FindActionMap("Player").Enable(); }
@@ -158,7 +161,7 @@ namespace FotF.View.Heroes
                 var st = HeroDefense.TickStatuses(State, _stats.Vitals, rules, dt, mods.BurnImmune);
                 _frozen = st.Incapacitated;
                 if (st.Damage > 0 && flash) flash.Flash();
-                if (State.IsDead) { OnDeath(); return; }
+                if (State.IsDead) { if (Immortal) State.Hp = 1; else { OnDeath(); return; } }
             }
             if (State.IsDead)
             {
@@ -195,6 +198,7 @@ namespace FotF.View.Heroes
                 FotF.View.Audio.AudioDirector.Sfx("dash");
             }
             if (control && _bomb != null && _bomb.WasPressedThisFrame()) ThrowBomb();
+            if (control && _potion != null && _potion.WasPressedThisFrame()) DrinkPotion();
             if (control && _skill != null && _skill.WasPressedThisFrame() && HeroAbilities.TryUseSkill(State, Abilities)) UseSkill();
             if (control && _ult != null && _ult.WasPressedThisFrame() && HeroAbilities.TryUseUltimate(State, Abilities, _spec.UltimateCooldown)) UseUltimate();
             DashSpecial();
@@ -229,6 +233,7 @@ namespace FotF.View.Heroes
             if (!r.Damage.Blocked && flash) flash.Flash();
             if (!r.Damage.Blocked) FotF.View.Audio.AudioDirector.Sfx("hero_hurt");
             Damaged?.Invoke(hit, r.Damage);
+            if (r.Damage.Killed && Immortal) { State.Hp = 1; return; }
             if (r.Damage.Killed)
             {
                 var heart = CombatContext.Current && CombatContext.Current.Bridge != null ? CombatContext.Current.Bridge.Item(FotF.Logic.Loot.ItemService.SpareHeartId) : null;
@@ -330,6 +335,13 @@ namespace FotF.View.Heroes
             AbilityPositions.Clear();
             foreach (var e in EnemyController.Active) if (e && !e.State.IsDead) AbilityPositions.Add(e.transform.position.ToVec());
             return AimAssist.Adjust(transform.position.ToVec(), dir.ToVec(), AbilityPositions, gf ? gf.assistAimDegrees : 16f, gf ? gf.assistAimRange : 9f).ToVector();
+        }
+
+        void DrinkPotion()
+        {
+            var bridge = CombatContext.Current ? CombatContext.Current.Bridge : null;
+            var id = FotF.Logic.Loot.ItemService.Drink(State, i => bridge != null ? bridge.Item(i) : null, Mods);
+            if (id != null) FotF.View.Audio.AudioDirector.Sfx("potion");
         }
 
         void OnDeath()

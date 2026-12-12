@@ -49,7 +49,8 @@ namespace FotF.View.Run
             _t.RoomCompleted += OnRoomCompleted;
 
             _hero = Instantiate(heroPrefab, heroSpawn ? heroSpawn.position : Vector3.zero, Quaternion.identity);
-            _hero.RestartSceneOnDeath = true;              // в обучении смерть — перезапуск сцены
+            _hero.RestartSceneOnDeath = true;              // запасной путь, если смерть всё же случится
+            _hero.Immortal = true;                         // в обучении герой не умирает (решение владельца 13.12)
             _hero.Dashed += () => _t.Report(PrologueEvent.Dashed);
             _hero.Swapped += () => _t.Report(PrologueEvent.Swapped);
             _lastPos = _hero.transform.position;

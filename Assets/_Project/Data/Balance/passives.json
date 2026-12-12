@@ -1,7 +1,7 @@
 {
   "kind": "passive",
   "version": 1,
-  "_note": "GDD §7.2",
+  "_note": "GDD §7.2; pool \"boss\" — сильные пассивки после Голема (решение владельца 13.12: отдельный редкий пул; состав ◆ ждёт утверждения)",
   "items": [
     {
       "id": "passive.second_dash",
@@ -134,6 +134,46 @@
       "values": {
         "firstShotMultiplier": 2
       }
+    },
+    {
+      "id": "passive.boss_shadow_step",
+      "nameKey": "passive.boss_shadow_step.name",
+      "displayName": "Шаг тени",
+      "effect": "ExtraDashCharge",
+      "values": {
+        "charges": 2
+      },
+      "pool": "boss"
+    },
+    {
+      "id": "passive.boss_ricochet_storm",
+      "nameKey": "passive.boss_ricochet_storm.name",
+      "displayName": "Рикошетная буря",
+      "effect": "BulletRicochet",
+      "values": {
+        "bounces": 4
+      },
+      "pool": "boss"
+    },
+    {
+      "id": "passive.boss_skewer",
+      "nameKey": "passive.boss_skewer.name",
+      "displayName": "Пронзатель",
+      "effect": "ArrowPierce",
+      "values": {
+        "pierce": 3
+      },
+      "pool": "boss"
+    },
+    {
+      "id": "passive.boss_arcane_echo",
+      "nameKey": "passive.boss_arcane_echo.name",
+      "displayName": "Арканное эхо",
+      "effect": "StaffRicochet",
+      "values": {
+        "bounces": 3
+      },
+      "pool": "boss"
     }
   ]
 }

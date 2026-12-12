@@ -34,6 +34,18 @@ namespace FotF.Logic.Loot
         public float GolemFistDropChance = 0.25f;
         public float SpareHeartMerchantChance = 0.15f, SpareHeartBossChance = 0.25f;
 
+        // решения владельца 13.12
+        /// <summary>Зелья копятся в запас (до N), пьются клавишей; при полном запасе — выпиваются сразу.</summary>
+        public int PotionStockMax = 3;
+        /// <summary>Контактный урон любого врага (калибровать) и пауза между касаниями, с.</summary>
+        public int ContactDamage = 5;
+        public float ContactCooldown = 0.5f;
+        /// <summary>Торговец враждебен с N-го удара; удары чаще grace-окна (дробь) считаются за один.</summary>
+        public int MerchantHitsToAnger = 3;
+        public float MerchantHitGrace = 0.4f;
+        /// <summary>Тронный зал (ориентир): после испытания — оружие этой редкости.</summary>
+        public Rarity LandmarkRewardRarity = Rarity.Rare;
+
         public int WeaponPrice(Rarity r)
         {
             switch (r)
@@ -135,11 +147,15 @@ namespace FotF.Logic.Loot
     /// <summary>Расходники (GDD §7.9).</summary>
     public static class ItemService
     {
-        /// <summary>Применить сразу (зелья — при подборе/покупке; бомба — в карман; сердце из сундука — +20 к макс. HP и лечение).</summary>
-        public static void Apply(HeroState hero, ItemSpec item, HeroModifiers m)
+        /// <summary>
+        /// Подбор/покупка: бомба — в карман; сердце из сундука — +20 к макс. HP и лечение; зелье — в запас (решение владельца 13.12),
+        /// при полном запасе (или potionStockMax 0) — выпивается сразу.
+        /// </summary>
+        public static void Apply(HeroState hero, ItemSpec item, HeroModifiers m, int potionStockMax = 0)
         {
             if (item.BreaksSecretWalls || item.AreaDamage > 0) { hero.Bombs++; return; }
             if (item.Id == SpareHeartId) { hero.SpareHearts++; return; }
+            if (IsPotion(item) && hero.Potions.Count < potionStockMax) { hero.Potions.Add(item.Id); return; }
             if (item.Id == "item.chest_heart")
             {
                 hero.MaxHpBonus += item.Heal;
@@ -149,6 +165,22 @@ namespace FotF.Logic.Loot
             }
             Heal(hero, item.Heal, m);
             if (item.Mana > 0) FotF.Logic.Combat.Vitals.AddMana(hero, item.Mana);
+        }
+
+        public static bool IsPotion(ItemSpec item) =>
+            item != null && item.Id != "item.chest_heart" && item.Id != SpareHeartId && !item.BreaksSecretWalls && item.AreaDamage <= 0 && (item.Heal > 0 || item.Mana > 0);
+
+        /// <summary>Выпить зелье из запаса (клавиша H): самое старое. null — запас пуст или герой мёртв.</summary>
+        public static string Drink(HeroState hero, Func<string, ItemSpec> lookup, HeroModifiers m)
+        {
+            if (hero.IsDead || hero.Potions.Count == 0) return null;
+            var id = hero.Potions[0];
+            hero.Potions.RemoveAt(0);
+            var item = lookup?.Invoke(id);
+            if (item == null) return id;
+            Heal(hero, item.Heal, m);
+            if (item.Mana > 0) FotF.Logic.Combat.Vitals.AddMana(hero, item.Mana);
+            return id;
         }
 
         /// <summary>Лечение зельем: «Берсерк» и «Сделка крови» — вдвое слабее.</summary>
@@ -215,6 +247,22 @@ namespace FotF.Logic.Loot
             Math.Max(1, (int)Math.Round(basePrice * (m?.PriceMultiplier ?? 1f) * (1f - Discount(e, reputation))));
 
         public enum BuyResult { Ok, NotEnoughGold, SoldOut, Hostile }
+
+        public enum HitResult { Ignored, Warning, Angered }
+
+        /// <summary>
+        /// Удар героя по торговцу (решение владельца 13.12): первые N−1 — предупреждение, N-й — враждебен (Капитан).
+        /// Удары внутри grace-окна от предыдущего засчитанного не считаются (дробь, цепь — один удар).
+        /// </summary>
+        public static HitResult Hit(MerchantState shop, EconomySpec e, float now)
+        {
+            if (shop.Hostile) return HitResult.Ignored;
+            if (shop.Hits > 0 && now - shop.LastHitTime < e.MerchantHitGrace) return HitResult.Ignored;
+            shop.Hits++; shop.LastHitTime = now;
+            if (shop.Hits < Math.Max(1, e.MerchantHitsToAnger)) return HitResult.Warning;
+            shop.Hostile = true;
+            return HitResult.Angered;
+        }
 
         public static BuyResult Buy(RunState run, MerchantState shop, ShopSlot slot, HeroState hero, EconomySpec e, HeroModifiers m)
         {

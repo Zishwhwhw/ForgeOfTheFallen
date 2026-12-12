@@ -10,7 +10,25 @@ namespace FotF.Data
         [Serializable] public sealed class WeaponPrices { public int Common = 60, Rare = 120, Epic = 220; [Tooltip("Скупка гибрида — калибровать")] public int Franken = 220; }
         [Serializable] public sealed class Gold { public int normalMin = 1, normalMax = 3, eliteMin = 8, eliteMax = 12, miniBoss = 40, chestMin = 10, chestMax = 25, expectedPerFloorMin = 150, expectedPerFloorMax = 200; }
         [Serializable] public sealed class ChestLoot { public float goldOrPotion = 0.6f, weapon = 0.3f, bombOrRare = 0.1f; public int maxWeaponsPerFloor = 2; }
-        [Serializable] public sealed class Healing { public float afterBossFraction = 0.5f; public int fountainMaxHpBonus = 15; }
+        [Serializable] public sealed class Healing
+        {
+            public float afterBossFraction = 0.5f; public int fountainMaxHpBonus = 15;
+            [Tooltip("Зелий в запасе (H — выпить), решение владельца 13.12")] public int potionStockMax = 3;
+        }
+        [Serializable] public sealed class Contact
+        {
+            [Tooltip("Урон от касания любого врага (решение владельца 13.12; калибровать)")] public int damage = 5;
+            public float cooldownSeconds = 0.5f;
+        }
+        [Serializable] public sealed class Merchant
+        {
+            [Tooltip("Торговец враждебен с N-го удара; удары в пределах grace — один удар")] public int hitsToAnger = 3;
+            public float hitGraceSeconds = 0.4f;
+        }
+        [Serializable] public sealed class Landmark
+        {
+            [Tooltip("Тронный зал: редкость оружия за испытание (Common/Rare/Epic)")] public string rewardRarity = "Rare";
+        }
         [Serializable] public sealed class ManaOrbs { public int normalMin = 1, normalMax = 2, elite = 4, miniBoss = 8; }
         [Serializable] public sealed class SpareHeart
         {
@@ -48,6 +66,9 @@ namespace FotF.Data
         public Gold gold = new Gold();
         public ChestLoot chestLoot = new ChestLoot();
         public Healing healing = new Healing();
+        public Contact contact = new Contact();
+        public Merchant merchant = new Merchant();
+        public Landmark landmark = new Landmark();
         [Range(0f, 1f)] public float miniBossRoomChance = 0.3f;
         public int corpseLimitPerFloor = 300;
         public int passiveChoicesPerFloor = 3;

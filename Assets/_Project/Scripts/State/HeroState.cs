@@ -50,6 +50,8 @@ namespace FotF.State
         public int MaxHpBonus;
         /// <summary>Бомбы в кармане (ломают секретные стены, GDD §7.9).</summary>
         public int Bombs;
+        /// <summary>Зелья в запасе (id item.*), пьются клавишей H (решение владельца 13.12).</summary>
+        public readonly System.Collections.Generic.List<string> Potions = new System.Collections.Generic.List<string>();
         /// <summary>«Запасное сердце» (GDD §3.1): автоматическое воскрешение.</summary>
         public int SpareHearts;
         /// <summary>Секунд до готовности ульты (GDD §4.1: ~60 с).</summary>

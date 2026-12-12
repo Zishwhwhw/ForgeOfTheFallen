@@ -208,6 +208,10 @@ namespace FotF.View.Bridge
                 e.ChestGoldOrPotion = c.chestLoot.goldOrPotion; e.ChestWeapon = c.chestLoot.weapon; e.ChestBombOrRare = c.chestLoot.bombOrRare;
                 e.MaxWeaponsPerFloor = c.chestLoot.maxWeaponsPerFloor;
                 e.AfterBossHealFraction = c.healing.afterBossFraction; e.FountainMaxHpBonus = c.healing.fountainMaxHpBonus;
+                e.PotionStockMax = c.healing.potionStockMax;
+                e.ContactDamage = c.contact.damage; e.ContactCooldown = c.contact.cooldownSeconds;
+                e.MerchantHitsToAnger = c.merchant.hitsToAnger; e.MerchantHitGrace = c.merchant.hitGraceSeconds;
+                if (Enum.TryParse<Rarity>(c.landmark.rewardRarity, out var lr)) e.LandmarkRewardRarity = lr;
                 e.PassiveChoices = c.passiveChoicesPerFloor; e.CorpseLimit = c.corpseLimitPerFloor;
                 e.ManaOrbsNormalMin = c.manaOrbs.normalMin; e.ManaOrbsNormalMax = c.manaOrbs.normalMax; e.ManaOrbsElite = c.manaOrbs.elite; e.ManaOrbsMiniBoss = c.manaOrbs.miniBoss;
                 e.ManaPerOrb = c.manaPerOrb; e.MerchantWeaponSlots = c.merchantWeaponSlots;
@@ -244,10 +248,11 @@ namespace FotF.View.Bridge
             defs.Sort((a, b) => a.index.CompareTo(b.index));
             foreach (var f in defs) if (f) floors.Add(Floor(f));
             var passives = new List<string>();
-            foreach (var p in Db.passives) if (p) passives.Add(p.id);
+            var bossPassives = new List<string>();
+            foreach (var p in Db.passives) if (p) (p.pool == "boss" ? bossPassives : passives).Add(p.id);
             return new RunContext
             {
-                Floors = floors, Enemies = this, Economy = Economy(), PassiveIds = passives, Weapons = this,
+                Floors = floors, Enemies = this, Economy = Economy(), PassiveIds = passives, BossPassiveIds = bossPassives, Weapons = this,
                 RarityWeights = i =>
                 {
                     var f = defs.Find(x => x.index == i);

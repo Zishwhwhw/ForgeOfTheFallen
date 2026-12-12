@@ -36,6 +36,8 @@ namespace FotF.View.Combat
         public IRandom Rng { get; private set; }
         public GameDatabase Database => database;
         public Bridge.DataBridge Bridge { get; private set; }
+        /// <summary>Экономика/правила из constants.json (кэш на сцену; null без базы).</summary>
+        public FotF.Logic.Loot.EconomySpec Economy { get; private set; }
         public GameFeelSettings Feel => database ? database.gameFeel : null;
         public LayerMask EnemyMask => enemyMask;
         public LayerMask WallMask => wallMask;
@@ -48,6 +50,7 @@ namespace FotF.View.Combat
             {
                 Bridge = new Bridge.DataBridge(database);
                 Statuses = Bridge.Statuses();
+                Economy = Bridge.Economy();
             }
         }
 

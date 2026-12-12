@@ -487,6 +487,10 @@
     },
     "values": {
      "type": "map"
+    },
+    "pool": {
+     "type": "string",
+     "optional": true
     }
    }
   },
@@ -674,6 +678,16 @@
      "type": "map"
     },
     "healing": {
+     "type": "map"
+    },
+    "contact": {
+     "type": "map",
+     "calibrate": true
+    },
+    "merchant": {
+     "type": "map"
+    },
+    "landmark": {
      "type": "map"
     },
     "miniBossRoomChance": {

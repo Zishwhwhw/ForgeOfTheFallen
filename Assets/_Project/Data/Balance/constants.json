@@ -33,7 +33,19 @@
       },
       "healing": {
         "afterBossFraction": 0.5,
-        "fountainMaxHpBonus": 15
+        "fountainMaxHpBonus": 15,
+        "potionStockMax": 3
+      },
+      "contact": {
+        "damage": null,
+        "cooldownSeconds": 0.5
+      },
+      "merchant": {
+        "hitsToAnger": 3,
+        "hitGraceSeconds": 0.4
+      },
+      "landmark": {
+        "rewardRarity": "Rare"
       },
       "miniBossRoomChance": 0.3,
       "corpseLimitPerFloor": 300,

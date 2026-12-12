@@ -12,6 +12,8 @@ namespace FotF.Data
         [Tooltip("Код эффекта: ExtraDashCharge, BulletRicochet, IronVow… (см. ModifierService)")]
         public string effect;
         public NamedValue[] values = System.Array.Empty<NamedValue>();
+        [Tooltip("Пусто — обычный пул (выбор после этажа); boss — сильные пассивки после Голема (решение владельца 13.12)")]
+        public string pool = "";
         public Sprite icon;
     }
 }

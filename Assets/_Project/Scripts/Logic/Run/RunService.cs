@@ -15,6 +15,8 @@ namespace FotF.Logic.Run
         public IEnemyInfo Enemies;
         public EconomySpec Economy = new EconomySpec();
         public IReadOnlyList<string> PassiveIds = Array.Empty<string>();
+        /// <summary>Сильные пассивки после Голема (решение владельца 13.12: отдельный редкий пул); пусто — обычный пул.</summary>
+        public IReadOnlyList<string> BossPassiveIds = Array.Empty<string>();
         public IWeaponPool Weapons;
         /// <summary>Веса редкости оружия [обычное, редкое, эпическое] по индексу этажа.</summary>
         public Func<int, IReadOnlyList<float>> RarityWeights = _ => new[] { 0.6f, 0.3f, 0.1f };
@@ -32,7 +34,9 @@ namespace FotF.Logic.Run
     public readonly struct RoomCleared
     {
         public readonly bool SpawnChest, ChestIsMimic, PortalHere;
-        public RoomCleared(bool chest, bool mimic, bool portal) { SpawnChest = chest; ChestIsMimic = mimic; PortalHere = portal; }
+        /// <summary>Тронный зал: испытание пройдено — id оружия-награды (иначе null).</summary>
+        public readonly string RewardWeaponId;
+        public RoomCleared(bool chest, bool mimic, bool portal, string rewardWeapon = null) { SpawnChest = chest; ChestIsMimic = mimic; PortalHere = portal; RewardWeaponId = rewardWeapon; }
     }
 
     public readonly struct KillReward
@@ -117,7 +121,14 @@ namespace FotF.Logic.Run
             {
                 State.PortalOpen = true; State.PortalRoom = roomId; portal = true;
             }
-            return new RoomCleared(chest, chest && r.ChestIsMimic, portal);
+            string reward = null;
+            if (r.Type == RoomType.Landmark && r.HasFight)
+            {
+                var w = new float[3]; int ri = (int)_ctx.Economy.LandmarkRewardRarity;
+                if (ri >= 0 && ri < 3) w[ri] = 1f;
+                reward = LootService.PickWeapon(_ctx.Weapons, w, _loot);
+            }
+            return new RoomCleared(chest, chest && r.ChestIsMimic, portal, reward);
         }
 
         public bool AllCombatCleared()
@@ -172,10 +183,11 @@ namespace FotF.Logic.Run
             return State.PendingPassiveChoice;
         }
 
-        void OfferPassives()
+        void OfferPassives(bool boss = false)
         {
             State.PendingPassiveChoice.Clear();
-            State.PendingPassiveChoice.AddRange(LootService.OfferPassives(_ctx.PassiveIds, Hero.Passives, _ctx.Economy.PassiveChoices, _loot));
+            var pool = boss && _ctx.BossPassiveIds != null && _ctx.BossPassiveIds.Count > 0 ? _ctx.BossPassiveIds : _ctx.PassiveIds;
+            State.PendingPassiveChoice.AddRange(LootService.OfferPassives(pool, Hero.Passives, _ctx.Economy.PassiveChoices, _loot));
         }
 
         /// <summary>Выбор пассивки (или пропуск — null). Затем следующий этаж или босс.</summary>
@@ -203,7 +215,7 @@ namespace FotF.Logic.Run
             if (r.SpareHeart) Hero.SpareHearts++;
             r.Crystals = _ctx.Economy.CrystalsBoss;
             State.CrystalsEarned += r.Crystals;
-            OfferPassives();
+            OfferPassives(boss: true);
             r.PassiveChoice.AddRange(State.PendingPassiveChoice);
             State.Stage = RunStage.Victory;
             return r;

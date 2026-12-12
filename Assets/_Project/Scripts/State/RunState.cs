@@ -23,6 +23,8 @@ namespace FotF.State
     {
         public readonly List<ShopSlot> Stock = new List<ShopSlot>();
         public bool Hostile;             // напал на торговца → бой с мини-боссом (GDD §7.10)
+        public int Hits;                 // засчитанные удары (враждебен с MerchantHitsToAnger-го)
+        public float LastHitTime;
     }
 
     public enum RunStage { Floor, Boss, Victory, Defeat }

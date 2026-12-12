@@ -51,7 +51,7 @@ namespace FotF.View.UI
             if (goldText) goldText.text = Loc.T("hud.gold", s.Gold);
             if (skillText) skillText.text = s.SkillCooldownLeft > 0f ? Loc.T("hud.skill_cd", s.SkillCooldownLeft) : Loc.T("hud.skill_ready");
             if (ultimateText) ultimateText.text = s.UltimateCooldownLeft > 0f ? Loc.T("hud.ult_cd", s.UltimateCooldownLeft) : Loc.T("hud.ult_ready");
-            if (bombsText) bombsText.text = Loc.T("hud.bombs", s.Bombs) + (s.SpareHearts > 0 ? "   ♥×" + s.SpareHearts : "");
+            if (bombsText) bombsText.text = Loc.T("hud.bombs", s.Bombs) + "   " + Loc.T("hud.potions", s.Potions.Count) + (s.SpareHearts > 0 ? "   ♥×" + s.SpareHearts : "");
             if (statusText) statusText.text = (s.BastionLeft > 0f ? Loc.T("status.bastion", s.BastionLeft) + " " : "") + StatusLine(s.Statuses);
             if (promptText)
             {

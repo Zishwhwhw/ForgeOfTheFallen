@@ -128,6 +128,9 @@ namespace FotF.Logic.Generation
                     case RoomType.MiniBoss:
                         var w = new Wave(); w.Groups.Add(new WaveGroup(spec.MiniBossId, 1)); room.Waves.Add(w);
                         break;
+                    case RoomType.Landmark:              // тронный зал — испытание: волна элиты → редкое оружие (решение владельца 13.12)
+                        if (spec.ElitePool.Count > 0) { room.Waves.Add(new Wave()); AddElites(room, spec, rng, 2); }
+                        break;
                 }
             }
             return f;

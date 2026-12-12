@@ -160,6 +160,7 @@ namespace FotF.View.Run
             if (e.LockDoors) room.StartFight();
             if (e.FirstVisit && room.Node.Modifier != RoomModifier.None) Say(ModifierName(room.Node.Modifier));
             if (e.FirstVisit && room.Node.Type == RoomType.Merchant) SetupMerchant(room);
+            if (e.FirstVisit && room.Node.Type == RoomType.Landmark) Say(Loc.T("room.landmark"));
             RefreshMinimap();
         }
 
@@ -183,6 +184,11 @@ namespace FotF.View.Run
                     int id = room.Node.Id;
                     chest.Opener = (ch, h) => OpenChest(id, ch.transform.position);
                 }
+            }
+            if (c.RewardWeaponId != null)                      // тронный зал: испытание пройдено (решение владельца 13.12)
+            {
+                DropWeapon(room.ChestPoint, DataBridge.Weapon(_db.Weapon(c.RewardWeaponId)));
+                Say(Loc.T("room.landmark_reward"));
             }
             if (c.PortalHere) SpawnPortal(room.PortalPoint, OnFloorPortal, Loc.T("run.portal_open"));
             else if (room.Node.HasFight) Say(Loc.T("room.cleared"));
@@ -355,6 +361,7 @@ namespace FotF.View.Run
         void SetupForge(ForgeView forge, int roomId)
         {
             forge.FuseOverride = (a, b) => ForgeService.Fuse(Run.State, roomId, a, b, _rng, _fusion);
+            if (_eco.ReforgeLimit > 0)                       // перековки нет в срезе (решение владельца 13.12): reforgeLimit 0
             forge.Reforge = () =>
             {
                 var r = ForgeService.Reforge(Run.State, roomId, Hero.State, _eco, _rng, _fusion, out var res);
@@ -476,9 +483,9 @@ namespace FotF.View.Run
                         m.Say(Loc.T("merchant.sold", g));
                     };
                 }
+                m.Judge = () => MerchantService.Hit(shop, _eco, Time.time);   // враждебен с 3-го удара (решение владельца 13.12)
                 m.Attacked += _ =>
                 {
-                    shop.Hostile = true;
                     var fd = FloorDef(Run.State.FloorIndex);
                     var captain = combat.EnemyPrefab(fd && fd.miniBoss ? fd.miniBoss.id : "enemy.captain_of_the_guard");
                     if (captain == null) { Debug.LogWarning("[Run] нет префаба мини-босса", this); return; }

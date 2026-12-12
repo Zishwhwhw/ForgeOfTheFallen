@@ -29,7 +29,8 @@ namespace FotF.View.Pickups
         {
             if (item == null || hero == null) return;
             int maxBefore = hero.State.MaxHp;
-            FotF.Logic.Loot.ItemService.Apply(hero.State, Bridge.DataBridge.Item(item), CombatContext.ModsOrDefault);   // сердце: +макс. HP и лечение
+            var eco = CombatContext.Current ? CombatContext.Current.Economy : null;
+            FotF.Logic.Loot.ItemService.Apply(hero.State, Bridge.DataBridge.Item(item), CombatContext.ModsOrDefault, eco != null ? eco.PotionStockMax : 3);   // зелья — в запас (H)
             if (hero.State.MaxHp != maxBefore) hero.RecomputeStats();
         }
     }
