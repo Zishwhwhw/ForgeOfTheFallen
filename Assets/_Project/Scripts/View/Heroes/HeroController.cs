@@ -178,6 +178,7 @@ namespace FotF.View.Heroes
             AimWorldPoint = worldCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -worldCamera.transform.position.z));
             Vector2 toAim = AimWorldPoint - (Vector2)transform.position;
             if (toAim.sqrMagnitude > 0.01f) _aimDir = toAim.normalized;
+            if (FotF.View.Run.GameSession.Settings.AssistAim) _aimDir = AssistAim(_aimDir);
             weapon.Aim(_aimDir);
 
             if (control && _swap.WasPressedThisFrame() && WeaponDriver.Swap(State, mods))
@@ -320,6 +321,15 @@ namespace FotF.View.Heroes
                 if (e == null || !_pushedThisDash.Add(e)) continue;
                 e.TakeHit(new HitInfo(new HitPayload { Damage = 0, Knockback = a.DashPushForce }, _dashDir, Team, false, false, transform.position));
             }
+        }
+
+        /// <summary>Assist aim (GDD §5.5): доворот на врага в узком конусе; числа — gamefeel.json.</summary>
+        Vector2 AssistAim(Vector2 dir)
+        {
+            var gf = CombatContext.Current && CombatContext.Current.Database ? CombatContext.Current.Database.gameFeel : null;
+            AbilityPositions.Clear();
+            foreach (var e in EnemyController.Active) if (e && !e.State.IsDead) AbilityPositions.Add(e.transform.position.ToVec());
+            return AimAssist.Adjust(transform.position.ToVec(), dir.ToVec(), AbilityPositions, gf ? gf.assistAimDegrees : 16f, gf ? gf.assistAimRange : 9f).ToVector();
         }
 
         void OnDeath()

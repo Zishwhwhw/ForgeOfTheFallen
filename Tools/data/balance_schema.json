@@ -836,6 +836,17 @@
      "min": 0,
      "calibrate": true
     },
+    "assistAimDegrees": {
+     "type": "number",
+     "min": 0,
+     "max": 90,
+     "calibrate": true
+    },
+    "assistAimRange": {
+     "type": "number",
+     "min": 0,
+     "calibrate": true
+    },
     "death": {
      "type": "map"
     }

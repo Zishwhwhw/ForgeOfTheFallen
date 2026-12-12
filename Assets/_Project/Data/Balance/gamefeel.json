@@ -10,6 +10,8 @@
       "hitStopSeconds": null,
       "shakeAmplitude": null,
       "shakeSeconds": null,
+      "assistAimDegrees": null,
+      "assistAimRange": null,
       "death": {
         "flashSeconds": 0.15,
         "squashSeconds": 0.15,

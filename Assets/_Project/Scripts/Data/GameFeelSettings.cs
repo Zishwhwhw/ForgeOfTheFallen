@@ -23,6 +23,9 @@ namespace FotF.Data
         [Tooltip("Тряска камеры: амплитуда, юниты, и длительность, с (GDD §10.2: слабая и отключаемая; калибровать)")]
         public float shakeAmplitude = 0.08f;
         public float shakeSeconds = 0.15f;
+        [Tooltip("Assist aim (GDD §5.5, опция доступности): конус доворота, градусы, и дальность, юниты (калибровать)")]
+        public float assistAimDegrees = 16f;
+        public float assistAimRange = 9f;
         public Death death = new Death();
     }
 }
