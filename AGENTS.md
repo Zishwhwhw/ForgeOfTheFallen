@@ -36,3 +36,5 @@
 ## Ошибки агентов (дополнять)
 - Старый прототип собирал игрока, врагов и UI через `new GameObject`/`OnGUI` — так не делать (Research/01_PROJECT_AUDIT.md).
 - MonoBehaviour / ScriptableObject — один класс на файл с тем же именем, иначе Unity не прикрепит скрипт (проверка: имя файла = имя класса).
+- Новый файл → проверить `git check-ignore -v <путь>` перед коммитом: правило `[Bb]uild/` молча не пустило `Scripts/Editor/Build/UiBuilder.cs` в git (исправлено на `/[Bb]uild/`).
+- Editor-сборщики: после `EditorSceneManager.NewScene(Single)` загружать ассеты заново — старые ссылки выгружены и сохраняются пустыми.

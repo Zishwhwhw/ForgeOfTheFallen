@@ -4,7 +4,23 @@
 На ноутбуке: `git fetch && git checkout feature/slice-logic` → **`Docs/howto/ASSEMBLY_CHECKLIST.md`** (сборка в Unity по шагам).
 Сначала прочитай `AGENTS.md` (правила), затем `Docs/GDD.md` §2, `Docs/ARCHITECTURE.md`, `Docs/DECISIONS.md`.
 
-## Где мы сейчас (12.12, Mac без Unity)
+## Где мы сейчас (ноутбук, Unity 6000.6.7f1) — срез собран, ждёт плейтеста владельца
+Выполнено задание `Docs/howto/NEXT_SESSION_UNITY.md`, этапы 1–5. Коммиты в `feature/slice-logic`:
+1. Компиляция: 0 ошибок. `FotF.View` → ссылка `Unity.RenderPipelines.Universal.2D.Runtime` (Light2D вынесен из URP Runtime); `GetInstanceID()` запрещён в 6.6 → `GetEntityId().GetHashCode()` (+ заглушка `EntityId`); `Is.AnyOf` нет в NUnit Unity.
+2. EditMode 146/146 (+ тест `LoadingCurrentLanguage_RaisesChanged`).
+3. Импорт баланса: обновлено 71, ошибок 0; `game_database.localization` = ru/en/pl.
+4. **UiBuilder переписан заново**: оригинал остался на Mac — `.gitignore` правило `[Bb]uild/` глотало `Scripts/Editor/Build/` (исправлено на `/[Bb]uild/`). Если на Mac лежит старый `UiBuilder.cs` — не пушить поверх, сравнить.
+   Баг `Loc`: надписи `LocalizedText`, включённые до `LocTables.Ensure`, оставались ключами → `Loc.Load` шлёт `Changed` для текущего языка.
+5. **FotF → Собрать → Срез** (`Editor/Build/Slice*.cs`): слои EnemyFlying=12, Cover=13 + матрица, все префабы чек-листа п.4 (серая коробка: белые спрайты `Art/Sprites/Greybox` с оттенком), 15 шаблонов комнат + арена, сцены Run/Refuge/Prologue, Build Settings. Повторный запуск пересобирает сгенерированное (GUID префабов стабильны).
+
+Проверено в Play **скриптами** (eval через Unity CLI): Run — 4 этажа (модификаторы тьма/лава, торговец, клетка, кузница, фонтан, тронный зал) → Голем → «Победа» → убежище, кристаллы сохраняются; пролог 5 шагов → портал → убежище, `PrologueDone`; Boot: тексты RU, смена языка, язык сохраняется; пауза (timeScale 0/1). Console — 0 ошибок и предупреждений.
+**Живой ввод не проверялся**: `unity command runtime simulate_key` не доходит до Input System (Game view без фокуса). Ощущения боя, F/R, H, G, Q, рывок, телеграфы на глаз — плейтест владельца.
+
+Техфакты ноутбука: Unity CLI `unity` (в PATH), редактор `D:\Unity\Editor\6000.6.7f1`. Батч: `Unity.exe -batchmode -nographics -quit -projectPath … -executeMethod …`. Системного Python нет — `validate_balance.py` здесь не запускался.
+В Unity 6.6 устарели `FindFirstObjectByType` и `FindObjectsByType(FindObjectsSortMode)` (CS0618, пока предупреждения) — заменить на `FindAnyObjectByType` / `FindObjectsByType<T>()`.
+Тестовый профиль в `persistentDataPath` после проверок: кристаллы 50, пролог пройден, 2 забега — удалить `profile.json`, если нужен чистый старт.
+
+## История: 12.12, Mac без Unity
 Весь геймплей вертикального среза написан кодом, **в Unity не запускался**. Следующий шаг — ноутбук: компиляция в Unity, импорт баланса, префабы и сцены Hub/Run по чек-листу, плейтест владельца.
 
 | Слой | Что есть | Проверено |
