@@ -17,6 +17,8 @@ namespace FotF.View.Combat
         [SerializeField] DamageNumberView damageNumberPrefab;
         [SerializeField] ExplosionFxView explosionPrefab;
         [SerializeField] ChainFxView chainPrefab;
+        [Tooltip("Грозовая сфера — ульта Мага (GDD §4.2)")]
+        [SerializeField] StormSphereView stormSpherePrefab;
         [SerializeField] Pickups.GoldPickupView goldPrefab;
         [SerializeField] Pickups.ManaOrbView manaOrbPrefab;
         [Tooltip("Префабы врагов по EnemyDefinition: призыв капитана, дети слизня, волны сгенерированных комнат")]
@@ -66,6 +68,8 @@ namespace FotF.View.Combat
             if (damageNumberPrefab && amount > 0)
                 Instantiate(damageNumberPrefab, at + (Vector3)(Random.insideUnitCircle * 0.2f), Quaternion.identity).Show(amount, crit);
         }
+
+        public StormSphereView StormSpherePrefab => stormSpherePrefab;
 
         public void Explosion(Vector2 at, float radius) { if (explosionPrefab) Instantiate(explosionPrefab, at, Quaternion.identity).Play(radius); GameFeel.Shake(1.5f); }
         public void Chain(Vector2[] points) { if (chainPrefab && points.Length > 1) Instantiate(chainPrefab, points[0], Quaternion.identity).Play(points); }

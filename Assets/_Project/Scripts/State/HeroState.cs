@@ -54,6 +54,8 @@ namespace FotF.State
         public int SpareHearts;
         /// <summary>Секунд до готовности ульты (GDD §4.1: ~60 с).</summary>
         public float UltimateCooldownLeft;
+        /// <summary>Навык героя (GDD §4.2): секунд до готовности; окно блока Рыцаря; остаток бастиона.</summary>
+        public float SkillCooldownLeft, BlockLeft, BastionLeft;
 
         /// <summary>id пассивок забега (passive.*), порядок получения.</summary>
         public readonly System.Collections.Generic.List<string> Passives = new System.Collections.Generic.List<string>();

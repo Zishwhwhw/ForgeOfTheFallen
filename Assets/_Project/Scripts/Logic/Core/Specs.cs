@@ -85,6 +85,8 @@ namespace FotF.Logic
         public int DashCharges = 1;
         public float DashCooldown = 1f, DashDuration = 0.18f, DashDistance = 3f, DashInvulnerability = 0.25f;
         public float UltimateCooldown = 60f;
+        /// <summary>Навык, ульта, особый рывок (GDD §4.2).</summary>
+        public FotF.Logic.Heroes.AbilitySpec Abilities = new FotF.Logic.Heroes.AbilitySpec();
         public string StartWeapon;
         public bool UnlockedFromStart = true;
     }

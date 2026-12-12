@@ -18,6 +18,8 @@ namespace FotF.View.UI
         [SerializeField] TextMeshProUGUI goldText, promptText, announceText, deathText;
         [Tooltip("Бомбы, статусы, пассивки/проклятия, этаж (необязательно)")]
         [SerializeField] TextMeshProUGUI bombsText, statusText, buildText, floorText;
+        [Tooltip("Навык (F) и ульта (R): готовность / секунды (GDD §4.1)")]
+        [SerializeField] TextMeshProUGUI skillText, ultimateText;
         [SerializeField] float announceSeconds = 2f;
 
         float _announceLeft;
@@ -47,8 +49,10 @@ namespace FotF.View.UI
             if (weaponText) { var w = s.ActiveWeapon.Instance; weaponText.text = w == null ? Loc.T("hud.hands_empty") : Loc.T("hud.weapon", s.ActiveSlot + 1, Names.Weapon(w), w.Damage, w.ManaCost, (w.IsHybrid ? Loc.T("hud.franken") : "") + (w.IsJackpot ? " ★" : "")); }
             if (dashText) dashText.text = s.DashCharges > 0 ? Loc.T("hud.dash_ready") : Loc.T("hud.dash_cd", s.DashRechargeLeft);
             if (goldText) goldText.text = Loc.T("hud.gold", s.Gold);
+            if (skillText) skillText.text = s.SkillCooldownLeft > 0f ? Loc.T("hud.skill_cd", s.SkillCooldownLeft) : Loc.T("hud.skill_ready");
+            if (ultimateText) ultimateText.text = s.UltimateCooldownLeft > 0f ? Loc.T("hud.ult_cd", s.UltimateCooldownLeft) : Loc.T("hud.ult_ready");
             if (bombsText) bombsText.text = Loc.T("hud.bombs", s.Bombs) + (s.SpareHearts > 0 ? "   ♥×" + s.SpareHearts : "");
-            if (statusText) statusText.text = StatusLine(s.Statuses);
+            if (statusText) statusText.text = (s.BastionLeft > 0f ? Loc.T("status.bastion", s.BastionLeft) + " " : "") + StatusLine(s.Statuses);
             if (promptText)
             {
                 var f = hero.Focus;

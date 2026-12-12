@@ -1,16 +1,19 @@
+using System.Collections.Generic;
 using System;
 using FotF.Data;
-using FotF.Logic;
 using FotF.Logic.Combat;
 using FotF.Logic.Enemies;
+using FotF.Logic.Heroes;
 using FotF.Logic.Passives;
 using FotF.Logic.Status;
+using FotF.Logic;
 using FotF.State;
 using FotF.View.Animation;
 using FotF.View.Bridge;
 using FotF.View.Combat;
-using UnityEngine;
+using FotF.View.Enemies;
 using UnityEngine.InputSystem;
+using UnityEngine;
 
 namespace FotF.View.Heroes
 {
@@ -51,7 +54,7 @@ namespace FotF.View.Heroes
         public Team Team => Team.Player;
 
         Rigidbody2D _rb;
-        InputAction _move, _aim, _fire, _dash, _swap, _interact, _bomb;
+        InputAction _move, _aim, _fire, _dash, _swap, _interact, _bomb, _skill, _ult;
         readonly System.Collections.Generic.List<Collider2D> _near = new System.Collections.Generic.List<Collider2D>();
 
         /// <summary>Ближайший объект для E (для подсказки в HUD).</summary>
@@ -88,6 +91,8 @@ namespace FotF.View.Heroes
             _fire = map.FindAction("Fire", true); _dash = map.FindAction("Dash", true); _swap = map.FindAction("Swap", true);
             _interact = map.FindAction("Interact", true);
             _bomb = map.FindAction("Bomb", false);        // необязательно: в старых ассетах ввода действия нет
+            _skill = map.FindAction("Skill", false);
+            _ult = map.FindAction("Ultimate", false);
         }
 
         void OnEnable() { controls.FindActionMap("Player").Enable(); }
@@ -145,9 +150,9 @@ namespace FotF.View.Heroes
             float dt = Time.deltaTime;
             var mods = Mods;
             var rules = CombatContext.StatusRulesOrDefault;
+            HeroAbilities.Tick(State, dt);                // до Vitals: бастион снимает задержку брони
             Vitals.Tick(State, _stats.Vitals, dt);
             Dash.Tick(State, _stats.Dash, dt);
-            if (State.UltimateCooldownLeft > 0f) State.UltimateCooldownLeft = Mathf.Max(0f, State.UltimateCooldownLeft - dt);
             if (!State.IsDead)
             {
                 var st = HeroDefense.TickStatuses(State, _stats.Vitals, rules, dt, mods.BurnImmune);
@@ -183,6 +188,9 @@ namespace FotF.View.Heroes
                 WeaponDriver.OnDash(State, mods);
             }
             if (control && _bomb != null && _bomb.WasPressedThisFrame()) ThrowBomb();
+            if (control && _skill != null && _skill.WasPressedThisFrame() && HeroAbilities.TryUseSkill(State, Abilities)) UseSkill();
+            if (control && _ult != null && _ult.WasPressedThisFrame() && HeroAbilities.TryUseUltimate(State, Abilities, _spec.UltimateCooldown)) UseUltimate();
+            DashSpecial();
 
             // оружие: активный слот получает спуск, второй — только перезарядку/остывание
             bool fireOk = control && !State.IsDashing;
@@ -207,7 +215,9 @@ namespace FotF.View.Heroes
         public void TakeHit(in HitInfo hit)
         {
             if (State.IsDead || hit.Source == Team.Player) return;
-            var r = HeroDefense.TakeHit(State, _stats.Vitals, hit.Amount, hit.Element, hit.StatusChance,
+            if (HeroAbilities.Blocks(State, Abilities, _aimDir.ToVec(), (hit.SourcePosition - (Vector2)transform.position).ToVec())) { Counter(); return; }
+            int amount = HeroAbilities.IncomingDamage(State, Abilities, hit.Amount);
+            var r = HeroDefense.TakeHit(State, _stats.Vitals, amount, hit.Element, hit.StatusChance,
                                         CombatContext.StatusRulesOrDefault, _rng, Mods.BurnImmune);
             if (!r.Damage.Blocked && flash) flash.Flash();
             Damaged?.Invoke(hit, r.Damage);
@@ -216,6 +226,90 @@ namespace FotF.View.Heroes
                 var heart = CombatContext.Current && CombatContext.Current.Bridge != null ? CombatContext.Current.Bridge.Item(FotF.Logic.Loot.ItemService.SpareHeartId) : null;
                 if (FotF.Logic.Loot.ItemService.TryRevive(State, heart != null ? heart.ReviveHpFraction : 0.5f)) { Revived?.Invoke(); return; }
                 OnDeath();
+            }
+        }
+
+        // ── навык, ульта, особые рывки (GDD §4.2, трактовка ◆; числа — heroes.json) ──
+        public AbilitySpec Abilities => _spec != null ? _spec.Abilities : null;
+        public event Action<SkillKind> SkillUsed;
+        public event Action<UltimateKind> UltimateUsed;
+        static readonly List<Vec2> AbilityPositions = new List<Vec2>();
+        static readonly List<EnemyController> AbilityTargets = new List<EnemyController>();
+        static readonly List<Collider2D> PushBuffer = new List<Collider2D>();
+        readonly HashSet<EnemyController> _pushedThisDash = new HashSet<EnemyController>();
+        bool _phasing;
+
+        void UseSkill()
+        {
+            var a = Abilities;
+            if (a.Skill == SkillKind.ChainLightning) ChainLightning(a);
+            SkillUsed?.Invoke(a.Skill);
+        }
+
+        void UseUltimate()
+        {
+            var a = Abilities;
+            if (a.Ultimate == UltimateKind.StormSphere && CombatContext.Current && CombatContext.Current.StormSpherePrefab)
+            {
+                var sphere = Instantiate(CombatContext.Current.StormSpherePrefab, transform.position, Quaternion.identity);
+                sphere.Launch(a, _aimDir, Vector2.Distance(transform.position, AimWorldPoint));
+            }
+            GameFeel.Shake();
+            UltimateUsed?.Invoke(a.Ultimate);
+        }
+
+        /// <summary>Блок Рыцаря поймал удар: контрудар по дуге перед героем, отбрасывание.</summary>
+        void Counter()
+        {
+            var a = Abilities;
+            State.BlockLeft = 0f;                         // один блок — один контрудар
+            Vector2 at = (Vector2)transform.position + _aimDir * (a.CounterRadius * 0.5f);
+            HitResolver.Area(at, a.CounterRadius, new HitPayload { Damage = a.CounterDamage, Knockback = a.CounterKnockback, HitStop = true }, Team, transform.position, null);
+            if (flash) flash.Flash();
+            GameFeel.HeavyHit();
+        }
+
+        void ChainLightning(AbilitySpec a)
+        {
+            AbilityPositions.Clear(); AbilityTargets.Clear();
+            foreach (var e in EnemyController.Active) if (e && !e.State.IsDead) { AbilityTargets.Add(e); AbilityPositions.Add(e.transform.position.ToVec()); }
+            var order = HeroAbilities.ChainTargets(transform.position.ToVec(), AimWorldPoint.ToVec(), AbilityPositions, a);
+            if (order.Count == 0) return;
+            var payload = new HitPayload { Damage = a.ChainDamage, Elements = new[] { Element.Lightning }, StatusChance = a.ChainShockChance };
+            var points = new Vector2[order.Count + 1];
+            points[0] = transform.position;
+            Vector2 from = transform.position;
+            for (int k = 0; k < order.Count; k++)
+            {
+                var e = AbilityTargets[order[k]];
+                Vector2 at = e.transform.position;
+                e.TakeHit(new HitInfo(payload, (at - from).normalized, Team, false, false, from));
+                points[k + 1] = at; from = at;
+            }
+            if (CombatContext.Current) CombatContext.Current.Chain(points);
+        }
+
+        /// <summary>Рывок Рыцаря толкает врагов на пути; парение Мага проходит сквозь врагов (их тела не мешают).</summary>
+        void DashSpecial()
+        {
+            var a = Abilities;
+            if (a == null) return;
+            bool phase = State.IsDashing && a.DashPhases;
+            if (phase != _phasing)
+            {
+                _phasing = phase;
+                _rb.excludeLayers = phase && CombatContext.Current ? CombatContext.Current.EnemyMask : (LayerMask)0;
+            }
+            if (!State.IsDashing) { _pushedThisDash.Clear(); return; }
+            if (a.DashPushForce <= 0f) return;
+            var filter = new ContactFilter2D { useTriggers = false };
+            if (CombatContext.Current) { filter.useLayerMask = true; filter.layerMask = CombatContext.Current.EnemyMask; }
+            Physics2D.OverlapCircle(transform.position, 0.6f, filter, PushBuffer);
+            foreach (var c in PushBuffer)
+            {
+                var e = c.GetComponentInParent<EnemyController>();
+                if (e == null || !_pushedThisDash.Add(e)) continue;
+                e.TakeHit(new HitInfo(new HitPayload { Damage = 0, Knockback = a.DashPushForce }, _dashDir, Team, false, false, transform.position));
             }
         }
 

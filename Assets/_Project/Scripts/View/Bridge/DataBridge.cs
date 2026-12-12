@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using FotF.Data;
 using FotF.Logic;
+using FotF.Logic.Heroes;
 using FotF.Logic.Boss;
 using FotF.Logic.Enemies;
 using FotF.Logic.Generation;
@@ -31,7 +32,30 @@ namespace FotF.View.Bridge
             DashCharges = h.dashCharges, DashCooldown = h.dashCooldown, DashDuration = h.dashDuration, DashDistance = h.dashDistance,
             DashInvulnerability = h.dashInvulnerability, UltimateCooldown = h.ultimateCooldown,
             StartWeapon = h.startWeapon ? h.startWeapon.id : null, UnlockedFromStart = h.unlockedFromStart,
+            Abilities = Abilities(h),
         };
+
+        public static AbilitySpec Abilities(HeroDefinition h)
+        {
+            var a = new AbilitySpec { DashPushForce = h.dashPushForce, DashPhases = h.dashPhases };
+            var s = h.skill; var u = h.ultimate;
+            if (s != null)
+            {
+                Enum.TryParse(s.kind, out a.Skill);
+                a.SkillCooldown = s.cooldown; a.BlockSeconds = s.blockSeconds; a.BlockArcDegrees = s.blockArcDegrees;
+                a.CounterDamage = s.counterDamage; a.CounterRadius = s.counterRadius; a.CounterKnockback = s.counterKnockback;
+                a.ChainDamage = s.chainDamage; a.ChainTargets = s.chainTargets; a.ChainRange = s.chainRange; a.ChainJump = s.chainJump;
+                a.ChainShockChance = s.chainShockChance;
+            }
+            if (u != null)
+            {
+                Enum.TryParse(u.kind, out a.Ultimate);
+                a.BastionSeconds = u.bastionSeconds; a.BastionDamageTaken = u.bastionDamageTaken;
+                a.SphereSeconds = u.sphereSeconds; a.SphereSpeed = u.sphereSpeed; a.SphereRadius = u.sphereRadius; a.SphereTickSeconds = u.sphereTickSeconds;
+                a.SphereDamage = u.sphereDamage; a.SphereTargets = u.sphereTargets; a.SphereShockChance = u.sphereShockChance;
+            }
+            return a;
+        }
 
         // ── оружие ──
         public static WeaponInstance Weapon(WeaponDefinition d)

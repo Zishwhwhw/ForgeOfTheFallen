@@ -252,6 +252,26 @@
      "type": "int",
      "min": 0,
      "calibrate": true
+    },
+    "dashPushForce": {
+     "type": "number",
+     "min": 0,
+     "optional": true,
+     "calibrate": true
+    },
+    "dashPhases": {
+     "type": "bool",
+     "optional": true
+    },
+    "skill": {
+     "type": "map",
+     "optional": true,
+     "calibrate": true
+    },
+    "ultimate": {
+     "type": "map",
+     "optional": true,
+     "calibrate": true
     }
    }
   },

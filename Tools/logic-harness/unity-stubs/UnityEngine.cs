@@ -268,7 +268,7 @@ namespace UnityEngine
     public sealed class Rigidbody2D : Component
     {
         public Vector2 linearVelocity { get; set; } public Vector2 position { get; set; } public bool simulated { get; set; }
-        public RigidbodyType2D bodyType { get; set; } public float linearDamping { get; set; } public float gravityScale { get; set; }
+        public RigidbodyType2D bodyType { get; set; } public float linearDamping { get; set; } public float gravityScale { get; set; } public LayerMask excludeLayers { get; set; }
         public void MovePosition(Vector2 p) { } public void AddForce(Vector2 f) { } public void AddForce(Vector2 f, ForceMode2D m) { }
     }
     public enum ForceMode2D { Force, Impulse }
