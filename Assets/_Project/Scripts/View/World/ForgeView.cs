@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using FotF.Data;
 using FotF.Logic;
 using FotF.Logic.Fusion;
@@ -33,6 +34,17 @@ namespace FotF.View.World
 
         IRandom _rng;
         bool _skip;
+        WeaponPickupView _lastDrop;
+        WeaponInstance _lastResult;
+
+        /// <summary>Забег: сплав через ForgeService (учёт кузницы для перековки). Пусто — серая коробка.</summary>
+        public Func<WeaponInstance, WeaponInstance, FusionResult> FuseOverride { get; set; }
+        /// <summary>Забег: перековка последнего гибрида за золото (GDD §6.3: 1 раз на кузнице). Возвращает текст реплики или null при успехе.</summary>
+        public Func<(bool ok, FusionResult result, string say)> Reforge { get; set; }
+        /// <summary>Дневник сплавов (GDD §6.3): подсказка, когда на плитах пара, которую уже сплавляли.</summary>
+        public Func<WeaponInstance, WeaponInstance, string> JournalHint { get; set; }
+        /// <summary>Гибрид выпал: (результат, родитель A, родитель B) — запись в дневник.</summary>
+        public event Action<FusionResult, WeaponInstance, WeaponInstance> Fused;
 
         void Awake() { _rng = new SeededRandom(seed); if (flash) flash.enabled = false; if (speech) speech.text = ""; }
 
@@ -48,6 +60,7 @@ namespace FotF.View.World
                 if (!CanPlace(w)) { Say(w != null && w.IsHybrid ? "…Гибрид уже не перековать." : "…Нечего класть."); return; }
                 hero.TakeActiveWeapon();
                 Set(a, w);
+                if (OnA != null && OnB != null && JournalHint != null) { var hint = JournalHint(OnA, OnB); if (!string.IsNullOrEmpty(hint)) Say(hint); }
             }
             else
             {
@@ -59,6 +72,13 @@ namespace FotF.View.World
         public void PullLever(HeroController hero)
         {
             if (Busy) { _skip = true; return; }                         // повторное E — пропустить ритуал (GDD §6.4)
+            if (OnA == null && OnB == null && Reforge != null && _lastDrop != null && _lastDrop.Weapon == _lastResult)
+            {
+                var (ok, r, say) = Reforge();                                 // перековка гибрида, который ещё лежит у наковальни
+                if (ok) { _lastResult = r.Weapon; _lastDrop.Init(r.Weapon); LastResult = r; Say((r.Jackpot ? "ИДЕАЛЬНЫЙ СПЛАВ! " : "") + "…Перековал."); }
+                else Say(say);
+                return;
+            }
             if (OnA == null || OnB == null) { Say("…Две вещи. Не одну."); return; }
             StartCoroutine(Ritual());
         }
@@ -67,7 +87,8 @@ namespace FotF.View.World
         {
             Busy = true; _skip = false;
             var fr = rules ? new FusionRules(rules.dominantWeight, rules.jackpotChance, rules.floorOfBestParent) : FusionRules.Default;
-            var result = FusionService.Fuse(OnA, OnB, _rng, fr);
+            var parentA = OnA; var parentB = OnB;
+            var result = FuseOverride != null ? FuseOverride(parentA, parentB) : FusionService.Fuse(parentA, parentB, _rng, fr);
             LastResult = result;
             float total = rules ? rules.ritualSeconds : 3.2f, t = 0f;
             Vector3 a0 = plateA.transform.localPosition, b0 = plateB.transform.localPosition;
@@ -89,6 +110,8 @@ namespace FotF.View.World
             Set(true, null); Set(false, null);
             var p = Instantiate(pickupPrefab, dropPoint ? dropPoint.position : transform.position, Quaternion.identity);
             p.Init(result.Weapon);
+            _lastDrop = p; _lastResult = result.Weapon;
+            Fused?.Invoke(result, parentA, parentB);
             var lines = rules ? rules.frankenLines : null;
             Say((result.Jackpot ? "ИДЕАЛЬНЫЙ СПЛАВ! " : "") + (lines != null && lines.Length > 0 ? lines[_rng.NextInt(0, lines.Length)] : ""));
             Busy = false;

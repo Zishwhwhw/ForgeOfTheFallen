@@ -94,6 +94,23 @@ namespace FotF.Tests.Logic
         }
 
         [Test]
+        public void SecretWall_RevealedByThrownBomb_NoSecondBombSpent()
+        {
+            var hero = Hero(); hero.Bombs = 1;
+            RunService run = null; int secret = -1;
+            for (int seed = 1; seed < 200 && secret < 0; seed++)
+            {
+                run = RunService.Start(seed, hero, Ctx(), new HeroModifiers());
+                foreach (var r in run.State.Floor.Rooms) if (r.Type == RoomType.Secret) secret = r.Id;
+            }
+            Assert.GreaterOrEqual(secret, 0, "нет этажа с секретом в 200 сидах");
+            Assert.IsTrue(run.RevealSecret(secret));
+            Assert.IsFalse(run.RevealSecret(secret), "второй раз не открывается");
+            Assert.AreEqual(1, hero.Bombs, "бомба списывается при броске, не здесь");
+            Assert.IsFalse(run.RevealSecret(run.State.Floor.StartRoom), "не секрет");
+        }
+
+        [Test]
         public void Death_Summary_FloorAndKills()
         {
             var hero = Hero();

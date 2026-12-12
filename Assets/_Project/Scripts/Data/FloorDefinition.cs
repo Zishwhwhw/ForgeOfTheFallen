@@ -27,6 +27,7 @@ namespace FotF.Data
         [Range(0f, 1f)] public float landmarkChance = 0.1f;
         [Range(0f, 1f)] public float roomModifierChance = 0.125f;
         [Range(0f, 1f)] public float mimicChestChance = 0.05f;
+        [Tooltip("Пауза между волнами, с (калибровать)")] public float delayBetweenWaves = 1f;
         public EnemyDefinition[] enemyPool = Array.Empty<EnemyDefinition>();
         public EnemyDefinition[] elitePool = Array.Empty<EnemyDefinition>();
         public EnemyDefinition miniBoss;

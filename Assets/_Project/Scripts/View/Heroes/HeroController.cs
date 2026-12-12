@@ -215,7 +215,8 @@ namespace FotF.View.Heroes
             Died?.Invoke();
         }
 
-        public void AddGold(int amount) => State.Gold += Mathf.Max(0, Mathf.RoundToInt(amount * Mods.GoldMultiplier));
+        /// <summary>Золото уже посчитано в Logic (вкл. «Сделку жадности»).</summary>
+        public void AddGold(int amount) => State.Gold += Mathf.Max(0, amount);
 
         public void Heal(int amount)
         {

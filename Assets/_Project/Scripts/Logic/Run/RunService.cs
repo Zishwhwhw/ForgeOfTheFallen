@@ -154,6 +154,13 @@ namespace FotF.Logic.Run
             return true;
         }
 
+        /// <summary>Секретную стену сломала уже брошенная бомба (бомба списана при броске) — отметить проход открытым.</summary>
+        public bool RevealSecret(int secretRoomId)
+        {
+            var r = State.Floor.Room(secretRoomId);
+            return r.Type == RoomType.Secret && State.OpenedSecretWalls.Add(secretRoomId);
+        }
+
         /// <summary>Вошёл в портал: кристаллы за этаж, предложение пассивки 1 из 3.</summary>
         public IReadOnlyList<string> UsePortal()
         {

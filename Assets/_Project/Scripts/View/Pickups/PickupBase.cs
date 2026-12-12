@@ -18,7 +18,17 @@ namespace FotF.View.Pickups
 
         protected HeroController Hero;
         float _age;
-        bool _taken;
+        bool _taken, _forced;
+        static readonly System.Collections.Generic.List<PickupBase> All = new System.Collections.Generic.List<PickupBase>();
+
+        protected virtual void OnEnable() => All.Add(this);
+        protected virtual void OnDisable() => All.Remove(this);
+
+        /// <summary>После зачистки комнаты сферы маны летят к герою (GDD §7.9).</summary>
+        public static void AttractAll<T>() where T : PickupBase
+        {
+            foreach (var p in All) if (p is T) p._forced = true;
+        }
 
         protected virtual bool Magnetic => true;
 
@@ -31,6 +41,7 @@ namespace FotF.View.Pickups
             float radius = attractRadius;
             var mods = CombatContext.ModsOrDefault;
             if (Magnetic && mods != null && mods.Magnet) radius = Mathf.Max(radius, mods.MagnetRadius);
+            if (_forced) radius = float.MaxValue;
             Vector2 to = Hero.transform.position - transform.position;
             if (to.magnitude <= 0.35f) { _taken = true; Collect(Hero); Destroy(gameObject); return; }
             if (to.magnitude <= radius) transform.position += (Vector3)(to.normalized * attractSpeed * Time.deltaTime);

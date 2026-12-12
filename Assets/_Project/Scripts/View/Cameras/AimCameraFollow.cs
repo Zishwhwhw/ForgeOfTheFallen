@@ -15,6 +15,16 @@ namespace FotF.View.Cameras
 
         Vector3 _velocity;
 
+        /// <summary>Герой появился из префаба (забег): следить за ним, камера сразу на месте.</summary>
+        public void SetTarget(HeroController hero)
+        {
+            target = hero;
+            if (hero) transform.position = new Vector3(hero.transform.position.x, hero.transform.position.y, transform.position.z);
+        }
+
+        /// <summary>Телепорт героя (новый этаж, арена): без плавного перелёта.</summary>
+        public void Snap() => SetTarget(target);
+
         void LateUpdate()
         {
             if (target == null) return;

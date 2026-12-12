@@ -28,9 +28,9 @@ namespace FotF.View.Pickups
         public static void Apply(HeroController hero, ConsumableDefinition item)
         {
             if (item == null || hero == null) return;
-            if (item.breaksSecretWalls || item.areaDamage > 0) { hero.AddBombs(1); return; }   // бомбы хранятся
-            if (item.heal > 0) hero.Heal(item.heal);
-            if (item.mana > 0) hero.AddMana(item.mana);
+            int maxBefore = hero.State.MaxHp;
+            FotF.Logic.Loot.ItemService.Apply(hero.State, Bridge.DataBridge.Item(item), CombatContext.ModsOrDefault);   // сердце: +макс. HP и лечение
+            if (hero.State.MaxHp != maxBefore) hero.RecomputeStats();
         }
     }
 }

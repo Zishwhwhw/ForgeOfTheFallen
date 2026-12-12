@@ -922,6 +922,12 @@
     "weaponRarityWeights": {
      "type": "map",
      "calibrate": true
+    },
+    "delayBetweenWaves": {
+     "type": "float",
+     "min": 0,
+     "optional": true,
+     "calibrate": true
     }
    }
   }

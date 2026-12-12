@@ -163,9 +163,10 @@ namespace FotF.View.Bridge
         public List<PassiveSpec> Passives(IEnumerable<string> ids) { var l = new List<PassiveSpec>(); foreach (var id in ids) { var p = Passive(id); if (p != null) l.Add(p); } return l; }
         public List<CurseSpec> Curses(IEnumerable<string> ids) { var l = new List<CurseSpec>(); foreach (var id in ids) { var c = Curse(id); if (c != null) l.Add(c); } return l; }
 
-        public ItemSpec Item(string id)
+        public ItemSpec Item(string id) => Item(Db.Item(id));
+
+        public static ItemSpec Item(ConsumableDefinition d)
         {
-            var d = Db.Item(id);
             return d == null ? null : new ItemSpec { Id = d.id, Heal = d.heal, Mana = d.mana, Price = d.price, AreaDamage = d.areaDamage, BreaksSecretWalls = d.breaksSecretWalls };
         }
 

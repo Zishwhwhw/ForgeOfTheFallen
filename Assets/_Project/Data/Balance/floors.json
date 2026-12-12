@@ -33,7 +33,8 @@
       ],
       "elitePool": [],
       "miniBoss": "enemy.captain_of_the_guard",
-      "weaponRarityWeights": null
+      "weaponRarityWeights": null,
+      "delayBetweenWaves": null
     },
     {
       "id": "floor.castle_2",
@@ -67,7 +68,8 @@
       ],
       "elitePool": [],
       "miniBoss": "enemy.captain_of_the_guard",
-      "weaponRarityWeights": null
+      "weaponRarityWeights": null,
+      "delayBetweenWaves": null
     },
     {
       "id": "floor.castle_3",
@@ -106,7 +108,8 @@
         "enemy.chimera_archer_cultist"
       ],
       "miniBoss": "enemy.captain_of_the_guard",
-      "weaponRarityWeights": null
+      "weaponRarityWeights": null,
+      "delayBetweenWaves": null
     },
     {
       "id": "floor.castle_4",
@@ -145,7 +148,8 @@
         "enemy.chimera_archer_cultist"
       ],
       "miniBoss": "enemy.captain_of_the_guard",
-      "weaponRarityWeights": null
+      "weaponRarityWeights": null,
+      "delayBetweenWaves": null
     }
   ]
 }
