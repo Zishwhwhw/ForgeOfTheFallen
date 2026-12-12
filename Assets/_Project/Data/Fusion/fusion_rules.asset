@@ -12,10 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81f601142cada3d45b54ecb2c49b5e8e, type: 3}
   m_Name: fusion_rules
   m_EditorClassIdentifier: FotF.Data::FotF.Data.FusionRulesDefinition
+  id: fusion.rules
   dominantWeight: 0.7
   jackpotChance: 0.025
   floorOfBestParent: 0.9
   ritualSeconds: 3.2
+  reforgeLimit: 0
+  reforgePrice: 50
   frankenLines:
   - forge.line.01
   - forge.line.02

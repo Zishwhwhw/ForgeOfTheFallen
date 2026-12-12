@@ -25,4 +25,33 @@ MonoBehaviour:
   dashDuration: 0.18
   dashDistance: 3
   dashInvulnerability: 0.25
+  dashPushForce: 0
+  dashPhases: 0
+  ultimateCooldown: 60
+  skill:
+    kind: Block
+    cooldown: 4
+    blockSeconds: 0.4
+    blockArcDegrees: 120
+    counterDamage: 25
+    counterRadius: 1.8
+    counterKnockback: 8
+    chainDamage: 12
+    chainTargets: 4
+    chainRange: 7
+    chainJump: 3.5
+    chainShockChance: 0.5
+  ultimate:
+    kind: Bastion
+    bastionSeconds: 10
+    bastionDamageTaken: 0.5
+    sphereSeconds: 6
+    sphereSpeed: 2.5
+    sphereRadius: 3
+    sphereTickSeconds: 0.5
+    sphereDamage: 8
+    sphereTargets: 3
+    sphereShockChance: 0.3
   startWeapon: {fileID: 11400000, guid: 7d230d79cb90cb4479f9fe504dddbe6d, type: 2}
+  unlockedFromStart: 1
+  unlockPrice: 0

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f14aac2730e94531329fc446fc9acd0b, type: 3}
+  m_Name: gamefeel_default
+  m_EditorClassIdentifier: FotF.Data::FotF.Data.GameFeelSettings
+  id: gamefeel.default
+  enemyHitFlashSeconds: 0.05
+  killMicroPauseSeconds: 0.025
+  hitStopSeconds: 0.06
+  shakeAmplitude: 0.08
+  shakeSeconds: 0.15
+  assistAimDegrees: 16
+  assistAimRange: 9
+  death:
+    flashSeconds: 0.15
+    squashSeconds: 0.15
+    squashScaleY: 0.2
+    squashScaleX: 1.3
+    corpseDarken: 0.5
+    bossLieSeconds: 1.5
+    bossDissolveSeconds: 1

@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3eb402afec3799dfed53209ac07de9b, type: 3}
+  m_Name: floor_castle_1
+  m_EditorClassIdentifier: FotF.Data::FotF.Data.FloorDefinition
+  id: floor.castle_1
+  index: 0
+  combatRoomsMin: 5
+  combatRoomsMax: 7
+  wavesMin: 2
+  wavesMax: 3
+  waveHpBudgetMin: 60
+  waveHpBudgetMax: 100
+  forgeChance: 0.4
+  merchantChance: 0.5
+  miniBossChance: 0
+  eliteRoomChance: 0
+  treasureChance: 0.3
+  fountainChance: 0.15
+  shrineChance: 0.25
+  secretChance: 0.5
+  helperCageChance: 0.15
+  landmarkChance: 0.1
+  roomModifierChance: 0.125
+  mimicChestChance: 0.05
+  delayBetweenWaves: 1
+  enemyPool:
+  - {fileID: 11400000, guid: 7ad584b1c80c7954ba4ffc7e04c4bfee, type: 2}
+  - {fileID: 11400000, guid: 8de60079ce1d84540b8a4c1f3fa40172, type: 2}
+  - {fileID: 11400000, guid: 9bc8b23da9dea1c4fabc9a2ea35f82f6, type: 2}
+  - {fileID: 11400000, guid: 2811da167166e9e4e89e3fb41a5d8413, type: 2}
+  - {fileID: 11400000, guid: 22e864f891de6134ba2896bf4a1c5da1, type: 2}
+  elitePool: []
+  miniBoss: {fileID: 11400000, guid: 6e0e436ee8791634fa1f5a5c19a7bf52, type: 2}
+  weaponRarityWeights:
+    Common: 0.6
+    Rare: 0.3
+    Epic: 0.1

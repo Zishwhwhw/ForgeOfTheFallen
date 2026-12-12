@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a769f49e403cc0488df40432b36aff6, type: 3}
+  m_Name: hero_mage
+  m_EditorClassIdentifier: FotF.Data::FotF.Data.HeroDefinition
+  id: hero.mage
+  nameKey: hero.mage.name
+  maxHp: 80
+  maxArmor: 30
+  maxMana: 250
+  armorRegenDelay: 3
+  armorRegenPerSecond: 30
+  moveSpeed: 5
+  dashCharges: 1
+  dashCooldown: 1
+  dashDuration: 0.18
+  dashDistance: 3
+  dashInvulnerability: 0.25
+  dashPushForce: 0
+  dashPhases: 1
+  ultimateCooldown: 60
+  skill:
+    kind: ChainLightning
+    cooldown: 4
+    blockSeconds: 0.4
+    blockArcDegrees: 120
+    counterDamage: 25
+    counterRadius: 1.8
+    counterKnockback: 8
+    chainDamage: 12
+    chainTargets: 4
+    chainRange: 7
+    chainJump: 3.5
+    chainShockChance: 0.5
+  ultimate:
+    kind: StormSphere
+    bastionSeconds: 10
+    bastionDamageTaken: 0.5
+    sphereSeconds: 6
+    sphereSpeed: 2.5
+    sphereRadius: 3
+    sphereTickSeconds: 0.5
+    sphereDamage: 8
+    sphereTargets: 3
+    sphereShockChance: 0.3
+  startWeapon: {fileID: 11400000, guid: fa4f43e64aea62f4bbf5bcbbd223b842, type: 2}
+  unlockedFromStart: 0
+  unlockPrice: 100

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58fdda77b9faf8d9a9f6a7beaeb7b05c, type: 3}
+  m_Name: passive_iron_vow
+  m_EditorClassIdentifier: FotF.Data::FotF.Data.PassiveDefinition
+  id: passive.iron_vow
+  nameKey: passive.iron_vow.name
+  displayName: "\u0416\u0435\u043B\u0435\u0437\u043D\u044B\u0439 \u043E\u0431\u0435\u0442"
+  effect: IronVow
+  values:
+  - key: hpSetTo
+    number: 1
+    text: 
+  - key: armorMultiplier
+    number: 2
+    text: 
+  - key: armorRegenSeconds
+    number: 1.5
+    text: 
+  pool: 
+  icon: {fileID: 0}

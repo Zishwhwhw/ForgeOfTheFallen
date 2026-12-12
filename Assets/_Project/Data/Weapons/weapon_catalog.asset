@@ -13,5 +13,16 @@ MonoBehaviour:
   m_Name: weapon_catalog
   m_EditorClassIdentifier: FotF.Data::FotF.Data.WeaponCatalog
   weapons:
+  - {fileID: 11400000, guid: d8aa00d7a5892c5478b1170592a0ae45, type: 2}
+  - {fileID: 11400000, guid: 98a52b83a18a3a7409a37c295f66ab38, type: 2}
   - {fileID: 11400000, guid: 7d230d79cb90cb4479f9fe504dddbe6d, type: 2}
+  - {fileID: 11400000, guid: ba29b062fde65a94f9bda51d802acf6e, type: 2}
+  - {fileID: 11400000, guid: 8acbe1c82aa9cdd45acc37cbd7eaa1d6, type: 2}
+  - {fileID: 11400000, guid: a19c426c97697c043a63d8821471d879, type: 2}
   - {fileID: 11400000, guid: e90e6873b060e174db123d4af6bc3754, type: 2}
+  - {fileID: 11400000, guid: 181c865f9dce3ed41ae07e86c7a458fd, type: 2}
+  - {fileID: 11400000, guid: 2bf9a732849210949b365497bb8b6a57, type: 2}
+  - {fileID: 11400000, guid: 856ed9da37c9d5349821ef707a0ba050, type: 2}
+  - {fileID: 11400000, guid: c43e1ce2e646221469ac0e8f7813e8ca, type: 2}
+  - {fileID: 11400000, guid: fa4f43e64aea62f4bbf5bcbbd223b842, type: 2}
+  - {fileID: 11400000, guid: 684a3d6cfba3a5042b002cc211195624, type: 2}

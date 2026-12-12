@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e33dba233d2de7261e80f1a00b41aa90, type: 3}
+  m_Name: constants_slice
+  m_EditorClassIdentifier: FotF.Data::FotF.Data.BalanceConstants
+  id: constants.slice
+  critChance: 0.05
+  critMultiplier: 2
+  weaponPrice:
+    Common: 60
+    Rare: 120
+    Epic: 220
+    Franken: 220
+  weaponSellbackFraction: 0.5
+  gold:
+    normalMin: 1
+    normalMax: 3
+    eliteMin: 8
+    eliteMax: 12
+    miniBoss: 40
+    chestMin: 10
+    chestMax: 25
+    expectedPerFloorMin: 150
+    expectedPerFloorMax: 200
+  chestLoot:
+    goldOrPotion: 0.6
+    weapon: 0.3
+    bombOrRare: 0.1
+    maxWeaponsPerFloor: 2
+  healing:
+    afterBossFraction: 0.5
+    fountainMaxHpBonus: 15
+    potionStockMax: 3
+  contact:
+    damage: 5
+    cooldownSeconds: 0.5
+  merchant:
+    hitsToAnger: 3
+    hitGraceSeconds: 0.4
+  landmark:
+    rewardRarity: Rare
+  miniBossRoomChance: 0.3
+  corpseLimitPerFloor: 300
+  passiveChoicesPerFloor: 3
+  manaOrbs:
+    normalMin: 1
+    normalMax: 2
+    elite: 4
+    miniBoss: 8
+  manaPerOrb: 4
+  merchantWeaponSlots: 2
+  reputationDiscountPerPurchase: 0.05
+  reputationDiscountMax: 0.2
+  crystalsPerFloorCleared: 5
+  spareHeart:
+    merchantChance: 0.15
+    bossChance: 0.25
+  roomModifiers:
+    lavaSeconds: 10
+    lavaTelegraphSeconds: 1.5
+    lavaDamage: 6
+    lavaTickSeconds: 0.5
+    lowGravitySpeed: 0.6
+    lowGravityLifetime: 1.6
+  helper:
+    damage: 6
+    attacksPerSecond: 2
+    range: 7
+    projectileSpeed: 12
+    followDistance: 1.5
+    moveSpeed: 5.5
+  environment:
+    coverHp: 40
+    spikeDamage: 12
+    spikeTelegraphSeconds: 0.6
+    spikeActiveSeconds: 0.8
+    spikeIdleSeconds: 2
+    debrisSeconds: 2
