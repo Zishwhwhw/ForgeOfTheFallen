@@ -34,7 +34,7 @@ namespace FotF.View.Boss
         float _contactCooldown;
         IRandom _rng;
 
-        void Awake() { _rb = GetComponent<Rigidbody2D>(); _rng = new SeededRandom(GetInstanceID()); }
+        void Awake() { _rb = GetComponent<Rigidbody2D>(); _rng = new SeededRandom(GetEntityId().GetHashCode()); }
 
         public void Init(BossGolemController golem, HeroController hero, int index, int maxHp, int ramDamage)
         {

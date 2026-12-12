@@ -42,7 +42,7 @@ namespace FotF.Tests.Logic
                 if (o.Action == BossAction.AttackHit)
                 {
                     Assert.IsTrue(sawTelegraph, "нечестных атак без телеграфа нет");
-                    Assert.That(o.AttackId, Is.AnyOf("fist_slam", "shockwave", "helmet_throw"));
+                    Assert.That(new[] { "fist_slam", "shockwave", "helmet_throw" }, Does.Contain(o.AttackId));
                     if (o.AttackId == "helmet_throw") Assert.AreEqual(3, o.ProjectileAngles.Length);
                     hits++; sawTelegraph = false;
                 }

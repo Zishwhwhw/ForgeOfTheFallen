@@ -8,6 +8,7 @@
         "FotF.Utils",
         "Unity.InputSystem",
         "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Universal.2D.Runtime",
         "Unity.TextMeshPro",
         "UnityEngine.UI"
     ],
