@@ -165,6 +165,7 @@ namespace UnityEngine
         public float r, g, b, a;
         public Color(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; }
         public Color(float r, float g, float b) { this.r = r; this.g = g; this.b = b; a = 1; }
+        public static Color operator +(Color a, Color b) => new Color(a.r + b.r, a.g + b.g, a.b + b.b, a.a + b.a); public static Color operator -(Color a, Color b) => new Color(a.r - b.r, a.g - b.g, a.b - b.b, a.a - b.a);
         public static Color white => default; public static Color black => default; public static Color red => default;
         public static Color clear => default; public static Color yellow => default; public static Color gray => default; public static Color green => default; public static Color cyan => default;
         public static Color Lerp(Color a, Color b, float t) => a;
@@ -309,7 +310,7 @@ namespace UnityEngine
     }
 
     public sealed class AudioClip : Object { }
-    public sealed class AudioSource : Behaviour { public void PlayOneShot(AudioClip c) { } public void PlayOneShot(AudioClip c, float v) { } public float volume { get; set; } public AudioClip clip { get; set; } public void Play() { } public void Stop() { } public bool loop { get; set; } }
+    public sealed class AudioSource : Behaviour { public void PlayOneShot(AudioClip c) { } public void PlayOneShot(AudioClip c, float v) { } public float volume { get; set; } public AudioClip clip { get; set; } public void Play() { } public void Stop() { } public bool loop { get; set; } public bool isPlaying => false; public float pitch { get; set; } public float time { get; set; } public bool ignoreListenerPause { get; set; } }
 
     // ── атрибуты ──
     [AttributeUsage(AttributeTargets.Field)] public sealed class SerializeField : Attribute { }

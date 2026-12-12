@@ -107,6 +107,7 @@ namespace FotF.View.Run
             {
                 case EncounterEvent.LockDoors:
                     SetDoorsLocked(true);
+                    FotF.View.Audio.AudioDirector.Combat(true); FotF.View.Audio.AudioDirector.Sfx("door_lock");
                     if (Node.Modifier == RoomModifier.LavaFloor) ArmLava();
                     Announce?.Invoke(Loc.T("room.locked"));
                     break;
@@ -116,6 +117,7 @@ namespace FotF.View.Run
                     break;
                 case EncounterEvent.Cleared:
                     SetDoorsLocked(false);
+                    FotF.View.Audio.AudioDirector.Combat(false); FotF.View.Audio.AudioDirector.Sfx("door_open");
                     Cleared?.Invoke(this);
                     break;
             }

@@ -184,12 +184,14 @@ namespace FotF.View.Heroes
             {
                 weapon.Show(State.ActiveWeapon.Instance);
                 Swapped?.Invoke();
+                FotF.View.Audio.AudioDirector.Sfx("swap");
             }
             if (control && _dash.WasPressedThisFrame() && Dash.TryStart(State, _stats.Dash))
             {
                 _dashDir = _moveInput.sqrMagnitude > 0.01f ? _moveInput.normalized : _aimDir;
                 WeaponDriver.OnDash(State, mods);
                 Dashed?.Invoke();
+                FotF.View.Audio.AudioDirector.Sfx("dash");
             }
             if (control && _bomb != null && _bomb.WasPressedThisFrame()) ThrowBomb();
             if (control && _skill != null && _skill.WasPressedThisFrame() && HeroAbilities.TryUseSkill(State, Abilities)) UseSkill();
@@ -224,6 +226,7 @@ namespace FotF.View.Heroes
             var r = HeroDefense.TakeHit(State, _stats.Vitals, amount, hit.Element, hit.StatusChance,
                                         CombatContext.StatusRulesOrDefault, _rng, Mods.BurnImmune);
             if (!r.Damage.Blocked && flash) flash.Flash();
+            if (!r.Damage.Blocked) FotF.View.Audio.AudioDirector.Sfx("hero_hurt");
             Damaged?.Invoke(hit, r.Damage);
             if (r.Damage.Killed)
             {

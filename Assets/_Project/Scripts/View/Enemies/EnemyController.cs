@@ -32,6 +32,8 @@ namespace FotF.View.Enemies
         [Tooltip("Луч культиста к союзнику")]
         [SerializeField] LineRenderer beam;
         [SerializeField] Collider2D bodyCollider;
+        [Tooltip("Смерть по GDD §10.2 (мерцание → сплющивание → труп). Нет — играется клип death")]
+        [SerializeField] EnemyDeathView death;
         [SerializeField] DamageNumberView damageNumberPrefab;
         [SerializeField] Vector3 numberOffset = new Vector3(0f, 1f, 0f);
         [Tooltip("Стены и укрытия: закрывают видимость стрелкам")]
@@ -263,8 +265,10 @@ namespace FotF.View.Enemies
             if (bodyCollider) bodyCollider.enabled = false;
             _rb.linearVelocity = Vector2.zero; _rb.simulated = false;
             Active.Remove(this);
-            if (body) body.Play("death", true);
+            if (death) { if (body) body.enabled = false; death.Play(); }
+            else if (body) body.Play("death", true);
             GameFeel.KillPause();                     // GDD §10.2: микропауза на убийстве
+            FotF.View.Audio.AudioDirector.Sfx("kill");
             SpreadStatuses();
             Split();
             Died?.Invoke(this);                       // труп остаётся до конца этажа (GDD §10.2)

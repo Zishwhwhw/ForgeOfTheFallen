@@ -87,6 +87,7 @@ namespace FotF.View.World
         IEnumerator Ritual()
         {
             Busy = true; _skip = false;
+            FotF.View.Audio.AudioDirector.PlayOver("forge"); FotF.View.Audio.AudioDirector.Sfx("forge_ritual");
             var fr = rules ? new FusionRules(rules.dominantWeight, rules.jackpotChance, rules.floorOfBestParent) : FusionRules.Default;
             var parentA = OnA; var parentB = OnB;
             var result = FuseOverride != null ? FuseOverride(parentA, parentB) : FusionService.Fuse(parentA, parentB, _rng, fr);
@@ -113,6 +114,8 @@ namespace FotF.View.World
             p.Init(result.Weapon);
             _lastDrop = p; _lastResult = result.Weapon;
             Fused?.Invoke(result, parentA, parentB);
+            FotF.View.Audio.AudioDirector.Sfx(result.Jackpot ? "jackpot" : "forge_done");
+            FotF.View.Audio.AudioDirector.Restore();
             var lines = rules ? rules.frankenLines : null;
             Say((result.Jackpot ? Loc.T("forge.jackpot") : "") + (lines != null && lines.Length > 0 ? Loc.T(lines[_rng.NextInt(0, lines.Length)]) : ""));
             Busy = false;

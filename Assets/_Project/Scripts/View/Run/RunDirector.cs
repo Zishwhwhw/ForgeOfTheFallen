@@ -118,6 +118,7 @@ namespace FotF.View.Run
         // ── этаж ──
         void BuildFloor()
         {
+            EnemyDeathView.ClearCorpses();
             var floor = Run.State.Floor;
             var def = FloorDef(Run.State.FloorIndex);
             builder.Build(floor, def ? def.delayBetweenWaves : 1f);
@@ -280,11 +281,13 @@ namespace FotF.View.Run
             arena.Boss.RageStarted += () => Say(Loc.T("run.boss_rage"));
             arena.Boss.Died += _ => OnBossDefeated(arena);
             Say(Names.Of("boss.armor_golem"));
+            FotF.View.Audio.AudioDirector.PlayMusic("boss_golem");
         }
 
         void OnBossDefeated(BossArenaView arena)
         {
             var reward = Run.OnBossDefeated();
+            FotF.View.Audio.AudioDirector.PlayMusic("castle");
             arena.Unlock();
             if (reward.GolemFist) DropWeapon(arena.RewardPoint, DataBridge.Weapon(_db.Weapon("weapon.golem_fist")));
             Say(Loc.T("run.boss_win", reward.Healed, reward.Crystals) + (reward.GolemFist ? Loc.T("run.boss_fist") : "") + (reward.SpareHeart ? Loc.T("run.boss_heart") : ""));
