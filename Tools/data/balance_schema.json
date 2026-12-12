@@ -729,6 +729,10 @@
     "spareHeart": {
      "type": "map",
      "calibrate": true
+    },
+    "helper": {
+     "type": "map",
+     "calibrate": true
     }
    }
   },

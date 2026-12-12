@@ -32,6 +32,11 @@ namespace FotF.View.Combat
 
         void Awake() { _body = GetComponent<Rigidbody2D>(); }
 
+        /// <summary>Модификатор комнаты «низкая гравитация пуль» (GDD §8.1, решение 13.12): множители для новых снарядов.</summary>
+        public static float WorldSpeedScale { get; private set; } = 1f;
+        public static float WorldLifetimeScale { get; private set; } = 1f;
+        public static void SetWorldScale(float speed, float lifetime) { WorldSpeedScale = speed > 0f ? speed : 1f; WorldLifetimeScale = lifetime > 0f ? lifetime : 1f; }
+
         /// <summary>Снаряд героя из AttackPlan.</summary>
         public void Launch(in ProjectileShot shot, Team team)
         {
@@ -62,13 +67,14 @@ namespace FotF.View.Combat
         {
             _team = newTeam; _fromEnemy = newTeam == Team.Enemy; _hit.Clear();
             if (!_fromEnemy) _shot = new ProjectileShot { Hit = new HitPayload { Damage = damage } };
-            Go(_angle + 180f, _speed, Mathf.Max(_lifeLeft, 0.6f));
+            Go(_angle + 180f, _speed, Mathf.Max(_lifeLeft, 0.6f), false);
         }
 
         public int Damage => _fromEnemy ? _enemyHit.Amount : _shot.Hit.Damage;
 
-        void Go(float angle, float speed, float life)
+        void Go(float angle, float speed, float life, bool worldScale = true)
         {
+            if (worldScale) { speed *= WorldSpeedScale; life *= WorldLifetimeScale; }
             _angle = angle; _speed = speed; _lifeLeft = life;
             Apply();
         }

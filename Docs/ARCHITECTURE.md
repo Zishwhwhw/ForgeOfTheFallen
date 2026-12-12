@@ -7,7 +7,7 @@
 - Unity 6 (6000.x), Universal 2D (URP 2D), C#.
 - Input System, 2D Tilemap (+ Extras), 2D Sprite, 2D Animation по необходимости, URP 2D Lights.
 - Unity Test Framework (EditMode — логика, PlayMode — дымовые тесты сцен).
-- Unity Localization (RU / EN / PL).
+- Локализация RU / EN / PL — свои JSON-таблицы `Assets/_Project/Localization/<lang>.json` + `Utils/Loc` (решение владельца 13.12.2026 вместо пакета Unity Localization; ключи переносимы).
 - Остальные пакеты и плагины — только через `Docs/DECISIONS.md` с лицензией.
 
 ## 2. Слои (data-driven)

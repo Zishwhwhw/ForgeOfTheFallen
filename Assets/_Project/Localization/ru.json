@@ -156,6 +156,7 @@
     "prompt.forge_take": "E — забрать с плиты",
     "prompt.fountain_heal": "E — полное лечение",
     "prompt.fountain_maxhp": "E — +{0} к макс. HP",
+    "prompt.helper_cage": "E — освободить пленника",
     "prompt.parents": "  (родители: {0} + {1})",
     "prompt.portal": "E — в портал",
     "prompt.sell": "E — продать «{0}» за {1}",

@@ -156,6 +156,7 @@
     "prompt.forge_take": "E — take from the plate",
     "prompt.fountain_heal": "E — full heal",
     "prompt.fountain_maxhp": "E — +{0} max HP",
+    "prompt.helper_cage": "E — free the prisoner",
     "prompt.parents": "  (parents: {0} + {1})",
     "prompt.portal": "E — enter portal",
     "prompt.sell": "E — sell “{0}” for {1}",

@@ -23,6 +23,14 @@ namespace FotF.Data
             [Tooltip("Телеграф до лавы, с (калибровать)")] public float lavaTelegraphSeconds = 1.5f;
             [Tooltip("Урон лавы за тик (калибровать)")] public int lavaDamage = 6;
             public float lavaTickSeconds = 0.5f;
+            [Tooltip("«Низкая гравитация пуль» (решение владельца 13.12): скорость и время жизни всех снарядов в комнате")]
+            public float lowGravitySpeed = 0.6f, lowGravityLifetime = 1.6f;
+        }
+        [Serializable] public sealed class Helper
+        {
+            [Tooltip("Спутник из клетки помощника (решение владельца 13.12): стреляет рядом с героем до конца этажа (калибровать)")]
+            public int damage = 6;
+            public float attacksPerSecond = 2f, range = 7f, projectileSpeed = 12f, followDistance = 1.5f, moveSpeed = 5.5f;
         }
         [Serializable] public sealed class Environment
         {
@@ -53,6 +61,7 @@ namespace FotF.Data
         public int crystalsPerFloorCleared = 5;
         public SpareHeart spareHeart = new SpareHeart();
         public RoomModifiers roomModifiers = new RoomModifiers();
+        public Helper helper = new Helper();
         public Environment environment = new Environment();
     }
 }

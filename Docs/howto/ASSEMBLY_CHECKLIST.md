@@ -52,6 +52,7 @@ Data/View/Editor — компиляция против заглушек Unity AP
 | hero_* (оба) | + `HeroLightView` (дочерний Light2D Point, outer ≈ 6) | «Сделка тьмы» уменьшает радиус |
 | enemy_* | + `EnemyDeathView` (visual = корень спрайта, sprite, flashMaterial = mat_flash_white) → поле `death` в EnemyController | смерть: мерцание → блин |
 | hazard_lava, hazard_spikes | `HazardZoneView` (kind) + Collider2D isTrigger + SpriteRenderer visual | лаву класть в объект модификатора LavaFloor комнаты (`modifierVisuals[3]`), шипы — в чанки |
+| helper, room_helper_cage | `HelperView` (Rigidbody2D Kinematic/Dynamic gravity 0, без коллайдера с героем, projectilePrefab = proj_nail, body) ; в комнате — `HelperCageView` (helperPrefab, closedVisual, openedVisual) + Collider2D isTrigger | спутник до конца этажа |
 | prop_cover, prop_barrel | `DestructibleView` + BoxCollider2D (слой Cover) + дочерний debris (выключен) | |
 | ui_settings_panel, ui_pause_menu | **собираются кнопкой** (п.5) | паузу класть в Run, Refuge, Prologue; в RunDirector → `pause` |
 | audio_director | `AudioDirector` + 5 AudioSource (4 слоя музыки + SFX), `bank` = SoundBank (Create → FotF/Data/Sound Bank) | в каждую сцену; startMusic: menu / refuge / prologue / castle; клипы — позже |

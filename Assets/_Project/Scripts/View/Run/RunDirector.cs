@@ -10,6 +10,7 @@ using FotF.Logic.Save;
 using FotF.State;
 using FotF.View.Bridge;
 using FotF.View.Cameras;
+using FotF.View.Allies;
 using FotF.View.Combat;
 using FotF.View.Enemies;
 using FotF.View.Heroes;
@@ -109,6 +110,7 @@ namespace FotF.View.Run
 
         void OnDestroy()
         {
+            ProjectileView.SetWorldScale(1f, 1f);
             GoldPickupView.Collected -= OnGoldCollected;
             SecretWallView.WallBroken -= OnWallBroken;
         }
@@ -119,6 +121,8 @@ namespace FotF.View.Run
         void BuildFloor()
         {
             EnemyDeathView.ClearCorpses();
+            HelperView.DismissAll();                          // спутник из клетки — до конца этажа (решение 13.12)
+            ProjectileView.SetWorldScale(1f, 1f);
             var floor = Run.State.Floor;
             var def = FloorDef(Run.State.FloorIndex);
             builder.Build(floor, def ? def.delayBetweenWaves : 1f);
@@ -150,6 +154,9 @@ namespace FotF.View.Run
             if (_finished || room.Node == null) return;
             _current = room;
             var e = Run.EnterRoom(room.Node.Id);
+            var rm = _db.constants ? _db.constants.roomModifiers : new BalanceConstants.RoomModifiers();
+            if (room.Node.Modifier == RoomModifier.LowBulletGravity) ProjectileView.SetWorldScale(rm.lowGravitySpeed, rm.lowGravityLifetime);
+            else ProjectileView.SetWorldScale(1f, 1f);
             if (e.LockDoors) room.StartFight();
             if (e.FirstVisit && room.Node.Modifier != RoomModifier.None) Say(ModifierName(room.Node.Modifier));
             if (e.FirstVisit && room.Node.Type == RoomType.Merchant) SetupMerchant(room);
@@ -273,6 +280,8 @@ namespace FotF.View.Run
         {
             if (minimap) minimap.Hide();
             if (hud) hud.SetFloor(Names.Of("boss.armor_golem"));
+            ProjectileView.SetWorldScale(1f, 1f);
+            HelperView.DismissAll();
             var arena = builder.BuildBoss();
             if (arena == null) return;
             Hero.transform.position = arena.HeroEntry;

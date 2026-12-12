@@ -57,7 +57,17 @@
         "lavaSeconds": 10,
         "lavaTelegraphSeconds": null,
         "lavaDamage": null,
-        "lavaTickSeconds": null
+        "lavaTickSeconds": null,
+        "lowGravitySpeed": 0.6,
+        "lowGravityLifetime": 1.6
+      },
+      "helper": {
+        "damage": null,
+        "attacksPerSecond": null,
+        "range": null,
+        "projectileSpeed": null,
+        "followDistance": null,
+        "moveSpeed": null
       },
       "environment": {
         "coverHp": null,
@@ -67,7 +77,7 @@
         "spikeIdleSeconds": null,
         "debrisSeconds": null
       },
-      "_note": "GDD §7.9–7.10. null — калибровать: сферы маны, слоты оружия у торговца, скидка за репутацию, кристаллы за этаж, цена скупки гибрида (weaponPrice.Franken); roomModifiers — лава (GDD §8.1: 10 с), environment — укрытия, шипы, обломки (GDD §8.4, §10.2)"
+      "_note": "GDD §7.9–7.10. null — калибровать: сферы маны, слоты оружия у торговца, скидка за репутацию, кристаллы за этаж, цена скупки гибрида (weaponPrice.Franken); roomModifiers — лава (GDD §8.1: 10 с), низкая гравитация пуль (решение владельца 13.12: скорость ×0.6, жизнь ×1.6); helper — спутник из клетки (решение 13.12), environment — укрытия, шипы, обломки (GDD §8.4, §10.2)"
     }
   ]
 }
