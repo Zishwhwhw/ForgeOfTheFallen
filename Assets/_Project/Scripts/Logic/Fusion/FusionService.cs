@@ -80,6 +80,11 @@ namespace FotF.Logic.Fusion
             // способности обоих переходят (GDD §6.2: «смешиваются способности»)
             h.CutsProjectiles = a.CutsProjectiles || b.CutsProjectiles;
             h.StunSeconds = Math.Max(a.StunSeconds, b.StunSeconds);
+            // статус: стихии обоих переходят всегда, шанс — лучший из родителей (Обрез + Посох углей → дробь с горением, GDD §6.5)
+            h.StatusChance = Math.Max(a.StatusChance, b.StatusChance);
+            // спецмеханики формы атаки (перегрев, натяжение, очередь, взрыв, самонаводка…) — от родителя, давшего тип атаки.
+            // Трактовка до решения владельца: в примере §6.5 у «Огнедроби» нет взрыва посоха.
+            foreach (var sp in rare.Specials) h.Specials.Add(sp.Clone());
             if (h.AttackType == AttackType.Melee) h.ManaCost = 0;        // GDD §5.3: ближнее без снаряда — 0 маны
 
             // гибрид не слабее лучшего родителя −10%

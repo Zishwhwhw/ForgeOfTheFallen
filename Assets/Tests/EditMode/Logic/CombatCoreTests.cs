@@ -280,3 +280,25 @@ namespace FotF.Tests.Logic
         }
     }
 }
+
+namespace FotF.Tests.Logic
+{
+    public class FusionSpecialsTests
+    {
+        [Test]
+        public void SawedOff_Plus_EmberStaff_FireFanWithBurn_NoExplosion()
+        {
+            var shotgun = new WeaponInstance { DefinitionId = "weapon.sawed_off", Rarity = Rarity.Rare, Family = WeaponFamily.Shotgun, AttackType = AttackType.Projectile,
+                Damage = 6, ProjectilesPerShot = 5, AttacksPerSecond = 1.5f, ManaCost = 3, Elements = { Element.Physical } };
+            shotgun.Specials.Add(new WeaponSpecial(SpecialType.Knockback, ("closeRangeOnly", 1f)));
+            var ember = new WeaponInstance { DefinitionId = "weapon.ember_staff", Rarity = Rarity.Rare, Family = WeaponFamily.Staff, AttackType = AttackType.Projectile,
+                Damage = 16, AttacksPerSecond = 1.5f, ManaCost = 4, StatusChance = 1f, Elements = { Element.Fire } };
+            ember.Specials.Add(new WeaponSpecial(SpecialType.Explosion));
+            var r = FotF.Logic.Fusion.FusionService.Fuse(shotgun, ember, new FixedRandom(0.5f, 2), FotF.Logic.Fusion.FusionRules.Default);
+            Assert.AreEqual(5, r.Weapon.ProjectilesPerShot);
+            CollectionAssert.AreEqual(new[] { Element.Fire }, r.Weapon.Elements);
+            Assert.AreEqual(1f, r.Weapon.StatusChance);
+            Assert.IsTrue(r.Weapon.Has(SpecialType.Knockback)); Assert.IsFalse(r.Weapon.Has(SpecialType.Explosion));
+        }
+    }
+}
