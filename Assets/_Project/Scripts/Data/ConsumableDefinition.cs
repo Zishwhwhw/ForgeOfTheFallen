@@ -14,6 +14,7 @@ namespace FotF.Data
         public int areaDamage;
         public bool breaksSecretWalls;
         [Tooltip("Радиус взрыва бомбы, юниты (калибровать)")] public float areaRadius = 2f;
+        [Tooltip("Запасное сердце (GDD §3.1): доля макс. HP после воскрешения (калибровать)")] [Range(0f, 1f)] public float reviveHpFraction = 0.5f;
         public Sprite icon;
     }
 }

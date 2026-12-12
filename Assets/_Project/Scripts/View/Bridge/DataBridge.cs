@@ -167,7 +167,7 @@ namespace FotF.View.Bridge
 
         public static ItemSpec Item(ConsumableDefinition d)
         {
-            return d == null ? null : new ItemSpec { Id = d.id, Heal = d.heal, Mana = d.mana, Price = d.price, AreaDamage = d.areaDamage, BreaksSecretWalls = d.breaksSecretWalls };
+            return d == null ? null : new ItemSpec { Id = d.id, Heal = d.heal, Mana = d.mana, Price = d.price, AreaDamage = d.areaDamage, BreaksSecretWalls = d.breaksSecretWalls, ReviveHpFraction = d.reviveHpFraction };
         }
 
         // ── экономика, этажи, забег ──
@@ -189,6 +189,7 @@ namespace FotF.View.Bridge
                 e.ManaPerOrb = c.manaPerOrb; e.MerchantWeaponSlots = c.merchantWeaponSlots;
                 e.ReputationDiscountPerPurchase = c.reputationDiscountPerPurchase; e.ReputationDiscountMax = c.reputationDiscountMax;
                 e.CrystalsPerFloorCleared = c.crystalsPerFloorCleared;
+                e.SpareHeartMerchantChance = c.spareHeart.merchantChance; e.SpareHeartBossChance = c.spareHeart.bossChance;
             }
             if (Db.fusion != null) { e.ReforgeLimit = Db.fusion.reforgeLimit; e.ReforgePrice = Db.fusion.reforgePrice; }
             var boss = Db.bosses.Length > 0 ? Db.bosses[0] : null;

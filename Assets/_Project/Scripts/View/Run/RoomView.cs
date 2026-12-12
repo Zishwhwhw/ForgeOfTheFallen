@@ -107,6 +107,7 @@ namespace FotF.View.Run
             {
                 case EncounterEvent.LockDoors:
                     SetDoorsLocked(true);
+                    if (Node.Modifier == RoomModifier.LavaFloor) ArmLava();
                     Announce?.Invoke(Loc.T("room.locked"));
                     break;
                 case EncounterEvent.SpawnWave:
@@ -118,6 +119,14 @@ namespace FotF.View.Run
                     Cleared?.Invoke(this);
                     break;
             }
+        }
+
+        /// <summary>«Пол — лава» (GDD §8.1): зоны лавы лежат в объекте модификатора LavaFloor, загораются с запиранием дверей.</summary>
+        void ArmLava()
+        {
+            int i = (int)RoomModifier.LavaFloor;
+            if (i >= modifierVisuals.Length || !modifierVisuals[i]) return;
+            foreach (var z in modifierVisuals[i].GetComponentsInChildren<FotF.View.World.Hazards.HazardZoneView>()) z.Arm();
         }
 
         public void SetDoorsLocked(bool locked)

@@ -86,6 +86,7 @@ namespace FotF.View.Run
             Hero = Instantiate(prefab, Vector3.zero, Quaternion.identity, heroParent);
             Hero.RestartSceneOnDeath = false;
             Hero.Died += OnHeroDied;
+            Hero.Revived += () => { Say(Loc.T("run.spare_heart")); GameFeel.Shake(2f); };
             Hero.WeaponTaken += w => MetaService.SeeWeapon(Profile, w);
             foreach (var slot in Hero.State.Weapons) MetaService.SeeWeapon(Profile, slot.Instance);
             if (cameraFollow) cameraFollow.SetTarget(Hero);
@@ -286,7 +287,7 @@ namespace FotF.View.Run
             var reward = Run.OnBossDefeated();
             arena.Unlock();
             if (reward.GolemFist) DropWeapon(arena.RewardPoint, DataBridge.Weapon(_db.Weapon("weapon.golem_fist")));
-            Say(Loc.T("run.boss_win", reward.Healed, reward.Crystals) + (reward.GolemFist ? Loc.T("run.boss_fist") : ""));
+            Say(Loc.T("run.boss_win", reward.Healed, reward.Crystals) + (reward.GolemFist ? Loc.T("run.boss_fist") : "") + (reward.SpareHeart ? Loc.T("run.boss_heart") : ""));
             ChoosePassive(Loc.T("run.boss_passive"), reward.PassiveChoice, id =>
             {
                 if (id != null && !Hero.State.Passives.Contains(id)) Hero.State.Passives.Add(id);

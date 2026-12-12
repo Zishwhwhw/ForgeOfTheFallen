@@ -32,6 +32,7 @@ namespace FotF.Logic.Loot
         public int ReforgeLimit = 1;
         public int CrystalsPerFloorCleared = 5, CrystalsBoss = 30;
         public float GolemFistDropChance = 0.25f;
+        public float SpareHeartMerchantChance = 0.15f, SpareHeartBossChance = 0.25f;
 
         public int WeaponPrice(Rarity r)
         {
@@ -138,6 +139,7 @@ namespace FotF.Logic.Loot
         public static void Apply(HeroState hero, ItemSpec item, HeroModifiers m)
         {
             if (item.BreaksSecretWalls || item.AreaDamage > 0) { hero.Bombs++; return; }
+            if (item.Id == SpareHeartId) { hero.SpareHearts++; return; }
             if (item.Id == "item.chest_heart")
             {
                 hero.MaxHpBonus += item.Heal;
@@ -157,6 +159,21 @@ namespace FotF.Logic.Loot
             int before = hero.Hp;
             hero.Hp = Math.Min(hero.MaxHp, hero.Hp + h);
             return hero.Hp - before;
+        }
+
+        public const string SpareHeartId = "item.spare_heart";
+
+        /// <summary>
+        /// «Запасное сердце» (GDD §3.1, п.72): срабатывает автоматически при смерти — герой встаёт с долей макс. HP, статусы снимаются.
+        /// false — сердца нет, смерть настоящая.
+        /// </summary>
+        public static bool TryRevive(HeroState hero, float hpFraction)
+        {
+            if (!hero.IsDead || hero.SpareHearts <= 0) return false;
+            hero.SpareHearts--;
+            hero.Hp = Math.Max(1, (int)Math.Round(hero.MaxHp * Math.Max(0f, Math.Min(1f, hpFraction))));
+            hero.Statuses.Clear();
+            return true;
         }
 
         public static bool UseBomb(HeroState hero)
@@ -186,6 +203,8 @@ namespace FotF.Logic.Loot
                 m.Stock.Add(new ShopSlot { ItemId = id, IsWeapon = true, BasePrice = e.WeaponPrice(r) });
             }
             foreach (var g in Goods) m.Stock.Add(new ShopSlot { ItemId = g, BasePrice = itemPrice(g) });
+            // «Запасное сердце» — редкий товар, не гарантирован (GDD §3.1)
+            if (rng.Chance(e.SpareHeartMerchantChance)) m.Stock.Add(new ShopSlot { ItemId = ItemService.SpareHeartId, BasePrice = itemPrice(ItemService.SpareHeartId) });
             return m;
         }
 

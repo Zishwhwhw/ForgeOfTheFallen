@@ -71,6 +71,7 @@ namespace UnityEngine
         public bool activeSelf => true; public bool activeInHierarchy => true;
         public void SetActive(bool value) { }
         public string tag { get; set; }
+        public T[] GetComponentsInChildren<T>() => Array.Empty<T>(); public T[] GetComponentsInChildren<T>(bool includeInactive) => Array.Empty<T>();
         public SceneManagement.Scene scene => default;
         public T GetComponent<T>() => default;
         public T AddComponent<T>() where T : Component => null;

@@ -44,6 +44,8 @@ namespace FotF.View.Heroes
         public HeroDefinition Definition => hero;
         public event Action<HitInfo, DamageResult> Damaged;
         public event Action Died;
+        /// <summary>Сработало «Запасное сердце» (GDD §3.1).</summary>
+        public event Action Revived;
         /// <summary>Оружие попало в руки (подбор, сундук, кузница, полигон) — для мета-учёта «увиденного» оружия.</summary>
         public event Action<WeaponInstance> WeaponTaken;
         public Team Team => Team.Player;
@@ -209,7 +211,12 @@ namespace FotF.View.Heroes
                                         CombatContext.StatusRulesOrDefault, _rng, Mods.BurnImmune);
             if (!r.Damage.Blocked && flash) flash.Flash();
             Damaged?.Invoke(hit, r.Damage);
-            if (r.Damage.Killed) OnDeath();
+            if (r.Damage.Killed)
+            {
+                var heart = CombatContext.Current && CombatContext.Current.Bridge != null ? CombatContext.Current.Bridge.Item(FotF.Logic.Loot.ItemService.SpareHeartId) : null;
+                if (FotF.Logic.Loot.ItemService.TryRevive(State, heart != null ? heart.ReviveHpFraction : 0.5f)) { Revived?.Invoke(); return; }
+                OnDeath();
+            }
         }
 
         void OnDeath()

@@ -49,7 +49,25 @@
       "reputationDiscountPerPurchase": null,
       "reputationDiscountMax": null,
       "crystalsPerFloorCleared": null,
-      "_note": "GDD §7.9–7.10. null — калибровать: сферы маны, слоты оружия у торговца, скидка за репутацию, кристаллы за этаж, цена скупки гибрида (weaponPrice.Franken)"
+      "spareHeart": {
+        "merchantChance": null,
+        "bossChance": null
+      },
+      "roomModifiers": {
+        "lavaSeconds": 10,
+        "lavaTelegraphSeconds": null,
+        "lavaDamage": null,
+        "lavaTickSeconds": null
+      },
+      "environment": {
+        "coverHp": null,
+        "spikeDamage": null,
+        "spikeTelegraphSeconds": null,
+        "spikeActiveSeconds": null,
+        "spikeIdleSeconds": null,
+        "debrisSeconds": null
+      },
+      "_note": "GDD §7.9–7.10. null — калибровать: сферы маны, слоты оружия у торговца, скидка за репутацию, кристаллы за этаж, цена скупки гибрида (weaponPrice.Franken); roomModifiers — лава (GDD §8.1: 10 с), environment — укрытия, шипы, обломки (GDD §8.4, §10.2)"
     }
   ]
 }

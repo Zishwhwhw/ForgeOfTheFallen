@@ -49,6 +49,15 @@
       "mana": 0,
       "price": null,
       "_note": "Только из сундука"
+    },
+    {
+      "id": "item.spare_heart",
+      "nameKey": "item.spare_heart.name",
+      "heal": 0,
+      "mana": 0,
+      "price": null,
+      "reviveHpFraction": null,
+      "_note": "GDD §3.1 (п.72): редкая находка (босс / торговец), срабатывает автоматически. Цена и сколько HP после воскрешения — калибровать"
     }
   ]
 }

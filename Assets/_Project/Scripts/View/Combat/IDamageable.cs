@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace FotF.View.Combat
 {
-    public enum Team { Player, Enemy }
+    public enum Team { Player, Enemy, Neutral }   // Neutral — разрушаемое окружение: бьют все
 
     /// <summary>Попадание, которое View передаёт цели. Число урона уже посчитано в Logic.</summary>
     public readonly struct HitInfo

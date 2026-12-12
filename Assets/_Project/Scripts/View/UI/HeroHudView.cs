@@ -47,7 +47,7 @@ namespace FotF.View.UI
             if (weaponText) { var w = s.ActiveWeapon.Instance; weaponText.text = w == null ? Loc.T("hud.hands_empty") : Loc.T("hud.weapon", s.ActiveSlot + 1, Names.Weapon(w), w.Damage, w.ManaCost, (w.IsHybrid ? Loc.T("hud.franken") : "") + (w.IsJackpot ? " ★" : "")); }
             if (dashText) dashText.text = s.DashCharges > 0 ? Loc.T("hud.dash_ready") : Loc.T("hud.dash_cd", s.DashRechargeLeft);
             if (goldText) goldText.text = Loc.T("hud.gold", s.Gold);
-            if (bombsText) bombsText.text = Loc.T("hud.bombs", s.Bombs);
+            if (bombsText) bombsText.text = Loc.T("hud.bombs", s.Bombs) + (s.SpareHearts > 0 ? "   ♥×" + s.SpareHearts : "");
             if (statusText) statusText.text = StatusLine(s.Statuses);
             if (promptText)
             {

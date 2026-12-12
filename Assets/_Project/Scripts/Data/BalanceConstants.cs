@@ -12,6 +12,25 @@ namespace FotF.Data
         [Serializable] public sealed class ChestLoot { public float goldOrPotion = 0.6f, weapon = 0.3f, bombOrRare = 0.1f; public int maxWeaponsPerFloor = 2; }
         [Serializable] public sealed class Healing { public float afterBossFraction = 0.5f; public int fountainMaxHpBonus = 15; }
         [Serializable] public sealed class ManaOrbs { public int normalMin = 1, normalMax = 2, elite = 4, miniBoss = 8; }
+        [Serializable] public sealed class SpareHeart
+        {
+            [Tooltip("Шанс «Запасного сердца» в товарах торговца (GDD §3.1; калибровать)")] [Range(0f, 1f)] public float merchantChance = 0.15f;
+            [Tooltip("Шанс с босса (калибровать)")] [Range(0f, 1f)] public float bossChance = 0.25f;
+        }
+        [Serializable] public sealed class RoomModifiers
+        {
+            [Tooltip("«Пол — лава» (GDD §8.1): сколько горит, с")] public float lavaSeconds = 10f;
+            [Tooltip("Телеграф до лавы, с (калибровать)")] public float lavaTelegraphSeconds = 1.5f;
+            [Tooltip("Урон лавы за тик (калибровать)")] public int lavaDamage = 6;
+            public float lavaTickSeconds = 0.5f;
+        }
+        [Serializable] public sealed class Environment
+        {
+            [Tooltip("HP разрушаемого укрытия/бочки (GDD §8.4; калибровать)")] public int coverHp = 40;
+            [Tooltip("Шипы-ловушка: урон, телеграф, активны, пауза, с (калибровать)")] public int spikeDamage = 12;
+            public float spikeTelegraphSeconds = 0.6f, spikeActiveSeconds = 0.8f, spikeIdleSeconds = 2.0f;
+            [Tooltip("Обломки исчезают через, с (GDD §10.2: пару секунд)")] public float debrisSeconds = 2f;
+        }
 
         public string id;
         [Range(0f, 1f)] public float critChance = 0.05f;
@@ -32,5 +51,8 @@ namespace FotF.Data
         public float reputationDiscountPerPurchase = 0.05f;
         public float reputationDiscountMax = 0.2f;
         public int crystalsPerFloorCleared = 5;
+        public SpareHeart spareHeart = new SpareHeart();
+        public RoomModifiers roomModifiers = new RoomModifiers();
+        public Environment environment = new Environment();
     }
 }

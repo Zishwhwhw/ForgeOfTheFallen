@@ -56,6 +56,8 @@ namespace FotF.View.Enemies
         public bool IsElite => Spec != null && Spec.Tier != EnemyTier.Normal;
 
         public event Action<EnemyController> Died;
+        /// <summary>Сейчас в воздухе (летучая мышь, пикирование): пол — лава и шипы не задевают.</summary>
+        public bool Flying { get; private set; }
         /// <summary>Появился новый враг от этого (дети слизня, подмога капитана) — комната должна его посчитать.</summary>
         public event Action<EnemyController> ChildSpawned;
 
@@ -126,6 +128,7 @@ namespace FotF.View.Enemies
             if (o.DiedFromStatus) { Die(); return; }
 
             _desired = o.Velocity.ToVector();
+            Flying = o.Flying;
             if (_flyingLayer >= 0) gameObject.layer = o.Flying ? _flyingLayer : _groundLayer;
             if (telegraph) telegraph.Show(o.Telegraph);
             if (beam) beam.enabled = false;

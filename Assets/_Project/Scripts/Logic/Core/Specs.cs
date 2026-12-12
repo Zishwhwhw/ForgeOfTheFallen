@@ -95,5 +95,7 @@ namespace FotF.Logic
         public string Id;
         public int Heal, Mana, Price, AreaDamage;
         public bool BreaksSecretWalls;
+        /// <summary>Запасное сердце: доля макс. HP после воскрешения.</summary>
+        public float ReviveHpFraction;
     }
 }

@@ -45,6 +45,8 @@ namespace FotF.Logic.Run
     {
         public int Healed;
         public bool GolemFist;
+        /// <summary>Выпало «Запасное сердце» (GDD §3.1) — уже в кармане героя.</summary>
+        public bool SpareHeart;
         public int Crystals;
         public readonly List<string> PassiveChoice = new List<string>();
     }
@@ -197,6 +199,8 @@ namespace FotF.Logic.Run
             Hero.Hp = Math.Min(Hero.MaxHp, Hero.Hp + heal);
             r.Healed = Hero.Hp - before;
             r.GolemFist = _loot.Chance(_ctx.Economy.GolemFistDropChance);
+            r.SpareHeart = _loot.Chance(_ctx.Economy.SpareHeartBossChance);
+            if (r.SpareHeart) Hero.SpareHearts++;
             r.Crystals = _ctx.Economy.CrystalsBoss;
             State.CrystalsEarned += r.Crystals;
             OfferPassives();
