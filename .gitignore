@@ -36,3 +36,6 @@ Desktop.ini
 # Python cache
 __pycache__/
 *.pyc
+
+# logic-harness: собственные проекты стенда проверки (не Unity-генерация)
+!Tools/logic-harness/*.csproj

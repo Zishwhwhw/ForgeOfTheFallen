@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Проверка компиляции Data/View/Editor без Unity: против заглушек unity-stubs (только сигнатуры). Не для запуска. -->
+  <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><AssemblyName>FotF.UnityCode</AssemblyName><NoWarn>CS0649;CS0414;CS0169;CS0067</NoWarn></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="unity-stubs/**/*.cs" />
+    <Compile Include="$(ProjectRoot)Assets/_Project/Scripts/Data/**/*.cs" />
+    <Compile Include="$(ProjectRoot)Assets/_Project/Scripts/View/**/*.cs" />
+    <Compile Include="$(ProjectRoot)Assets/_Project/Scripts/Editor/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="FotF.State.csproj" />
+    <ProjectReference Include="FotF.Logic.csproj" />
+  </ItemGroup>
+  <ItemGroup><PackageReference Include="Newtonsoft.Json" Version="13.0.3" /></ItemGroup>
+</Project>

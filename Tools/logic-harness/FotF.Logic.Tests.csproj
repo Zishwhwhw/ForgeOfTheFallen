@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Те же EditMode-тесты Logic, что гоняет Unity; здесь — через dotnet test без Unity. -->
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><IsPackable>false</IsPackable><IsTestProject>true</IsTestProject></PropertyGroup>
+  <ItemGroup><Compile Include="$(ProjectRoot)Assets/Tests/EditMode/Logic/**/*.cs" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="FotF.State.csproj" />
+    <ProjectReference Include="FotF.Logic.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+</Project>

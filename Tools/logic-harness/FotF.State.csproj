@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Зеркало asmdef FotF.State (noEngineReferences). -->
+  <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><AssemblyName>FotF.State</AssemblyName></PropertyGroup>
+  <ItemGroup><Compile Include="$(ProjectRoot)Assets/_Project/Scripts/State/**/*.cs" /></ItemGroup>
+</Project>
