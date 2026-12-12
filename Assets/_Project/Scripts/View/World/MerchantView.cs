@@ -4,6 +4,7 @@ using FotF.View.Combat;
 using FotF.View.Heroes;
 using TMPro;
 using UnityEngine;
+using FotF.Utils.Localization;
 
 namespace FotF.View.World
 {
@@ -28,7 +29,7 @@ namespace FotF.View.World
             Hostile = true;
             foreach (var s in slots) if (s) s.Enabled = false;
             if (sellCounter) sellCounter.Enabled = false;
-            Say("Зря ты так.");
+            Say(Loc.T("merchant.angry"));
             if (body) body.enabled = false;
             Attacked?.Invoke(this);
         }

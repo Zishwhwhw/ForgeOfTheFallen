@@ -19,6 +19,7 @@ namespace FotF.EditorTools.Data
     public static class BalanceImporter
     {
         public const string BalanceDir = "Assets/_Project/Data/Balance";
+        public const string LocalizationDir = "Assets/_Project/Localization";
         public const string DataRoot = "Assets/_Project/Data";
         public const string DatabasePath = "Assets/_Project/Data/game_database.asset";
 
@@ -157,6 +158,9 @@ namespace FotF.EditorTools.Data
             db.constants = list.OfType<BalanceConstants>().FirstOrDefault();
             db.fusion = list.OfType<FusionRulesDefinition>().FirstOrDefault();
             db.gameFeel = list.OfType<GameFeelSettings>().FirstOrDefault();
+            db.localization = AssetDatabase.FindAssets("t:TextAsset", new[] { LocalizationDir })
+                .Select(AssetDatabase.GUIDToAssetPath).Where(p => p.EndsWith(".json")).OrderBy(p => p, StringComparer.Ordinal)
+                .Select(AssetDatabase.LoadAssetAtPath<TextAsset>).Where(t => t != null).ToArray();
             EditorUtility.SetDirty(db);
 
             // каталог оружия для WeaponView/кузницы серой коробки — тот же список
@@ -286,7 +290,7 @@ namespace FotF.EditorTools.Data
         static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
         {
             if (_queued) return;
-            bool touched = imported.Concat(moved).Any(p => p.StartsWith(BalanceImporter.BalanceDir) && p.EndsWith(".json"));
+            bool touched = imported.Concat(moved).Any(p => (p.StartsWith(BalanceImporter.BalanceDir) || p.StartsWith(BalanceImporter.LocalizationDir)) && p.EndsWith(".json"));
             if (!touched) return;
             _queued = true;
             EditorApplication.delayCall += () => { _queued = false; BalanceImporter.ImportMenu(); };

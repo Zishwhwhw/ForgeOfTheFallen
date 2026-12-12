@@ -7,6 +7,7 @@ using FotF.State;
 using FotF.View.Heroes;
 using TMPro;
 using UnityEngine;
+using FotF.Utils.Localization;
 
 namespace FotF.View.World
 {
@@ -57,14 +58,14 @@ namespace FotF.View.World
             if (current == null)
             {
                 var w = hero.State.ActiveWeapon.Instance;
-                if (!CanPlace(w)) { Say(w != null && w.IsHybrid ? "…Гибрид уже не перековать." : "…Нечего класть."); return; }
+                if (!CanPlace(w)) { Say(Loc.T(w != null && w.IsHybrid ? "forge.cant_hybrid" : "forge.nothing")); return; }
                 hero.TakeActiveWeapon();
                 Set(a, w);
                 if (OnA != null && OnB != null && JournalHint != null) { var hint = JournalHint(OnA, OnB); if (!string.IsNullOrEmpty(hint)) Say(hint); }
             }
             else
             {
-                if (!hero.State.Weapons[0].IsEmpty && !hero.State.Weapons[1].IsEmpty) { Say("…Руки заняты."); return; }
+                if (!hero.State.Weapons[0].IsEmpty && !hero.State.Weapons[1].IsEmpty) { Say(Loc.T("forge.hands_full")); return; }
                 hero.PickUp(current); Set(a, null);
             }
         }
@@ -75,11 +76,11 @@ namespace FotF.View.World
             if (OnA == null && OnB == null && Reforge != null && _lastDrop != null && _lastDrop.Weapon == _lastResult)
             {
                 var (ok, r, say) = Reforge();                                 // перековка гибрида, который ещё лежит у наковальни
-                if (ok) { _lastResult = r.Weapon; _lastDrop.Init(r.Weapon); LastResult = r; Say((r.Jackpot ? "ИДЕАЛЬНЫЙ СПЛАВ! " : "") + "…Перековал."); }
+                if (ok) { _lastResult = r.Weapon; _lastDrop.Init(r.Weapon); LastResult = r; Say((r.Jackpot ? Loc.T("forge.jackpot") : "") + Loc.T("forge.reforged")); }
                 else Say(say);
                 return;
             }
-            if (OnA == null || OnB == null) { Say("…Две вещи. Не одну."); return; }
+            if (OnA == null || OnB == null) { Say(Loc.T("forge.need_two")); return; }
             StartCoroutine(Ritual());
         }
 
@@ -113,7 +114,7 @@ namespace FotF.View.World
             _lastDrop = p; _lastResult = result.Weapon;
             Fused?.Invoke(result, parentA, parentB);
             var lines = rules ? rules.frankenLines : null;
-            Say((result.Jackpot ? "ИДЕАЛЬНЫЙ СПЛАВ! " : "") + (lines != null && lines.Length > 0 ? lines[_rng.NextInt(0, lines.Length)] : ""));
+            Say((result.Jackpot ? Loc.T("forge.jackpot") : "") + (lines != null && lines.Length > 0 ? Loc.T(lines[_rng.NextInt(0, lines.Length)]) : ""));
             Busy = false;
         }
 

@@ -3,6 +3,8 @@ using FotF.View.World;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using FotF.Utils.Localization;
+using FotF.View.UI.Localization;
 
 namespace FotF.View.UI
 {
@@ -42,12 +44,18 @@ namespace FotF.View.UI
             Set(hpFill, hpText, s.Hp, s.MaxHp);
             Set(armorFill, armorText, s.Armor, s.MaxArmor);
             Set(manaFill, manaText, s.Mana, s.MaxMana);
-            if (weaponText) { var w = s.ActiveWeapon.Instance; weaponText.text = w == null ? "(руки пусты)" : $"[{s.ActiveSlot + 1}] {w.DisplayName}  урон {w.Damage}  мана {w.ManaCost}{(w.IsHybrid ? "  ФРАНКЕН" : "")}{(w.IsJackpot ? " ★" : "")}   (Q — сменить)"; }
-            if (dashText) dashText.text = s.DashCharges > 0 ? "Рывок: готов" : $"Рывок: {s.DashRechargeLeft:0.0} с";
-            if (goldText) goldText.text = $"Золото: {s.Gold}";
-            if (bombsText) bombsText.text = $"Бомбы: {s.Bombs}";
+            if (weaponText) { var w = s.ActiveWeapon.Instance; weaponText.text = w == null ? Loc.T("hud.hands_empty") : Loc.T("hud.weapon", s.ActiveSlot + 1, Names.Weapon(w), w.Damage, w.ManaCost, (w.IsHybrid ? Loc.T("hud.franken") : "") + (w.IsJackpot ? " ★" : "")); }
+            if (dashText) dashText.text = s.DashCharges > 0 ? Loc.T("hud.dash_ready") : Loc.T("hud.dash_cd", s.DashRechargeLeft);
+            if (goldText) goldText.text = Loc.T("hud.gold", s.Gold);
+            if (bombsText) bombsText.text = Loc.T("hud.bombs", s.Bombs);
             if (statusText) statusText.text = StatusLine(s.Statuses);
-            if (promptText) { var f = hero.Focus; promptText.text = f != null && !s.IsDead ? f.Prompt : ""; }
+            if (promptText)
+            {
+                var f = hero.Focus;
+                string t = f != null && !s.IsDead ? f.Prompt : "";
+                if (f is FotF.View.World.WeaponPickupView pick && pick.Weapon != null) t += "\n" + WeaponCard.Text(pick.Weapon, s.ActiveWeapon.Instance);
+                promptText.text = t;
+            }
             if (deathText) deathText.enabled = s.IsDead;
             if (announceText && _announceLeft > 0f && (_announceLeft -= Time.unscaledDeltaTime) <= 0f) announceText.enabled = false;
         }
@@ -55,11 +63,11 @@ namespace FotF.View.UI
         static string StatusLine(FotF.State.StatusSet st)
         {
             var sb = new System.Text.StringBuilder();
-            if (st.BurnLeft > 0f) sb.Append("Горение ");
-            if (st.Frozen) sb.Append("Заморозка ");
-            else if (st.ColdStacks > 0) sb.Append($"Холод×{st.ColdStacks} ");
-            if (st.Shocked) sb.Append("Шок ");
-            if (st.PoisonLeft > 0f) sb.Append("Яд ");
+            if (st.BurnLeft > 0f) sb.Append(Loc.T("status.burn")).Append(' ');
+            if (st.Frozen) sb.Append(Loc.T("status.frozen")).Append(' ');
+            else if (st.ColdStacks > 0) sb.Append(Loc.T("status.cold", st.ColdStacks)).Append(' ');
+            if (st.Shocked) sb.Append(Loc.T("status.shock")).Append(' ');
+            if (st.PoisonLeft > 0f) sb.Append(Loc.T("status.poison")).Append(' ');
             return sb.ToString();
         }
 

@@ -29,6 +29,22 @@ namespace FotF.Logic.Save
             return true;
         }
 
+        /// <summary>Отметить базовое оружие как увиденное (стенд полигона). Для гибрида — оба родителя. true — новое.</summary>
+        public static bool SeeWeapon(ProfileState p, WeaponInstance w)
+        {
+            if (w == null) return false;
+            if (!w.IsHybrid) return See(p, w.DefinitionId);
+            bool a = See(p, w.ParentA), b = See(p, w.ParentB);
+            return a || b;
+        }
+
+        static bool See(ProfileState p, string id)
+        {
+            if (string.IsNullOrEmpty(id) || p.SeenWeapons.Contains(id)) return false;
+            p.SeenWeapons.Add(id);
+            return true;
+        }
+
         static (string a, string b) Key(string x, string y) => string.CompareOrdinal(x, y) <= 0 ? (x, y) : (y, x);
 
         /// <summary>Записать сплав в дневник (пара без учёта порядка).</summary>

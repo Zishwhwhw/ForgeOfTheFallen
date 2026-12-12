@@ -18,7 +18,7 @@ namespace FotF.Data
         [Tooltip("Перековка на кузнице (GDD §6.3): сколько раз и почём (цена — калибровать)")]
         public int reforgeLimit = 1;
         public int reforgePrice = 50;
-        [Tooltip("Реплики Франкена из темноты (GDD п.155: 15–20 реплик × RU/EN/PL). Пока черновые, текст — за владельцем")]
-        [TextArea] public string[] frankenLines = { "…Хм. Сойдёт.", "…Ещё одно уродство. Прекрасно.", "…Швы держат. Пока." };
+        [Tooltip("Ключи реплик Франкена из темноты (GDD п.155: 15–20 реплик × RU/EN/PL); тексты — Assets/_Project/Localization. Черновые, текст — за владельцем")]
+        public string[] frankenLines = { "forge.line.01", "forge.line.02", "forge.line.03" };
     }
 }

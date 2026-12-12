@@ -23,6 +23,8 @@ namespace FotF.Data
         public BalanceConstants constants;
         public FusionRulesDefinition fusion;
         public GameFeelSettings gameFeel;
+        /// <summary>Таблицы текстов RU/EN/PL (Assets/_Project/Localization/*.json), кладёт импортёр.</summary>
+        public TextAsset[] localization = Array.Empty<TextAsset>();
 
         public WeaponDefinition Weapon(string id) => Find(weapons, id, w => w.id);
         public HeroDefinition Hero(string id) => Find(heroes, id, h => h.id);

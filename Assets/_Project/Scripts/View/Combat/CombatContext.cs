@@ -67,7 +67,7 @@ namespace FotF.View.Combat
                 Instantiate(damageNumberPrefab, at + (Vector3)(Random.insideUnitCircle * 0.2f), Quaternion.identity).Show(amount, crit);
         }
 
-        public void Explosion(Vector2 at, float radius) { if (explosionPrefab) Instantiate(explosionPrefab, at, Quaternion.identity).Play(radius); }
+        public void Explosion(Vector2 at, float radius) { if (explosionPrefab) Instantiate(explosionPrefab, at, Quaternion.identity).Play(radius); GameFeel.Shake(1.5f); }
         public void Chain(Vector2[] points) { if (chainPrefab && points.Length > 1) Instantiate(chainPrefab, points[0], Quaternion.identity).Play(points); }
 
         public void DropGold(Vector2 at, int amount)

@@ -27,6 +27,7 @@ namespace UnityEngine
     [Flags] public enum HideFlags { None = 0, DontSave = 52 }
 
     public class ScriptableObject : Object { public static ScriptableObject CreateInstance(Type t) => null; public static T CreateInstance<T>() where T : ScriptableObject => null; }
+    public class TextAsset : Object { public string text => null; public byte[] bytes => null; }
 
     public class Component : Object
     {
@@ -220,6 +221,7 @@ namespace UnityEngine
         public static string persistentDataPath => ""; public static bool isPlaying => true; public static int targetFrameRate { get; set; }
         public static void Quit() { } public static bool isEditor => true;
     }
+    public static class Screen { public static bool fullScreen { get; set; } public static int width => 0; public static int height => 0; }
     public static class PlayerPrefs { public static int GetInt(string k, int d) => d; public static void SetInt(string k, int v) { } public static void Save() { } }
 
     public sealed class Camera : Behaviour
@@ -350,9 +352,10 @@ namespace UnityEngine.UI
     public class Graphic : Behaviour { public Color color { get; set; } public RectTransform rectTransform => null; }
     public class Image : Graphic { public float fillAmount { get; set; } public Sprite sprite { get; set; } }
     public class Text : Graphic { public string text { get; set; } }
-    public class Button : Behaviour { public ButtonClickedEvent onClick { get; } = new ButtonClickedEvent(); public bool interactable { get; set; } public sealed class ButtonClickedEvent : Events.UnityEvent { } }
-    public class Slider : Behaviour { public float value { get; set; } public Events.UnityEvent<float> onValueChanged { get; } = new Events.UnityEvent<float>(); }
-    public class Toggle : Behaviour { public bool isOn { get; set; } public Events.UnityEvent<bool> onValueChanged { get; } = new Events.UnityEvent<bool>(); }
+    public class Button : Selectable { public ButtonClickedEvent onClick { get; } = new ButtonClickedEvent(); public sealed class ButtonClickedEvent : Events.UnityEvent { } }
+    public class Selectable : Behaviour { public bool interactable { get; set; } public virtual void Select() { } }
+    public class Slider : Selectable { public float value { get; set; } public float minValue { get; set; } public float maxValue { get; set; } public bool wholeNumbers { get; set; } public void SetValueWithoutNotify(float input) { } public Events.UnityEvent<float> onValueChanged { get; } = new Events.UnityEvent<float>(); }
+    public class Toggle : Selectable { public bool isOn { get; set; } public void SetIsOnWithoutNotify(bool value) { } public Events.UnityEvent<bool> onValueChanged { get; } = new Events.UnityEvent<bool>(); }
 }
 namespace UnityEngine.Events
 {

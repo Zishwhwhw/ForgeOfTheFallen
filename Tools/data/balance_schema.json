@@ -787,6 +787,16 @@
      "min": 0,
      "calibrate": true
     },
+    "shakeAmplitude": {
+     "type": "number",
+     "min": 0,
+     "calibrate": true
+    },
+    "shakeSeconds": {
+     "type": "number",
+     "min": 0,
+     "calibrate": true
+    },
     "death": {
      "type": "map"
     }

@@ -41,6 +41,16 @@ namespace FotF.Logic.Fusion
 
             bool jackpot = rng.NextFloat() < rules.JackpotChance;
             var dominance = (Dominance)rng.NextInt(0, 3);
+            return Build(a, b, dominance, jackpot, rules);
+        }
+
+        /// <summary>
+        /// Гибрид с заданной доминантой и джекпотом — без случайности. Для полигона сплавов в убежище (GDD §9.1, п.168):
+        /// «испытать гибрид из дневника» = собрать тот же результат, что уже выходил.
+        /// </summary>
+        public static FusionResult Build(WeaponInstance a, WeaponInstance b, Dominance dominance, bool jackpot, in FusionRules rules)
+        {
+            if (!CanFuse(a, b)) throw new InvalidOperationException("Пересплава нет: гибрид — финальная форма (GDD §6.2)");
             float wa = dominance == Dominance.A ? rules.DominantWeight : dominance == Dominance.B ? 1f - rules.DominantWeight : 0.5f;
 
             // визуал и тип атаки — от более редкого; при равной редкости — от первого положенного (A)

@@ -11,7 +11,10 @@ namespace FotF.View.Run
     /// </summary>
     public static class GameSession
     {
-        public const string HubScene = "Hub";
+        // имена сцен — Architecture §3: Boot (главное меню), Refuge (убежище), Prologue, Run
+        public const string BootScene = "Boot";
+        public const string HubScene = "Refuge";
+        public const string PrologueScene = "Prologue";
         public const string RunScene = "Run";
 
         static ProfileState _profile;

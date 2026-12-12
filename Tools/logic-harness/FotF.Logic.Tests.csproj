@@ -5,6 +5,7 @@
   <ItemGroup>
     <ProjectReference Include="FotF.State.csproj" />
     <ProjectReference Include="FotF.Logic.csproj" />
+    <ProjectReference Include="FotF.Utils.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />

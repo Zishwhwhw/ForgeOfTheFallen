@@ -4,3 +4,4 @@
 
 | Агент | Задача | Файлы / сцены / префабы | С какого времени |
 |---|---|---|---|
+| Claude (Mac) | GDD сверху вниз: меню/настройки/локализация, пролог, герои (навыки), хаб, модификаторы, game feel, звук (ветка feature/slice-logic) | Scripts/*, Data/Balance, Data/Localization, Tests, Docs/SESSION_CONTEXT | 2026-12-12 |

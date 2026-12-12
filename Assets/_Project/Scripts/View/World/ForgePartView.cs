@@ -1,5 +1,6 @@
 using FotF.View.Heroes;
 using UnityEngine;
+using FotF.Utils.Localization;
 
 namespace FotF.View.World
 {
@@ -14,9 +15,9 @@ namespace FotF.View.World
         public Vector3 Position => transform.position;
         public string Prompt => part switch
         {
-            Part.Lever => forge.Busy ? "E — пропустить ритуал" : "E — дёрнуть рычаг (сплав)",
-            Part.PlateA => forge.OnA == null ? "E — положить оружие на плиту" : "E — забрать с плиты",
-            _ => forge.OnB == null ? "E — положить оружие на плиту" : "E — забрать с плиты",
+            Part.Lever => Loc.T(forge.Busy ? "prompt.forge_skip" : "prompt.forge_lever"),
+            Part.PlateA => Loc.T(forge.OnA == null ? "prompt.forge_put" : "prompt.forge_take"),
+            _ => Loc.T(forge.OnB == null ? "prompt.forge_put" : "prompt.forge_take"),
         };
 
         public void Interact(HeroController hero)

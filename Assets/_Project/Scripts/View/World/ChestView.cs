@@ -2,6 +2,7 @@ using System;
 using FotF.View.Combat;
 using FotF.View.Heroes;
 using UnityEngine;
+using FotF.Utils.Localization;
 
 namespace FotF.View.World
 {
@@ -22,7 +23,7 @@ namespace FotF.View.World
 
         bool _opened;
         public bool CanInteract => !_opened;
-        public string Prompt => "E — открыть сундук";
+        public string Prompt => Loc.T("prompt.chest");
         public Vector3 Position => transform.position;
 
         public void Interact(HeroController hero)

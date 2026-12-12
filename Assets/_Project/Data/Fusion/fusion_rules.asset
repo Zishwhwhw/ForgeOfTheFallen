@@ -17,6 +17,21 @@ MonoBehaviour:
   floorOfBestParent: 0.9
   ritualSeconds: 3.2
   frankenLines:
-  - "\u2026\u0425\u043C. \u0421\u043E\u0439\u0434\u0451\u0442."
-  - "\u2026\u0415\u0449\u0451 \u043E\u0434\u043D\u043E \u0443\u0440\u043E\u0434\u0441\u0442\u0432\u043E. \u041F\u0440\u0435\u043A\u0440\u0430\u0441\u043D\u043E."
-  - "\u2026\u0428\u0432\u044B \u0434\u0435\u0440\u0436\u0430\u0442. \u041F\u043E\u043A\u0430."
+  - forge.line.01
+  - forge.line.02
+  - forge.line.03
+  - forge.line.04
+  - forge.line.05
+  - forge.line.06
+  - forge.line.07
+  - forge.line.08
+  - forge.line.09
+  - forge.line.10
+  - forge.line.11
+  - forge.line.12
+  - forge.line.13
+  - forge.line.14
+  - forge.line.15
+  - forge.line.16
+  - forge.line.17
+  - forge.line.18

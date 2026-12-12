@@ -20,6 +20,9 @@ namespace FotF.Data
         public float killMicroPauseSeconds = 0.025f;
         [Tooltip("Hit-stop кувалды и критов в ближнем бою, с (калибровать)")]
         public float hitStopSeconds = 0.06f;
+        [Tooltip("Тряска камеры: амплитуда, юниты, и длительность, с (GDD §10.2: слабая и отключаемая; калибровать)")]
+        public float shakeAmplitude = 0.08f;
+        public float shakeSeconds = 0.15f;
         public Death death = new Death();
     }
 }

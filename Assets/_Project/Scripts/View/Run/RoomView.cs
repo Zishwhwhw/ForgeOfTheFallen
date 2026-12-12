@@ -7,6 +7,7 @@ using FotF.View.Enemies;
 using FotF.View.Heroes;
 using FotF.View.World;
 using UnityEngine;
+using FotF.Utils.Localization;
 
 namespace FotF.View.Run
 {
@@ -106,11 +107,11 @@ namespace FotF.View.Run
             {
                 case EncounterEvent.LockDoors:
                     SetDoorsLocked(true);
-                    Announce?.Invoke("Двери заперты!");
+                    Announce?.Invoke(Loc.T("room.locked"));
                     break;
                 case EncounterEvent.SpawnWave:
                     SpawnWave(Node.Waves[Encounter.WaveIndex]);
-                    if (Node.Waves.Count > 1) Announce?.Invoke($"Волна {Encounter.WaveIndex + 1} / {Node.Waves.Count}");
+                    if (Node.Waves.Count > 1) Announce?.Invoke(Loc.T("room.wave", Encounter.WaveIndex + 1, Node.Waves.Count));
                     break;
                 case EncounterEvent.Cleared:
                     SetDoorsLocked(false);

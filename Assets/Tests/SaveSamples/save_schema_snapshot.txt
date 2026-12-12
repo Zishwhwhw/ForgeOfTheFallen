@@ -9,7 +9,9 @@ ProfileState.Crystals: Int32
 ProfileState.FusionJournal: List<FusionJournalEntry>
 ProfileState.FusionsMade: Int32
 ProfileState.LastHeroId: String
+ProfileState.PrologueDone: Boolean
 ProfileState.RunsStarted: Int32
+ProfileState.SeenWeapons: List<String>
 ProfileState.TotalKills: Int32
 ProfileState.UnlockedHeroes: List<String>
 ProfileState.Victories: Int32

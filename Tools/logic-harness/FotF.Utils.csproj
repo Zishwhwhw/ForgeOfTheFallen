@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Зеркало asmdef FotF.Utils (noEngineReferences, без ссылок). -->
+  <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><AssemblyName>FotF.Utils</AssemblyName></PropertyGroup>
+  <ItemGroup><Compile Include="$(ProjectRoot)Assets/_Project/Scripts/Utils/**/*.cs" /></ItemGroup>
+</Project>

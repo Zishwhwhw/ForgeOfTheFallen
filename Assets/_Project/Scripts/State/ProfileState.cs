@@ -20,6 +20,10 @@ namespace FotF.State
         public string LastHeroId = "hero.knight";
         public List<FusionJournalEntry> FusionJournal = new List<FusionJournalEntry>();
         public int RunsStarted, Victories, TotalKills, BestFloor, FusionsMade;
+        /// <summary>Базовое оружие, которое игрок держал в руках в забегах — стенд полигона сплавов (GDD §9.1, п.168).</summary>
+        public List<string> SeenWeapons = new List<string>();
+        /// <summary>Пролог пройден (GDD §2.5): «Играть» ведёт в пролог, пока он не пройден.</summary>
+        public bool PrologueDone;
     }
 
     /// <summary>Настройки (settings.json).</summary>

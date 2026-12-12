@@ -18,6 +18,8 @@ using FotF.View.UI;
 using FotF.View.World;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using FotF.Utils.Localization;
+using FotF.View.UI.Localization;
 
 namespace FotF.View.Run
 {
@@ -40,6 +42,7 @@ namespace FotF.View.Run
         [SerializeField] MinimapView minimap;
         [SerializeField] PassiveChoiceView passiveChoice;
         [SerializeField] RunSummaryView summary;
+        [SerializeField] FotF.View.UI.Menu.PauseMenuView pause;
 
         [Header("Префабы")]
         [SerializeField] ChestView chestPrefab;
@@ -70,6 +73,7 @@ namespace FotF.View.Run
             _db = combat.Database;
             _bridge = combat.Bridge;
             if (_db == null || _bridge == null) { Debug.LogError("[Run] CombatContext без GameDatabase — импортируйте баланс (FotF → Данные → Импорт баланса)", this); enabled = false; return; }
+            LocTables.Ensure(_db);
             _eco = _bridge.Economy();
             _fusion = DataBridge.Fusion(_db.fusion);
 
@@ -82,6 +86,8 @@ namespace FotF.View.Run
             Hero = Instantiate(prefab, Vector3.zero, Quaternion.identity, heroParent);
             Hero.RestartSceneOnDeath = false;
             Hero.Died += OnHeroDied;
+            Hero.WeaponTaken += w => MetaService.SeeWeapon(Profile, w);
+            foreach (var slot in Hero.State.Weapons) MetaService.SeeWeapon(Profile, slot.Instance);
             if (cameraFollow) cameraFollow.SetTarget(Hero);
             if (hud) hud.Bind(Hero);
 
@@ -92,6 +98,11 @@ namespace FotF.View.Run
 
             GoldPickupView.Collected += OnGoldCollected;
             SecretWallView.WallBroken += OnWallBroken;
+            if (pause)
+            {
+                pause.Abandon = () => { if (!_finished) Finish(false); };
+                pause.Blocked = () => _finished || (passiveChoice && passiveChoice.Visible) || (summary && summary.Visible);
+            }
             BuildFloor();
         }
 
@@ -120,8 +131,8 @@ namespace FotF.View.Run
             if (builder.Rooms.TryGetValue(floor.StartRoom, out var start)) Hero.transform.position = start.transform.position;
             if (cameraFollow) cameraFollow.Snap();
             _current = start;
-            if (hud) hud.SetFloor($"Замок — этаж {Run.State.FloorIndex + 1}/{RunService.FloorCount}");
-            Say($"Этаж {Run.State.FloorIndex + 1}");
+            if (hud) hud.SetFloor(Loc.T("run.floor", Run.State.FloorIndex + 1, RunService.FloorCount));
+            Say(Loc.T("run.floor_short", Run.State.FloorIndex + 1));
             RefreshMinimap();
             RefreshBuild();
         }
@@ -164,8 +175,8 @@ namespace FotF.View.Run
                     chest.Opener = (ch, h) => OpenChest(id, ch.transform.position);
                 }
             }
-            if (c.PortalHere) SpawnPortal(room.PortalPoint, OnFloorPortal, "Портал открыт");
-            else if (room.Node.HasFight) Say("Комната зачищена");
+            if (c.PortalHere) SpawnPortal(room.PortalPoint, OnFloorPortal, Loc.T("run.portal_open"));
+            else if (room.Node.HasFight) Say(Loc.T("room.cleared"));
             RefreshMinimap();
         }
 
@@ -212,7 +223,7 @@ namespace FotF.View.Run
         void OnWallBroken(SecretWallView w)
         {
             if (Run == null || w.SecretRoomId < 0) return;
-            if (Run.RevealSecret(w.SecretRoomId)) { Say("Тайный проход!"); RefreshMinimap(); }
+            if (Run.RevealSecret(w.SecretRoomId)) { Say(Loc.T("run.secret")); RefreshMinimap(); }
         }
 
         void OnGoldCollected(int gold) { if (Run != null) Run.State.GoldCollected += gold; }
@@ -221,7 +232,7 @@ namespace FotF.View.Run
         void OnFloorPortal()
         {
             var offer = Run.UsePortal();
-            ChoosePassive("Этаж пройден — выбери пассивку", offer, id =>
+            ChoosePassive(Loc.T("run.pick_passive"), offer, id =>
             {
                 Run.ChoosePassiveAndAdvance(id, ModsWith(id));
                 RebuildMods();
@@ -259,15 +270,15 @@ namespace FotF.View.Run
         void EnterBoss()
         {
             if (minimap) minimap.Hide();
-            if (hud) hud.SetFloor("Голем из доспехов");
+            if (hud) hud.SetFloor(Names.Of("boss.armor_golem"));
             var arena = builder.BuildBoss();
             if (arena == null) return;
             Hero.transform.position = arena.HeroEntry;
             if (cameraFollow) cameraFollow.Snap();
-            arena.Boss.PhaseChanged += i => Say($"Фаза {i + 1}");
-            arena.Boss.RageStarted += () => Say("Голем в ярости!");
+            arena.Boss.PhaseChanged += i => Say(Loc.T("run.boss_phase", i + 1));
+            arena.Boss.RageStarted += () => Say(Loc.T("run.boss_rage"));
             arena.Boss.Died += _ => OnBossDefeated(arena);
-            Say("Голем из доспехов");
+            Say(Names.Of("boss.armor_golem"));
         }
 
         void OnBossDefeated(BossArenaView arena)
@@ -275,12 +286,12 @@ namespace FotF.View.Run
             var reward = Run.OnBossDefeated();
             arena.Unlock();
             if (reward.GolemFist) DropWeapon(arena.RewardPoint, DataBridge.Weapon(_db.Weapon("weapon.golem_fist")));
-            Say($"Победа! +{reward.Healed} HP, +{reward.Crystals} кристаллов{(reward.GolemFist ? ", Кулак Голема!" : "")}");
-            ChoosePassive("Награда Голема — выбери пассивку", reward.PassiveChoice, id =>
+            Say(Loc.T("run.boss_win", reward.Healed, reward.Crystals) + (reward.GolemFist ? Loc.T("run.boss_fist") : ""));
+            ChoosePassive(Loc.T("run.boss_passive"), reward.PassiveChoice, id =>
             {
                 if (id != null && !Hero.State.Passives.Contains(id)) Hero.State.Passives.Add(id);
                 RebuildMods();
-                SpawnPortal(arena.RewardPoint + Vector3.up * 2f, () => Finish(true), "Портал в убежище открыт");
+                SpawnPortal(arena.RewardPoint + Vector3.up * 2f, () => Finish(true), Loc.T("run.portal_home"));
             });
         }
 
@@ -305,9 +316,9 @@ namespace FotF.View.Run
 
         string NameOf(string id)
         {
-            var p = _db.Passive(id); if (p) return string.IsNullOrEmpty(p.displayName) ? id : p.displayName;
-            var c = _db.Curse(id); if (c) return string.IsNullOrEmpty(c.displayName) ? id : c.displayName;
-            return id;
+            var p = _db.Passive(id); if (p) return Names.Of(id, p.displayName);
+            var c = _db.Curse(id); if (c) return Names.Of(id, c.displayName);
+            return Names.Of(id);
         }
 
         // ── сервисы ──
@@ -337,16 +348,16 @@ namespace FotF.View.Run
                 switch (r)
                 {
                     case ForgeService.ReforgeResult.Ok: return (true, res, null);
-                    case ForgeService.ReforgeResult.LimitReached: return (false, res, "…Хватит. Дважды не перекую.");
-                    case ForgeService.ReforgeResult.NotEnoughGold: return (false, res, $"…Перековка — {_eco.ReforgePrice} золота.");
-                    default: return (false, res, "…Нечего перековывать.");
+                    case ForgeService.ReforgeResult.LimitReached: return (false, res, Loc.T("forge.reforge_limit"));
+                    case ForgeService.ReforgeResult.NotEnoughGold: return (false, res, Loc.T("forge.reforge_gold", _eco.ReforgePrice));
+                    default: return (false, res, Loc.T("forge.reforge_none"));
                 }
             };
             forge.JournalHint = (a, b) =>
             {
                 var e = MetaService.Find(Profile, a.DefinitionId, b.DefinitionId);
                 if (e == null) return null;
-                return $"Дневник: эта пара — {e.Times}×, последний «{e.LastName}», доминанты: {string.Join("/", e.SeenDominances)}{(e.JackpotSeen ? ", был идеальный" : "")}";
+                return Loc.T("forge.journal", e.Times, e.LastName, string.Join("/", e.SeenDominances), e.JackpotSeen ? Loc.T("forge.journal_jackpot") : "");
             };
             forge.Fused += (r, a, b) => MetaService.Record(Profile, a.DefinitionId, b.DefinitionId, r.Dominance, r.Jackpot, r.Weapon.DisplayName);
         }
@@ -356,13 +367,13 @@ namespace FotF.View.Run
             f.SetUsed(Run.State.UsedRooms.Contains(roomId));
             if (f.fullHeal)
             {
-                f.fullHeal.PromptText = () => "E — полное лечение";
-                f.fullHeal.OnUse = h => { if (FountainService.Use(Run.State, roomId, h.State, FountainChoice.FullHeal, _eco)) { f.SetUsed(true); Say("Раны затянулись"); } };
+                f.fullHeal.PromptText = () => Loc.T("prompt.fountain_heal");
+                f.fullHeal.OnUse = h => { if (FountainService.Use(Run.State, roomId, h.State, FountainChoice.FullHeal, _eco)) { f.SetUsed(true); Say(Loc.T("fountain.healed")); } };
             }
             if (f.maxHp)
             {
-                f.maxHp.PromptText = () => $"E — +{_eco.FountainMaxHpBonus} к макс. HP";
-                f.maxHp.OnUse = h => { if (FountainService.Use(Run.State, roomId, h.State, FountainChoice.MaxHp, _eco)) { f.SetUsed(true); Hero.RecomputeStats(); Say($"+{_eco.FountainMaxHpBonus} макс. HP"); } };
+                f.maxHp.PromptText = () => Loc.T("prompt.fountain_maxhp", _eco.FountainMaxHpBonus);
+                f.maxHp.OnUse = h => { if (FountainService.Use(Run.State, roomId, h.State, FountainChoice.MaxHp, _eco)) { f.SetUsed(true); Hero.RecomputeStats(); Say(Loc.T("fountain.maxhp", _eco.FountainMaxHpBonus)); } };
             }
         }
 
@@ -376,8 +387,8 @@ namespace FotF.View.Run
             s.altar.Enabled = !Run.State.UsedRooms.Contains(roomId);
             s.altar.PromptText = () =>
             {
-                if (Hero.State.Curses.Count > 0) return $"E — снять проклятие «{NameOf(Hero.State.Curses[Hero.State.Curses.Count - 1])}» (уйдёт и его плюс)";
-                return deal == null ? "" : $"E — сделка: {CurseText(deal)}";
+                if (Hero.State.Curses.Count > 0) return Loc.T("prompt.shrine_remove", NameOf(Hero.State.Curses[Hero.State.Curses.Count - 1]));
+                return deal == null ? "" : Loc.T("prompt.shrine_deal", NameOf(deal), CurseText(deal));
             };
             s.altar.OnUse = h =>
             {
@@ -385,13 +396,13 @@ namespace FotF.View.Run
                 {
                     var last = Hero.State.Curses[Hero.State.Curses.Count - 1];
                     if (!CurseService.RemoveAtShrine(Run.State, roomId, Hero.State, last)) return;
-                    Say($"Проклятие «{NameOf(last)}» снято");
+                    Say(Loc.T("shrine.removed", NameOf(last)));
                 }
                 else
                 {
                     if (deal == null || !CurseService.Take(Hero.State, deal)) return;
                     Run.State.UsedRooms.Add(roomId);
-                    Say($"Сделка: {NameOf(deal)}");
+                    Say(Loc.T("shrine.taken", NameOf(deal)));
                 }
                 s.altar.Enabled = false;
                 RebuildMods();
@@ -401,7 +412,7 @@ namespace FotF.View.Run
         string CurseText(string id)
         {
             var c = _db.Curse(id);
-            return c ? $"«{NameOf(id)}»: {c.bonus?.effect} / {c.penalty?.effect}" : id;
+            return c ? Loc.T(id + ".desc") : id;
         }
 
         void SetupMerchant(RoomView room)
@@ -424,15 +435,15 @@ namespace FotF.View.Run
                     var wdef = slot.IsWeapon ? _db.Weapon(slot.ItemId) : null;
                     var idef = slot.IsWeapon ? null : _db.Item(slot.ItemId);
                     point.SetIcon(wdef ? wdef.sprite : idef ? idef.icon : null);
-                    point.PromptText = () => slot.Sold ? "" : $"E — купить: {Name(slot)} за {Price(slot)}";
+                    point.PromptText = () => slot.Sold ? "" : Loc.T("prompt.buy", Name(slot), Price(slot));
                     point.OnUse = h =>
                     {
                         var r = MerchantService.Buy(Run.State, shop, slot, h.State, _eco, Mods);
-                        if (r == MerchantService.BuyResult.NotEnoughGold) { m.Say("Не хватает золота."); return; }
+                        if (r == MerchantService.BuyResult.NotEnoughGold) { m.Say(Loc.T("merchant.no_gold")); return; }
                         if (r != MerchantService.BuyResult.Ok) return;
                         if (slot.IsWeapon) { DropWeapon(point.Position + Vector3.down, DataBridge.Weapon(wdef)); point.gameObject.SetActive(false); }
                         else ItemUse.Apply(h, idef);
-                        m.Say("Хороший выбор.");
+                        m.Say(Loc.T("merchant.thanks"));
                         Relabel();
                     };
                 }
@@ -442,14 +453,14 @@ namespace FotF.View.Run
                     m.sellCounter.PromptText = () =>
                     {
                         var w = Hero.State.ActiveWeapon.Instance;
-                        return w == null ? "" : $"E — продать «{w.DisplayName}» за {(int)Math.Round(_eco.WeaponPrice(w.Rarity) * _eco.SellbackFraction)}";
+                        return w == null ? "" : Loc.T("prompt.sell", Names.Weapon(w), (int)Math.Round(_eco.WeaponPrice(w.Rarity) * _eco.SellbackFraction));
                     };
                     m.sellCounter.OnUse = h =>
                     {
                         var w = h.TakeActiveWeapon();
                         if (w == null) return;
                         int g = MerchantService.Sell(w, h.State, _eco);
-                        m.Say($"+{g} золота.");
+                        m.Say(Loc.T("merchant.sold", g));
                     };
                 }
                 m.Attacked += _ =>
@@ -460,17 +471,17 @@ namespace FotF.View.Run
                     if (captain == null) { Debug.LogWarning("[Run] нет префаба мини-босса", this); return; }
                     var e = Instantiate(captain, m.transform.position, Quaternion.identity, room.transform);
                     room.StartAdHocFight(e);
-                    Say("Стража!");
+                    Say(Loc.T("run.guards"));
                 };
             }
         }
 
-        string NameOfItem(string id) => id.Replace("item.", "").Replace('_', ' ');
+        string NameOfItem(string id) => Names.Of(id, id.Replace("item.", "").Replace('_', ' '));
 
         string WeaponName(string id)
         {
             var w = _db.Weapon(id);
-            return w && !string.IsNullOrEmpty(w.displayName) ? w.displayName : id;
+            return Names.Of(id, w ? w.displayName : null);
         }
 
         // ── UI ──
@@ -495,10 +506,10 @@ namespace FotF.View.Run
         {
             switch (m)
             {
-                case RoomModifier.Darkness: return "Тьма";
-                case RoomModifier.LowBulletGravity: return "Тяжёлый воздух";
-                case RoomModifier.LavaFloor: return "Пол — лава!";
-                case RoomModifier.DoubleElites: return "Двойные элиты";
+                case RoomModifier.Darkness: return Loc.T("room.mod.Darkness");
+                case RoomModifier.LowBulletGravity: return Loc.T("room.mod.LowBulletGravity");
+                case RoomModifier.LavaFloor: return Loc.T("room.mod.LavaFloor");
+                case RoomModifier.DoubleElites: return Loc.T("room.mod.DoubleElites");
                 default: return "";
             }
         }

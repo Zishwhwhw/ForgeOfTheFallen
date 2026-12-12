@@ -44,6 +44,8 @@ namespace FotF.View.Heroes
         public HeroDefinition Definition => hero;
         public event Action<HitInfo, DamageResult> Damaged;
         public event Action Died;
+        /// <summary>Оружие попало в руки (подбор, сундук, кузница, полигон) — для мета-учёта «увиденного» оружия.</summary>
+        public event Action<WeaponInstance> WeaponTaken;
         public Team Team => Team.Player;
 
         Rigidbody2D _rb;
@@ -113,6 +115,7 @@ namespace FotF.View.Heroes
             s.CooldownLeft = 0f;
             s.ResetTransient();
             if (slot == State.ActiveSlot) weapon.Show(w);
+            if (w != null) WeaponTaken?.Invoke(w);
         }
 
         /// <summary>Подобрать с пола (GDD §5.1): в пустой слот, иначе текущее оружие возвращается вызывающему (упадёт на пол).</summary>

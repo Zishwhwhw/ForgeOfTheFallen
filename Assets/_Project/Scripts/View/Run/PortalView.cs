@@ -2,6 +2,7 @@ using System;
 using FotF.View.Heroes;
 using FotF.View.World;
 using UnityEngine;
+using FotF.Utils.Localization;
 
 namespace FotF.View.Run
 {
@@ -11,7 +12,7 @@ namespace FotF.View.Run
         public event Action Used;
         bool _used;
         public bool CanInteract => !_used;
-        public string Prompt => "E — в портал";
+        public string Prompt => Loc.T("prompt.portal");
         public Vector3 Position => transform.position;
         public void Interact(HeroController hero) { if (_used) return; _used = true; Used?.Invoke(); }
     }

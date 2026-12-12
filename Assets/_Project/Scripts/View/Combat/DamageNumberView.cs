@@ -17,6 +17,7 @@ namespace FotF.View.Combat
 
         public void Show(int amount, bool crit)
         {
+            if (!FotF.View.Run.GameSession.Settings.DamageNumbers) { Destroy(gameObject); return; }   // GDD §10.2: отключаемо
             label.text = amount.ToString();
             label.color = crit ? critColor : normalColor;
             transform.localScale = Vector3.one * (crit ? critScale : 1f);

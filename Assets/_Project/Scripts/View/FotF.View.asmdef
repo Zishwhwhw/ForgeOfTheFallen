@@ -5,6 +5,7 @@
         "FotF.Data",
         "FotF.Logic",
         "FotF.State",
+        "FotF.Utils",
         "Unity.InputSystem",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.TextMeshPro",

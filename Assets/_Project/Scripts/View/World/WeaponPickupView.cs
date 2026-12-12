@@ -4,6 +4,8 @@ using FotF.View.Combat;
 using FotF.View.Heroes;
 using TMPro;
 using UnityEngine;
+using FotF.Utils.Localization;
+using FotF.View.UI.Localization;
 
 namespace FotF.View.World
 {
@@ -25,7 +27,7 @@ namespace FotF.View.World
 
         public WeaponInstance Weapon => _weapon;
         public bool CanInteract => _weapon != null;
-        public string Prompt => _weapon == null ? "" : $"E — взять: {_weapon.DisplayName}{(_weapon.IsHybrid ? $"  (родители: {_weapon.ParentA} + {_weapon.ParentB})" : "")}";
+        public string Prompt => _weapon == null ? "" : Loc.T("prompt.take_weapon", Names.Weapon(_weapon)) + (_weapon.IsHybrid ? Loc.T("prompt.parents", Names.Of(_weapon.ParentA), Names.Of(_weapon.ParentB)) : "");
         public Vector3 Position => transform.position;
 
         void Start() { if (_weapon == null && initialWeapon) Init(WeaponFactory.Create(initialWeapon)); }
@@ -37,7 +39,7 @@ namespace FotF.View.World
             var b = cat ? cat.Find(w.DefinitionId) : null; var d = w.IsHybrid && cat ? cat.Find(w.DetailId) : null;
             if (icon) { icon.sprite = b ? b.sprite : null; icon.color = w.IsHybrid ? new Color32(0xff, 0xc8, 0x9a, 0xff) : Color.white; }
             if (detail) { detail.sprite = d ? d.sprite : null; detail.enabled = d != null; }
-            if (label) label.text = w.DisplayName;
+            if (label) label.text = Names.Weapon(w);
         }
 
         void Update()

@@ -4,6 +4,8 @@ using FotF.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using FotF.Utils.Localization;
+using FotF.View.UI.Localization;
 
 namespace FotF.View.UI
 {
@@ -28,6 +30,8 @@ namespace FotF.View.UI
 
         void Awake() { if (panel) panel.SetActive(false); }
 
+        public bool Visible => panel && panel.activeSelf;
+
         public void Show(string title, IReadOnlyList<PassiveDefinition> passives, Action<string> picked)
         {
             _picked = picked;
@@ -39,8 +43,8 @@ namespace FotF.View.UI
                 if (o.button) o.button.gameObject.SetActive(on);
                 if (!on) continue;
                 var p = passives[i];
-                if (o.title) o.title.text = string.IsNullOrEmpty(p.displayName) ? p.id : p.displayName;
-                if (o.description) o.description.text = p.effect;
+                if (o.title) o.title.text = Names.Of(p.id, p.displayName);
+                if (o.description) o.description.text = Loc.TryGet(p.id + ".desc", out var desc) ? desc : p.effect;
                 if (o.icon) { o.icon.sprite = p.icon; o.icon.enabled = p.icon; }
                 string id = p.id;
                 o.button.onClick.RemoveAllListeners();

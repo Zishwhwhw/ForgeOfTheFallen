@@ -29,6 +29,7 @@ namespace FotF.Logic.Save
                 ["fusionJournal"] = journal,
                 ["runsStarted"] = p.RunsStarted, ["victories"] = p.Victories, ["totalKills"] = p.TotalKills,
                 ["bestFloor"] = p.BestFloor, ["fusionsMade"] = p.FusionsMade,
+                ["seenWeapons"] = new List<object>(p.SeenWeapons), ["prologueDone"] = p.PrologueDone,
             };
         }
 
@@ -41,6 +42,8 @@ namespace FotF.Logic.Save
                 LastHeroId = MiniJson.Str(d, "lastHeroId", "hero.knight"),
                 RunsStarted = MiniJson.Int(d, "runsStarted", 0), Victories = MiniJson.Int(d, "victories", 0),
                 TotalKills = MiniJson.Int(d, "totalKills", 0), BestFloor = MiniJson.Int(d, "bestFloor", 0), FusionsMade = MiniJson.Int(d, "fusionsMade", 0),
+                SeenWeapons = MiniJson.Strings(d, "seenWeapons", new List<string>()),
+                PrologueDone = MiniJson.Bool(d, "prologueDone", false),
             };
             var j = MiniJson.List(d, "fusionJournal");
             if (j != null)

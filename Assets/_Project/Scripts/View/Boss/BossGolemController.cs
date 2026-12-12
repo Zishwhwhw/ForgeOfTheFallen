@@ -118,7 +118,7 @@ namespace FotF.View.Boss
                 Vector2 at = o.AttackPoint.ToVector();
                 if (_hero && HeroDefense.Hits(a, at.ToVec(), heroPos.ToVec(), heroRadius))
                     _hero.TakeHit(HitInfo.FromEnemy(a.Damage, (heroPos - at).normalized, at, false));
-                HitStop.Request(0.04f);
+                GameFeel.HeavyHit();
                 if (CombatContext.Current) CombatContext.Current.Explosion(at, a.Radius);
             }
         }
@@ -163,7 +163,7 @@ namespace FotF.View.Boss
             _rb.linearVelocity = Vector2.zero; _rb.simulated = false;
             foreach (var m in _minions) if (m) m.Kill();
             if (body) body.Play("death", true);
-            HitStop.Request(0.12f);
+            GameFeel.HeavyHit(); GameFeel.Shake(3f);
             Died?.Invoke(this);
         }
     }

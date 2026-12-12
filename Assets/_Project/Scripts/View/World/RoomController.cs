@@ -5,6 +5,7 @@ using FotF.State;
 using FotF.View.Enemies;
 using FotF.View.Heroes;
 using UnityEngine;
+using FotF.Utils.Localization;
 
 namespace FotF.View.World
 {
@@ -49,16 +50,16 @@ namespace FotF.View.World
             {
                 case EncounterEvent.LockDoors:
                     foreach (var d in doors) d.SetLocked(true);
-                    Announce?.Invoke("Двери заперты!");
+                    Announce?.Invoke(Loc.T("room.locked"));
                     break;
                 case EncounterEvent.SpawnWave:
                     SpawnWave(encounter.waves[State.WaveIndex]);
-                    Announce?.Invoke($"Волна {State.WaveIndex + 1} / {encounter.waves.Length}");
+                    Announce?.Invoke(Loc.T("room.wave", State.WaveIndex + 1, encounter.waves.Length));
                     break;
                 case EncounterEvent.Cleared:
                     foreach (var d in doors) d.SetLocked(false);
                     if (chestPrefab) Instantiate(chestPrefab, chestPoint ? chestPoint.position : transform.position, Quaternion.identity);
-                    Announce?.Invoke("Комната зачищена");
+                    Announce?.Invoke(Loc.T("room.cleared"));
                     break;
             }
         }

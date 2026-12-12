@@ -183,7 +183,7 @@ namespace FotF.View.Enemies
                     if (heroAlive && HeroDefense.Hits(a, self.ToVec(), heroPos.ToVec(), heroRadius))
                         _target.TakeHit(HitInfo.FromEnemy(a.Damage, (heroPos - self).normalized, self, false,
                             a.PoisonChance > 0f ? Element.Poison : Element.Physical, a.PoisonChance));
-                    if (o.Action == EnemyAction.Land) HitStop.Request(0.02f);
+                    if (o.Action == EnemyAction.Land) GameFeel.Shake(0.5f);
                     break;
                 case EnemyAction.Shoot:
                     if (projectilePrefab == null) { Debug.LogWarning($"[Enemy] {Spec.Id}: нет префаба снаряда", this); break; }
@@ -239,7 +239,7 @@ namespace FotF.View.Enemies
             if (r.Outcome == HitOutcome.Blocked) { ShowNumber(0, false); return; }      // щит/неуязвимость: без цифры урона
             ShowNumber(r.Dealt + r.Absorbed, hit.IsCrit);
             if (flash) flash.Flash();
-            if (hit.Payload.HitStop) HitStop.Request(0.03f);
+            if (hit.Payload.HitStop) GameFeel.HeavyHit();
             if (r.Killed) { Die(); return; }
             if (hit.Payload.Knockback > 0f)
                 _knockback += Geometry.Knockback(hit.SourcePosition.ToVec(), self.ToVec(), hit.Payload.Knockback, hit.Payload.KnockbackMaxDistance).ToVector();
@@ -261,7 +261,7 @@ namespace FotF.View.Enemies
             _rb.linearVelocity = Vector2.zero; _rb.simulated = false;
             Active.Remove(this);
             if (body) body.Play("death", true);
-            HitStop.Request(0.025f);                  // GDD §10.2: микропауза на убийстве
+            GameFeel.KillPause();                     // GDD §10.2: микропауза на убийстве
             SpreadStatuses();
             Split();
             Died?.Invoke(this);                       // труп остаётся до конца этажа (GDD §10.2)
