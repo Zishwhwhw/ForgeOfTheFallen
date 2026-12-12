@@ -103,7 +103,7 @@ namespace UnityEngine
         public void SetAsLastSibling() { }
         public IEnumerator GetEnumerator() { yield break; }
     }
-    public sealed class RectTransform : Transform { public Vector2 anchoredPosition { get; set; } public Vector2 sizeDelta { get; set; } }
+    public sealed class RectTransform : Transform { public Vector2 anchoredPosition { get; set; } public Vector2 sizeDelta { get; set; } public Vector2 anchorMin { get; set; } public Vector2 anchorMax { get; set; } public Vector2 pivot { get; set; } public Vector2 offsetMin { get; set; } public Vector2 offsetMax { get; set; } }
 
     public struct Vector2 : IEquatable<Vector2>
     {
@@ -229,6 +229,7 @@ namespace UnityEngine
     public sealed class Camera : Behaviour
     {
         public static Camera main => null;
+        public bool orthographic { get; set; } public Color backgroundColor { get; set; } public CameraClearFlags clearFlags { get; set; }
         public Vector3 ScreenToWorldPoint(Vector3 p) => p; public Vector3 WorldToScreenPoint(Vector3 p) => p;
         public float orthographicSize { get; set; }
     }

@@ -4,7 +4,12 @@
     "references": [
         "FotF.Data",
         "FotF.State",
-        "FotF.Logic"
+        "FotF.Logic",
+        "FotF.View",
+        "FotF.Utils",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"

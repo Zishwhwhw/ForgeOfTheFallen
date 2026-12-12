@@ -24,7 +24,7 @@ namespace UnityEngine.InputSystem
 
 namespace TMPro
 {
-    public class TMP_Text : UnityEngine.UI.Graphic { public string text { get; set; } public float fontSize { get; set; } public void SetText(string t) { } }
+    public class TMP_Text : UnityEngine.UI.Graphic { public string text { get; set; } public float fontSize { get; set; } public TextAlignmentOptions alignment { get; set; } public void SetText(string t) { } }
     public sealed class TextMeshPro : TMP_Text { }
     public sealed class TextMeshProUGUI : TMP_Text { }
 }

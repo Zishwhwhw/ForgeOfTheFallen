@@ -12,8 +12,9 @@ Data/View/Editor — компиляция против заглушек Unity AP
 
 ## 1. Слои и физика
 - Слои уже есть: Walls=8, Hero=9, Enemy=10, Projectile=11.
-- Добавить `EnemyFlying` (мышь, пикирование, прыжок химеры). Matrix: EnemyFlying **не** сталкивается с укрытиями. Если укрытия сейчас на `Walls` — вынести их в новый слой `Cover`; EnemyFlying ↔ Walls оставить.
-- `CombatContext.enemyMask` = Enemy + EnemyFlying; `WeaponView.hittableMask` = Enemy + EnemyFlying + Projectile.
+- Добавить `EnemyFlying` (мышь, пикирование, прыжок химеры) и `Cover` (разрушаемые укрытия/бочки, `DestructibleView`). Matrix: EnemyFlying **не** сталкивается с укрытиями. Если укрытия сейчас на `Walls` — вынести их в новый слой `Cover`; EnemyFlying ↔ Walls оставить.
+- `CombatContext.enemyMask` = Enemy + EnemyFlying + Cover (по укрытиям бьют площадные атаки); `WeaponView.hittableMask` = Enemy + EnemyFlying + Projectile + Cover.
+- Маг парит сквозь врагов: на время рывка `Rigidbody2D.excludeLayers` = enemyMask — проверить, что стены при этом не пропускают.
 
 ## 2. Баланс → ScriptableObject
 - Меню **FotF → Данные → Импорт баланса**. В Console: `[Balance] импорт: создано N, обновлено M…`, ошибок 0.
@@ -46,15 +47,28 @@ Data/View/Editor — компиляция против заглушек Unity AP
 | corridor | `CorridorView`: floor (SpriteRenderer, Tiled), wallLeft/wallRight (BoxCollider2D, Walls), дочерний `SecretWallView` (Collider2D на Walls + спрайт трещины, openedVisual) | |
 | boss_arena | `BossArenaView` + trigger, heroEntry, boss_golem внутри, двери, rewardPoint | |
 | portal | `PortalView` + Collider2D isTrigger + спрайт | |
-| hero_mage | копия hero_knight с hero_mage (после импорта) | спрайт — заглушка; навыки/ульты не сделаны |
+| hero_mage | копия hero_knight с hero_mage (после импорта) | спрайт — заглушка |
+| fx_storm_sphere | `StormSphereView` + спрайт/свет | в CombatContext → stormSpherePrefab (ульта Мага) |
+| hero_* (оба) | + `HeroLightView` (дочерний Light2D Point, outer ≈ 6) | «Сделка тьмы» уменьшает радиус |
+| enemy_* | + `EnemyDeathView` (visual = корень спрайта, sprite, flashMaterial = mat_flash_white) → поле `death` в EnemyController | смерть: мерцание → блин |
+| hazard_lava, hazard_spikes | `HazardZoneView` (kind) + Collider2D isTrigger + SpriteRenderer visual | лаву класть в объект модификатора LavaFloor комнаты (`modifierVisuals[3]`), шипы — в чанки |
+| prop_cover, prop_barrel | `DestructibleView` + BoxCollider2D (слой Cover) + дочерний debris (выключен) | |
+| ui_settings_panel, ui_pause_menu | **собираются кнопкой** (п.5) | паузу класть в Run, Refuge, Prologue; в RunDirector → `pause` |
+| audio_director | `AudioDirector` + 5 AudioSource (4 слоя музыки + SFX), `bank` = SoundBank (Create → FotF/Data/Sound Bank) | в каждую сцену; startMusic: menu / refuge / prologue / castle; клипы — позже |
 
-## 5. Сцены
-- **Hub.unity**: Canvas + `HubDirector`: 2 HeroCard (hero_knight, hero_mage; Button + TMP label + Image), кнопка «Портал», тексты кристаллов/статистики/сообщений.
-- **Run.unity**: `CombatContext` (всё из п.3 + все префабы врагов), `RunBuilder` (templates, corridor, bossArena, root), `RunDirector` (combat, builder, heroPrefabs [knight, mage], cameraFollow, hud, minimap, passiveChoice, summary, chest=prop_chest, portal, pickup_weapon, pickup_item), Main Camera + `AimCameraFollow` (target пустой). Canvas: HeroHudView (+ поля bombs/status/build/floor), MinimapView (grid + cellPrefab Image 16×16), PassiveChoiceView (панель, 3 кнопки, «Пропустить»), RunSummaryView (панель, «В убежище»).
-- Build Settings: Hub (0), Run (1), GreyBox (2). Имена сцен — ровно `Hub` и `Run` (`GameSession`).
+## 5. Сцены (имена — ARCHITECTURE §3, `GameSession`: Boot, Refuge, Prologue, Run)
+- **Одной кнопкой: FotF → Собрать → UI: меню, настройки, пауза + сцена Boot.** Создаёт `Prefabs/UI/ui_settings_panel`, `ui_pause_menu`, `Scenes/Boot.unity` (камера, EventSystem с InputSystemUIInputModule, главное меню) и ставит Boot первым в Build Settings. Нужен импортированный баланс (game_database) и TMP Essentials.
+- **Refuge.unity** (было Hub): `CombatContext` (database, маски, префабы fx), `HubDirector` (combat, heroPrefabs [knight, mage], heroSpawn, cameraFollow, pedestals, portal, stand, weaponPickupPrefab = pickup_weapon, hud, crystalsText, statsText). Пьедестал героя: SpriteRenderer + `ServicePointView` (Collider2D isTrigger) + `HeroPedestalView` (hero, figure, label TMP, selectedMark). Стенд: `FusionStandView` (3 ServicePointView: prev/take/next, label, preview, dropPoint). 2–3 `prop_training_dummy`. `portal` (PortalView). HUD-канвас + ui_pause_menu. Main Camera + AimCameraFollow.
+- **Prologue.unity**: 5 комнат в ряд, 4 двери (`DoorView`) между ними → `PrologueDirector.gates`; комната 2 — манекен; комната 3 — провал/шипы (`hazard_spikes`), через которые проходит рывок; комната 4 — `RoomController` с `encounter_greybox` (gates/doors свои); комната 5 — prop_forge → `forge`; `exitPortal` (выключится сам). heroPrefab = hero_knight (secondWeapon = гвоздомёт). `hintText` — TMP вверху экрана.
+- **Run.unity**: `CombatContext` (всё из п.3 + все префабы врагов + stormSpherePrefab), `RunBuilder` (templates, corridor, bossArena, root), `RunDirector` (combat, builder, heroPrefabs [knight, mage], cameraFollow, hud, minimap, passiveChoice, summary, **pause**, chest=prop_chest, portal, pickup_weapon, pickup_item), Main Camera + `AimCameraFollow` (target пустой). Canvas: HeroHudView (+ поля bombs/status/build/floor/**skill/ultimate**), MinimapView (grid + cellPrefab Image 16×16), PassiveChoiceView (панель, 3 кнопки, «Пропустить»), RunSummaryView (панель, «В убежище»).
+- Статичные надписи UI — компонент `LocalizedText` (ключ из `Assets/_Project/Localization/ru.json`), динамичные — код через `Loc.T`.
+- Build Settings: Boot (0), Refuge, Prologue, Run, GreyBox — UiBuilder ставит их сам, если сцены существуют (запустить ещё раз после создания остальных сцен).
 
 ## 6. Плейтест — что проверить (формат багов: Сейчас → Должно быть → Шаги → Сцена/коммит)
-1. Hub: Рыцарь выбран; Маг закрыт ценой (null в heroes.json → 100 по умолчанию SO); портал → Run.
+0. Boot: меню, «Играть» → пролог (первый раз) / убежище; настройки: язык RU/EN/PL меняет тексты сразу, громкость, сила ощущений 0/1/2 (0 — нет микропауз), тряска, цифры урона.
+0a. Пролог: 5 комнат, двери открываются по шагам, подсказки; после сплава — портал → убежище; второй раз «Играть» ведёт сразу в убежище.
+1. Refuge: Рыцарь на пьедестале выбран; Маг — силуэт с ценой (E — открыть за кристаллы, E — играть за); стенд полигона листает увиденное оружие и гибриды дневника (E — взять), манекены; Esc — пауза; портал → Run.
+1a. Навыки: F — Рыцарь блокирует удар спереди и бьёт в ответ; Маг — цепная молния. R — бастион 10 с / грозовая сфера. Рывок Рыцаря толкает, Маг пролетает сквозь врагов.
 2. Этаж: стартовая комната, мини-карта (туман, значки торговца/фонтана/мини-босса/святилища), коридоры, двери.
 3. Бой: двери запираются, 2–3 волны, телеграфы (красные зоны), лучники стреляют, мышь пикирует, слизень делится 50 → 2×20 → 4×8, культист лечит лучом (шок/удар прерывает), щитоносец блокирует снаряды спереди (взрыв — нет), мимик в сундуке.
 4. Лут: золото и сферы маны с врагов, сферы летят после зачистки, сундук: золото/зелье/оружие/бомба/сердце.
