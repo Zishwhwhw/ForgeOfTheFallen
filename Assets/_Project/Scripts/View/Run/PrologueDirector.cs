@@ -51,8 +51,8 @@ namespace FotF.View.Run
             _hero = Instantiate(heroPrefab, heroSpawn ? heroSpawn.position : Vector3.zero, Quaternion.identity);
             _hero.RestartSceneOnDeath = true;              // запасной путь, если смерть всё же случится
             _hero.Immortal = true;                         // в обучении герой не умирает (решение владельца 13.12)
-            _hero.Dashed += () => _t.Report(PrologueEvent.Dashed);
-            _hero.Swapped += () => _t.Report(PrologueEvent.Swapped);
+            _hero.Dashed += () => Report(PrologueEvent.Dashed);
+            _hero.Swapped += () => Report(PrologueEvent.Swapped);
             _lastPos = _hero.transform.position;
             if (cameraFollow) { cameraFollow.SetTarget(_hero); cameraFollow.Snap(); }
             if (hud) hud.Bind(_hero);
@@ -77,12 +77,15 @@ namespace FotF.View.Run
             if (_hero == null || _t.Finished || _t.Current != PrologueStep.Move) return;
             _walked += Vector3.Distance(_hero.transform.position, _lastPos);
             _lastPos = _hero.transform.position;
-            if (_walked >= moveDistance) _t.Report(PrologueEvent.Moved);
+            if (_walked >= moveDistance) Report(PrologueEvent.Moved);
         }
 
-        void OnDummyHit(TrainingDummyView _) => _t.Report(PrologueEvent.HitDummy);
-        void OnFightCleared() => _t.Report(PrologueEvent.RoomCleared);
-        void OnFused(FotF.Logic.Fusion.FusionResult r, FotF.State.WeaponInstance a, FotF.State.WeaponInstance b) => _t.Report(PrologueEvent.Fused);
+        /// <summary>Шаги внутри одной комнаты (манекен → смена оружия) тоже меняют подсказку, не только переход в новую комнату.</summary>
+        void Report(PrologueEvent e) { _t.Report(e); Hint(); }
+
+        void OnDummyHit(TrainingDummyView _) => Report(PrologueEvent.HitDummy);
+        void OnFightCleared() => Report(PrologueEvent.RoomCleared);
+        void OnFused(FotF.Logic.Fusion.FusionResult r, FotF.State.WeaponInstance a, FotF.State.WeaponInstance b) => Report(PrologueEvent.Fused);
 
         void OnRoomCompleted(int room)
         {

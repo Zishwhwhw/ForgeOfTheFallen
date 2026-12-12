@@ -27,6 +27,7 @@ namespace FotF.EditorTools.Build
         public const string PausePrefabPath = UiPrefabDir + "/ui_pause_menu.prefab";
         public const string BootScenePath = SceneDir + "/Boot.unity";
         public const string ControlsPath = "Assets/_Project/Scripts/Input/FotFControls.inputactions";
+        public const string UiActionsPath = "Assets/Settings/InputSystem_Actions.inputactions";
         static readonly string[] SceneOrder = { "Boot", "Refuge", "Prologue", "Run", "GreyBox" };
 
         [MenuItem("FotF/Собрать/UI: меню, настройки, пауза + сцена Boot")]
@@ -204,7 +205,21 @@ namespace FotF.EditorTools.Build
         {
             var es = new GameObject("EventSystem", typeof(EventSystem));
             var module = es.AddComponent<InputSystemUIInputModule>();
-            module.AssignDefaultActions();
+            // Ссылки только на сохранённый ассет: AssignDefaultActions() берёт несохранённый встроенный набор и в редакторе падает.
+            var asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(UiActionsPath);
+            if (!asset) { Debug.LogError("[Build] нет " + UiActionsPath + " (карта UI для EventSystem)"); return; }
+            InputActionReference Ref(string action) => InputActionReference.Create(asset.FindAction("UI/" + action, true));
+            module.actionsAsset = asset;
+            module.point = Ref("Point");
+            module.leftClick = Ref("Click");
+            module.rightClick = Ref("RightClick");
+            module.middleClick = Ref("MiddleClick");
+            module.scrollWheel = Ref("ScrollWheel");
+            module.move = Ref("Navigate");
+            module.submit = Ref("Submit");
+            module.cancel = Ref("Cancel");
+            module.trackedDevicePosition = Ref("TrackedDevicePosition");
+            module.trackedDeviceOrientation = Ref("TrackedDeviceOrientation");
         }
 
         public static GameObject InstantiatePrefab(GameObject prefab, Transform parent)

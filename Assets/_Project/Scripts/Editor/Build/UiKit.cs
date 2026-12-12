@@ -181,6 +181,15 @@ namespace FotF.EditorTools.Build
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        public static void SetMask(Object target, string field, LayerMask mask)
+        {
+            var so = new SerializedObject(target);
+            var p = so.FindProperty(field);
+            if (p == null) { Debug.LogError($"[Build] у {target.GetType().Name} нет поля {field}"); return; }
+            p.intValue = mask.value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         public static void SetValue(Object target, string field, float value)
         {
             var so = new SerializedObject(target);
