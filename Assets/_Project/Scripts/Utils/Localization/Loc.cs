@@ -28,6 +28,9 @@ namespace FotF.Utils.Localization
             var table = new Dictionary<string, string>();
             if (strings != null) foreach (var kv in strings) if (kv.Key != null && kv.Value != null) table[kv.Key] = kv.Value;
             Tables[lang] = table;
+            // Таблица текущего языка заменилась: надписи, включённые раньше загрузки (LocalizedText.OnEnable до LocTables.Ensure в Start),
+            // иначе остались бы ключами — SetLanguage на тот же язык событие не шлёт.
+            if (lang == Language) Changed?.Invoke();
         }
 
         public static void Clear() { Tables.Clear(); MissingReported.Clear(); Language = Fallback; }

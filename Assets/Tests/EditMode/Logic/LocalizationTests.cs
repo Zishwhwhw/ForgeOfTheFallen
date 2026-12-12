@@ -33,6 +33,23 @@ namespace FotF.Tests.Logic
         static string Holes(string s) => string.Join(",", Placeholder.Matches(s).Cast<Match>().Select(m => m.Groups[1].Value).Distinct().OrderBy(x => x));
 
         [Test]
+        public void LoadingCurrentLanguage_RaisesChanged()
+        {
+            Loc.Clear();
+            int fired = 0;
+            System.Action h = () => fired++;
+            Loc.Changed += h;
+            try
+            {
+                Loc.Load(Loc.Language, new[] { new KeyValuePair<string, string>("k", "v") });
+                Assert.AreEqual(1, fired, "надписи, включённые до загрузки таблиц, должны обновиться");
+                Loc.Load("zz", new[] { new KeyValuePair<string, string>("k", "v") });
+                Assert.AreEqual(1, fired, "таблица другого языка — без события");
+            }
+            finally { Loc.Changed -= h; Loc.Clear(); }
+        }
+
+        [Test]
         public void AllLanguages_HaveSameKeysAndPlaceholders()
         {
             var ru = Table("ru");
