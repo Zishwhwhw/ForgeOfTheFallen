@@ -10,7 +10,8 @@
       "weaponPrice": {
         "Common": 60,
         "Rare": 120,
-        "Epic": 220
+        "Epic": 220,
+        "Franken": null
       },
       "weaponSellbackFraction": 0.5,
       "gold": {
@@ -36,7 +37,19 @@
       },
       "miniBossRoomChance": 0.3,
       "corpseLimitPerFloor": 300,
-      "passiveChoicesPerFloor": 3
+      "passiveChoicesPerFloor": 3,
+      "manaOrbs": {
+        "normalMin": null,
+        "normalMax": null,
+        "elite": null,
+        "miniBoss": null
+      },
+      "manaPerOrb": null,
+      "merchantWeaponSlots": null,
+      "reputationDiscountPerPurchase": null,
+      "reputationDiscountMax": null,
+      "crystalsPerFloorCleared": null,
+      "_note": "GDD §7.9–7.10. null — калибровать: сферы маны, слоты оружия у торговца, скидка за репутацию, кристаллы за этаж, цена скупки гибрида (weaponPrice.Franken)"
     }
   ]
 }

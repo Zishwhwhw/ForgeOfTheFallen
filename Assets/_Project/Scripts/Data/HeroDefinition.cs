@@ -31,7 +31,14 @@ namespace FotF.Data
         [Tooltip("Неуязвимость во время и сразу после рывка, с (калибровать)")]
         public float dashInvulnerability = 0.25f;
 
+        [Header("Ульта (GDD §4.1: ~60 с)")]
+        public float ultimateCooldown = 60f;
+
         [Header("Старт")]
         public WeaponDefinition startWeapon;
+        [Tooltip("Открыт сразу (Рыцарь) или за кристаллы (Маг)")]
+        public bool unlockedFromStart = true;
+        [Tooltip("Цена открытия в кристаллах (калибровать)")]
+        public int unlockPrice = 100;
     }
 }

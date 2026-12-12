@@ -8,6 +8,7 @@ namespace FotF.Data
     {
         public string id;
         public string nameKey;
+        public EnemyTier tier;
 
         [Header("GDD §7.4")]
         public int maxHp = 40;
@@ -31,5 +32,10 @@ namespace FotF.Data
         [Header("Награда (GDD §7.9: обычный враг 1–3 золота)")]
         public int goldMin = 1;
         public int goldMax = 3;
+
+        [Header("Поведение (special.type: KeepDistance, FrontShield, Pack, Dive, Split, HealBeam, Mimic, StatueUntilLast, Captain; пусто — мечник)")]
+        public SpecialData special = new SpecialData();
+        [Tooltip("Химера (GDD §7.5): [основной родитель, второй]. Пусто — обычный враг")]
+        public EnemyDefinition[] parents = System.Array.Empty<EnemyDefinition>();
     }
 }

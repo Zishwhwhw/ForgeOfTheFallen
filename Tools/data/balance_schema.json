@@ -247,6 +247,11 @@
     },
     "unlockedFromStart": {
      "type": "bool"
+    },
+    "unlockPrice": {
+     "type": "int",
+     "min": 0,
+     "calibrate": true
     }
    }
   },
@@ -650,6 +655,35 @@
     "passiveChoicesPerFloor": {
      "type": "int",
      "min": 0
+    },
+    "manaOrbs": {
+     "type": "map",
+     "calibrate": true
+    },
+    "manaPerOrb": {
+     "type": "int",
+     "min": 0,
+     "calibrate": true
+    },
+    "merchantWeaponSlots": {
+     "type": "int",
+     "min": 0,
+     "calibrate": true
+    },
+    "reputationDiscountPerPurchase": {
+     "type": "number",
+     "min": 0,
+     "calibrate": true
+    },
+    "reputationDiscountMax": {
+     "type": "number",
+     "min": 0,
+     "calibrate": true
+    },
+    "crystalsPerFloorCleared": {
+     "type": "int",
+     "min": 0,
+     "calibrate": true
     }
    }
   },
@@ -749,6 +783,139 @@
     },
     "death": {
      "type": "map"
+    }
+   }
+  },
+  "floor": {
+   "file": "floors.json",
+   "so": "FloorDefinition",
+   "fields": {
+    "id": {
+     "type": "id"
+    },
+    "index": {
+     "type": "int",
+     "min": 0,
+     "max": 3
+    },
+    "combatRoomsMin": {
+     "type": "int",
+     "min": 1,
+     "calibrate": true
+    },
+    "combatRoomsMax": {
+     "type": "int",
+     "min": 1,
+     "calibrate": true
+    },
+    "wavesMin": {
+     "type": "int",
+     "min": 1
+    },
+    "wavesMax": {
+     "type": "int",
+     "min": 1
+    },
+    "waveHpBudgetMin": {
+     "type": "int",
+     "min": 1,
+     "calibrate": true
+    },
+    "waveHpBudgetMax": {
+     "type": "int",
+     "min": 1,
+     "calibrate": true
+    },
+    "forgeChance": {
+     "type": "number",
+     "min": 0,
+     "max": 1
+    },
+    "merchantChance": {
+     "type": "number",
+     "min": 0,
+     "max": 1,
+     "calibrate": true
+    },
+    "miniBossChance": {
+     "type": "number",
+     "min": 0,
+     "max": 1
+    },
+    "eliteRoomChance": {
+     "type": "number",
+     "min": 0,
+     "max": 1,
+     "calibrate": true
+    },
+    "treasureChance": {
+     "type": "number",
+     "min": 0,
+     "max": 1,
+     "calibrate": true
+    },
+    "fountainChance": {
+     "type": "number",
+     "min": 0,
+     "max": 1,
+     "calibrate": true
+    },
+    "shrineChance": {
+     "type": "number",
+     "min": 0,
+     "max": 1,
+     "calibrate": true
+    },
+    "secretChance": {
+     "type": "number",
+     "min": 0,
+     "max": 1,
+     "calibrate": true
+    },
+    "helperCageChance": {
+     "type": "number",
+     "min": 0,
+     "max": 1,
+     "calibrate": true
+    },
+    "landmarkChance": {
+     "type": "number",
+     "min": 0,
+     "max": 1,
+     "calibrate": true
+    },
+    "roomModifierChance": {
+     "type": "number",
+     "min": 0,
+     "max": 1
+    },
+    "mimicChestChance": {
+     "type": "number",
+     "min": 0,
+     "max": 1,
+     "calibrate": true
+    },
+    "enemyPool": {
+     "type": "list",
+     "items": {
+      "type": "ref",
+      "to": "enemy"
+     }
+    },
+    "elitePool": {
+     "type": "list",
+     "items": {
+      "type": "ref",
+      "to": "enemy"
+     }
+    },
+    "miniBoss": {
+     "type": "ref",
+     "to": "enemy"
+    },
+    "weaponRarityWeights": {
+     "type": "map",
+     "calibrate": true
     }
    }
   }

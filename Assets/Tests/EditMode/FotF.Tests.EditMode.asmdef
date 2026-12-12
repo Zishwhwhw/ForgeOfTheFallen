@@ -6,7 +6,9 @@
         "FotF.Logic",
         "FotF.State",
         "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "UnityEditor.TestRunner",
+        "FotF.Data",
+        "FotF.View"
     ],
     "includePlatforms": [
         "Editor"
@@ -15,7 +17,8 @@
     "allowUnsafeCode": false,
     "overrideReferences": true,
     "precompiledReferences": [
-        "nunit.framework.dll"
+        "nunit.framework.dll",
+        "Newtonsoft.Json.dll"
     ],
     "autoReferenced": false,
     "defineConstraints": [

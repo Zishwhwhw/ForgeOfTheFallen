@@ -80,3 +80,12 @@ class BalanceValidatorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SchemaMatchesScriptableObjects(unittest.TestCase):
+    def test_every_schema_field_has_so_field(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("check_so_fields", os.path.join(os.path.dirname(__file__), "check_so_fields.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertEqual(mod.main(), 0)

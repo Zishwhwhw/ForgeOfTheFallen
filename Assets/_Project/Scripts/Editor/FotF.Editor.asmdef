@@ -1,14 +1,20 @@
 {
     "name": "FotF.Editor",
     "rootNamespace": "FotF.EditorTools",
-    "references": [],
+    "references": [
+        "FotF.Data",
+        "FotF.State",
+        "FotF.Logic"
+    ],
     "includePlatforms": [
         "Editor"
     ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Newtonsoft.Json.dll"
+    ],
     "autoReferenced": true,
     "defineConstraints": [],
     "versionDefines": [],
