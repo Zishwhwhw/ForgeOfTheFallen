@@ -26,6 +26,8 @@ namespace FotF.View.World
 
         public EncounterState State { get; } = new EncounterState();
         public event Action<string> Announce;
+        /// <summary>Все волны побеждены (пролог ждёт это событие).</summary>
+        public event Action Cleared;
 
         HeroController _hero;
         int _spawnCursor;
@@ -60,6 +62,7 @@ namespace FotF.View.World
                     foreach (var d in doors) d.SetLocked(false);
                     if (chestPrefab) Instantiate(chestPrefab, chestPoint ? chestPoint.position : transform.position, Quaternion.identity);
                     Announce?.Invoke(Loc.T("room.cleared"));
+                    Cleared?.Invoke();
                     break;
             }
         }

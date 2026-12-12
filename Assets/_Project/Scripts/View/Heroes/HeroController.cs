@@ -181,11 +181,15 @@ namespace FotF.View.Heroes
             weapon.Aim(_aimDir);
 
             if (control && _swap.WasPressedThisFrame() && WeaponDriver.Swap(State, mods))
+            {
                 weapon.Show(State.ActiveWeapon.Instance);
+                Swapped?.Invoke();
+            }
             if (control && _dash.WasPressedThisFrame() && Dash.TryStart(State, _stats.Dash))
             {
                 _dashDir = _moveInput.sqrMagnitude > 0.01f ? _moveInput.normalized : _aimDir;
                 WeaponDriver.OnDash(State, mods);
+                Dashed?.Invoke();
             }
             if (control && _bomb != null && _bomb.WasPressedThisFrame()) ThrowBomb();
             if (control && _skill != null && _skill.WasPressedThisFrame() && HeroAbilities.TryUseSkill(State, Abilities)) UseSkill();
@@ -232,6 +236,8 @@ namespace FotF.View.Heroes
         // ── навык, ульта, особые рывки (GDD §4.2, трактовка ◆; числа — heroes.json) ──
         public AbilitySpec Abilities => _spec != null ? _spec.Abilities : null;
         public event Action<SkillKind> SkillUsed;
+        /// <summary>Рывок начат / оружие сменено (пролог, звук).</summary>
+        public event Action Dashed, Swapped;
         public event Action<UltimateKind> UltimateUsed;
         static readonly List<Vec2> AbilityPositions = new List<Vec2>();
         static readonly List<EnemyController> AbilityTargets = new List<EnemyController>();

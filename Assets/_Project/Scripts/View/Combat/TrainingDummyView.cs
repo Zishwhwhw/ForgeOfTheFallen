@@ -17,6 +17,8 @@ namespace FotF.View.Combat
 
         public Team Team => Team.Enemy;
         public int TotalDamage { get; private set; }
+        /// <summary>Попадание по манекену (пролог: «стрельба»).</summary>
+        public static event System.Action<TrainingDummyView> Hit;
 
         Material _normal; float _flashLeft;
 
@@ -25,6 +27,7 @@ namespace FotF.View.Combat
         public void TakeHit(in HitInfo hit)
         {
             TotalDamage += hit.Amount;
+            Hit?.Invoke(this);
             if (damageNumberPrefab)
             {
                 var n = Instantiate(damageNumberPrefab, transform.position + numberOffset + (Vector3)(Random.insideUnitCircle * 0.2f), Quaternion.identity);
