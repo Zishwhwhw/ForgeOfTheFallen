@@ -555,5 +555,34 @@
     "usage": null
    }
   }
+ },
+ "knight": {
+  "character_id": "c0345edb-abc3-45a7-a604-b5702a27a609",
+  "anims": {
+   "idle": {
+    "jobs": [
+     "5f45fd7f-443c-4178-ae12-71159250f69e",
+     "04dc4b7a-b170-4014-b337-1c9daee73e22",
+     "26a0ff7c-76f3-4241-9333-40138a8ee8e3"
+    ],
+    "usage": null
+   },
+   "run": {
+    "jobs": [
+     "74bb3268-c124-4ac4-8630-fe52ccda17af",
+     "c00599f3-bc2e-4c9b-9483-166db7b89930",
+     "25ab33ca-46de-4a10-9ca0-8a731a39141a"
+    ],
+    "usage": null
+   },
+   "dash": {
+    "jobs": [
+     "1b93842d-b578-4730-a640-1e631948b186",
+     "4abeceb2-17dd-40ce-a74c-6de02eb49d52",
+     "0a4a9929-b5ef-4fe8-920a-33e923027df3"
+    ],
+    "usage": null
+   }
+  }
  }
 }

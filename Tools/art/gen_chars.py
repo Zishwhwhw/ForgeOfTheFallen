@@ -51,7 +51,11 @@ SPECS = {
                  "waves a hand in greeting", "angrily raises fists"),
     "mage": (None, "chibi mage hero with a big head, deep blue hooded robe with brass rivets and stitched patches, small brass goggles on the hood, glowing cyan crystal amulet, leather belt with pouches, empty open hands, no weapon", 64, "mannequin",
              "casts a spell with one hand pushed forward", "falls to the knees and collapses"),
+    # рыцарь v2 — владелец сгенерировал сам на сайте PixelLab 13.12 (Pro, 8 направлений, 64 px), здесь только анимации
+    "knight": (None, "chibi knight hero, horned brass helmet with a T-shaped visor glowing ember-orange, dark blue-grey steel plate armor, short red cape, tall red tower shield with a golden cross", 64, "mannequin",
+               "swings an arm forward", "falls to the knees and collapses"),
 }
+HEROES = {"mage": "quick dash forward, leaning in, robe flowing back", "knight": "quick dash forward behind the raised shield, cape flowing back"}
 
 ANIMS = {   # имя → (режим, параметры)
     "idle": {"mode": "pixminimax", "template_action": "idle breathing"},
@@ -101,13 +105,13 @@ def animate(ids, names=None):
                 "attack": {"mode": "v3", "action_description": attack, "frame_count": 8},
                 "death": {"mode": "v3", "action_description": death, "frame_count": 8}}
         if i == "merchant": todo = {"idle": ANIMS["idle"]}
-        if i == "mage": todo = {"idle": ANIMS["idle"], "run": {"mode": "v3", "template_action": "running"},
-                                "dash": {"mode": "v3", "action_description": "quick dash forward, leaning in, robe flowing back", "frame_count": 6}}
+        if i in HEROES: todo = {"idle": ANIMS["idle"], "run": {"mode": "v3", "template_action": "running"},
+                                "dash": {"mode": "v3", "action_description": HEROES[i], "frame_count": 6}}
         anims = s[i].setdefault("anims", {})
         for name, p in todo.items():
             if names and name not in names: continue
             if name in anims: continue
-            dirs = ["east", "south", "north"] if i == "mage" else ["east"]
+            dirs = ["east", "south", "north"] if i in HEROES else ["east"]
             body = dict(character_id=cid, animation_name=name, directions=dirs, **p)
             if "template_action" not in p: body["keep_first_frame"] = False
             r = pl.req("POST", "/animate-character", body, timeout=300)

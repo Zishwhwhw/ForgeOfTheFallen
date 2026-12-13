@@ -79,11 +79,11 @@ def pack(i):
     if not os.path.isdir(base): print(i, "нет анимаций"); return
     clips = sorted(os.listdir(base))
     print(i, clips)
-    if i == "mage":
+    if i in ("mage", "knight"):
         for clip in clips:
             for d in ("east", "north", "south"):
                 ims = [crop_to(im, 64) for im in frames(i, clip, d)]
-                if ims: strip(ims, max(max(im.width, im.height) for im in ims), os.path.join(SPR, "Heroes", "Mage", f"hero_mage_{clip}_{d}.png"))
+                if ims: strip(ims, max(max(im.width, im.height) for im in ims), os.path.join(SPR, "Heroes", i.capitalize(), f"hero_{i}_{clip}_{d}.png"))
         return
     kind, prefix = ("Bosses", "boss") if i in BOSSES else ("NPC", "npc") if i in NPC else ("Enemies", "enemy")
     out = os.path.join(SPR, kind, folder(i))
