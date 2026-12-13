@@ -41,6 +41,16 @@ SPECS = {
     "prop_crystal": (R32, "large pink-magenta crystal cluster set in a riveted brass base, glowing softly, small"),
     "hazard_spikes": (R32, "floor spike trap tile: sharp steel spikes sticking out of a square riveted iron grate, flat on the floor, top-down"),
     "hazard_lava": (R32, "square floor tile of molten lava: bright orange and yellow glowing magma with dark crust cracks, flat on the floor, top-down, fills the whole tile"),
+    # убежище — пещера-оазис у подземного озера, тёплый свет костров среди камня и лома (GDD §9)
+    "refuge_campfire": (R48, "campfire: burning logs and bent scrap metal in a ring of stones, bright warm orange flames, cosy"),
+    "refuge_tent": (R64, "survivor lean-to shelter made of patched canvas cloth stretched over scrap poles and riveted iron sheets, a bedroll inside"),
+    "refuge_scrap_pile": (R48, "pile of scrap: rusty pipes, brass gears, bent iron plates and a broken wheel"),
+    "refuge_rock": (R48, "cluster of dark cave boulders with two small stalagmites, grey-blue stone"),
+    "refuge_mushrooms": (R32, "small cluster of glowing cyan cave mushrooms on a mossy stone, tiny"),
+    "refuge_pedestal": (R48, "round low stone pedestal with a riveted brass rim and two small brass lamps, empty top, seen from low top-down"),
+    "refuge_board": (R64, "wide wooden weapon rack board with iron pegs and brass rivets, empty, a small red banner on top, wall-mounted look standing on two legs"),
+    "refuge_lantern": (R32, "standing brass lantern on a scrap iron pole with a warm orange flame inside, tiny"),
+    "refuge_water": (R32, "square floor tile of dark calm underground lake water: deep blue and teal with small light ripples, flat on the floor, top-down, fills the whole tile"),
     # пикапы (лист 09: валюта 1b, зелья 2a, бомба 3) — мелко в центре холста 32
     "pickup_gold": (R32, "small pile of three gold coins with a brass rim, tiny, in the center"),
     "pickup_mana": (R32, "small glowing blue mana orb set in a brass riveted cup, tiny, in the center"),

@@ -284,15 +284,25 @@ namespace FotF.EditorTools.Build
         {
             var b = NewScene("refuge");
             var room = new GameObject("Refuge").transform;
-            var sockets = RoomShell(room, new Vector2(30, 18), FloorColor);
+            var sockets = RoomShell(room, new Vector2(30, 18), new Color(0.55f, 0.42f, 0.32f));      // пещера: тёплый камень
             foreach (var s in sockets) { s.door.gameObject.SetActive(false); s.wall.SetActive(true); }
+            RefugeDecor(room);
+            var floorSr = room.Find("Floor")?.GetComponent<SpriteRenderer>();
+            if (floorSr && floorSr.sprite == FloorTile) floorSr.color = new Color(0.9f, 0.68f, 0.5f);        // синий камень замка → тёплый камень пещеры
 
             var peds = new List<Object>();
             foreach (var (id, x) in new[] { ("hero_knight", -7f), ("hero_mage", -3.5f) })
             {
                 var sp = ServicePoint("Pedestal_" + id, room, new Vector2(x, 3.5f), new Color(0.75f, 0.55f, 0.2f));
-                var fig = Sprite("Figure", sp.transform, FirstSprite(Root + "/Art/Sprites/Heroes/Knight/hero_knight_idle_south.png"), new Vector2(0, 0.2f),
-                    id == "hero_mage" ? new Color(0.6f, 0.7f, 1f) : Color.white, 1f, 6);
+                var pedestalArt = ArtSprite("Refuge/refuge_pedestal");
+                if (pedestalArt)
+                {
+                    var pb = sp.transform.Find("Base").GetComponent<SpriteRenderer>(); Art(pb, pedestalArt); pb.transform.localPosition = new Vector3(0, -0.45f);
+                    sp.transform.Find("Icon").GetComponent<SpriteRenderer>().enabled = false;        // фигура героя вместо иконки
+                }
+                var figArt = id == "hero_mage" ? Root + "/Art/Sprites/Heroes/Mage/hero_mage_idle_south.png" : Root + "/Art/Sprites/Heroes/Knight/hero_knight_idle_south.png";
+                if (!AssetDatabase.LoadAssetAtPath<Sprite>(figArt)) figArt = Root + "/Art/Sprites/Heroes/Knight/hero_knight_idle_south.png";
+                var fig = Sprite("Figure", sp.transform, FirstSprite(figArt), new Vector2(0, 0.2f), Color.white, 1f, 6);
                 var mark = Rect("Selected", sp.transform, new Vector2(0, -0.6f), new Vector2(1.4f, 0.15f), new Color(0.97f, 0.46f, 0.13f), 7).gameObject;
                 var pv = sp.gameObject.AddComponent<HeroPedestalView>();
                 UiKit.Set(pv, "hero", Load<HeroDefinition>(Root + "/Data/Heroes/" + id + ".asset"));
@@ -303,7 +313,9 @@ namespace FotF.EditorTools.Build
             }
 
             var standGo = Go("FusionStand", room, new Vector2(7, 3.5f));
-            Rect("Board", standGo.transform, new Vector2(0, 1.2f), new Vector2(4.5f, 1.8f), new Color(0.3f, 0.22f, 0.18f), -10);
+            var board = Rect("Board", standGo.transform, new Vector2(0, 1.2f), new Vector2(4.5f, 1.8f), new Color(0.3f, 0.22f, 0.18f), -10);
+            var boardArt = ArtSprite("Refuge/refuge_board");
+            if (boardArt) Art(board, boardArt, 1.6f);
             var stand = standGo.AddComponent<FusionStandView>();
             stand.prev = ServicePoint("Prev", standGo.transform, new Vector2(-1.6f, -0.8f), new Color(0.6f, 0.6f, 0.7f));
             stand.take = ServicePoint("Take", standGo.transform, new Vector2(0, -0.8f), new Color(0.97f, 0.46f, 0.13f));
@@ -332,6 +344,72 @@ namespace FotF.EditorTools.Build
             UiKit.Set(dir, "crystalsText", crystals);
             UiKit.Set(dir, "statsText", stats);
             SaveScene("Refuge");
+        }
+
+        /// <summary>
+        /// Пещера-оазис у подземного озера (GDD §9): тёплый свет костров среди камня и лома.
+        /// Арт — Art/Sprites/Refuge (Tools/art/gen_props.py → place_props.py); без арта декор не ставится, остаётся серая коробка.
+        /// </summary>
+        static void RefugeDecor(Transform room)
+        {
+            var global = GameObject.Find("Light_Global")?.GetComponent<Light2D>();
+            if (global) { global.intensity = 0.38f; global.color = new Color(0.78f, 0.66f, 0.6f); }
+            var decor = Go("Decor", room).transform;
+
+            // озеро: левый нижний угол, непроходимо
+            var water = ArtSprite("Refuge/refuge_water");
+            if (water)
+            {
+                var lake = Go("Lake", decor, new Vector2(-10.5f, -5f), Walls);
+                Tiled(Rect("Water", lake.transform, Vector2.zero, new Vector2(8f, 6f), Color.white, -95, Walls), water, new Color(0.85f, 0.9f, 1f));
+                lake.AddComponent<BoxCollider2D>().size = new Vector2(7.6f, 5.6f);
+                var glow = Go("LakeGlow", lake.transform).AddComponent<Light2D>();
+                glow.lightType = Light2D.LightType.Point; glow.pointLightOuterRadius = 5f; glow.intensity = 0.5f; glow.color = new Color(0.17f, 0.75f, 0.95f);
+            }
+
+            void Prop(string art, Vector2 pos, bool solid, float scale = 1f)
+            {
+                var sprite = ArtSprite("Refuge/" + art);
+                if (!sprite) return;
+                var go = Go(art, decor, pos, solid ? Walls : 0);
+                var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = sprite; sr.sortingOrder = 0;
+                go.transform.localScale = Vector3.one * scale;
+                if (solid)
+                {
+                    var c = go.AddComponent<BoxCollider2D>();
+                    c.size = new Vector2(sprite.bounds.size.x * 0.7f, sprite.bounds.size.y * 0.35f);
+                    c.offset = new Vector2(0, -sprite.bounds.size.y * 0.25f);
+                }
+                YSort(go);
+            }
+
+            void Fire(string art, Vector2 pos, float radius, float intensity)
+            {
+                Prop(art, pos, art == "refuge_campfire", art == "refuge_campfire" ? 1.3f : 1f);
+                if (!ArtSprite("Refuge/" + art)) return;
+                var l = Go("Light", decor, pos + new Vector2(0, 0.3f)).AddComponent<Light2D>();
+                l.lightType = Light2D.LightType.Point; l.pointLightOuterRadius = radius; l.intensity = intensity; l.color = new Color(0.97f, 0.55f, 0.2f);
+                l.gameObject.AddComponent<LightFlicker>();
+            }
+
+            // главный костёр между героями и стендом — сердце убежища
+            Fire("refuge_campfire", new Vector2(0, -0.5f), 7f, 1.1f);
+            Fire("refuge_campfire", new Vector2(-11f, 1.5f), 4.5f, 0.9f);
+            foreach (var p in new[] { new Vector2(-2.2f, 5.5f), new Vector2(2.2f, 5.5f), new Vector2(4.5f, 1f), new Vector2(-9f, -1.2f) })
+                Fire("refuge_lantern", p, 3f, 0.7f);
+
+            // лагерь спасённых: палатки у левой стены
+            Prop("refuge_tent", new Vector2(-12f, 5.5f), true, 1.4f);
+            Prop("refuge_tent", new Vector2(-8.5f, 6.4f), true, 1.4f);
+            // мастерская-свалка: лом у правой стены
+            Prop("refuge_scrap_pile", new Vector2(13f, 6f), true);
+            Prop("refuge_scrap_pile", new Vector2(13f, 0.5f), true);
+            Prop("refuge_scrap_pile", new Vector2(4f, 7f), true, 0.8f);
+            // камни и грибы по углам и у берега
+            foreach (var p in new[] { new Vector2(-13f, -1.5f), new Vector2(13.2f, -7f), new Vector2(-4.5f, -7.3f), new Vector2(7f, -7.3f), new Vector2(-5.5f, 7.2f) })
+                Prop("refuge_rock", p, true);
+            foreach (var p in new[] { new Vector2(-6f, -3f), new Vector2(-5.6f, -6.2f), new Vector2(-7.5f, 1.5f), new Vector2(10.5f, -7.5f), new Vector2(-1f, 7.4f) })
+                Prop("refuge_mushrooms", p, false);
         }
 
         // ---------- Prologue ----------

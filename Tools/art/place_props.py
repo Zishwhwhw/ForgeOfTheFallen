@@ -21,6 +21,16 @@ PICKS = {   # выбор Claude по концепт-листам 07/09 (влад
     "prop_crystal": (0, "Props"),
     "hazard_spikes": (4, "Env"),
     "hazard_lava": (9, "Env"),
+    # убежище (GDD §9): пещера-оазис, костры, лом, озеро
+    "refuge_campfire": (0, "Refuge"),
+    "refuge_tent": (0, "Refuge"),
+    "refuge_scrap_pile": (2, "Refuge"),
+    "refuge_rock": (1, "Refuge"),
+    "refuge_mushrooms": (3, "Refuge"),
+    "refuge_pedestal": (1, "Refuge"),
+    "refuge_board": (2, "Refuge"),
+    "refuge_lantern": (0, "Refuge"),
+    "refuge_water": (13, "Refuge"),
     "pickup_gold": (0, "Pickups"),   # валюта 1b
     "pickup_mana": (28, "Pickups"),   # шар маны на латунной подставке (чашки не годятся) — пересмотреть
     "pickup_heart": (2, "Pickups"),   # сердце со швом
@@ -29,6 +39,9 @@ PICKS = {   # выбор Claude по концепт-листам 07/09 (влад
     "pickup_potion_mixed": (4, "Pickups"),
     "pickup_bomb": (9, "Pickups"),   # бомба с латунным поясом и искрой — 3
 }
+
+
+CROP16 = {"refuge_water"}
 
 
 def hard(im):
@@ -45,4 +58,7 @@ if __name__ == "__main__":
         src = os.path.join(RAW, name, f"{name}_{idx:02d}.png") if idx is not None else None
         if not src or not os.path.exists(src): print("пропуск", name); continue
         out = os.path.join(SPR, folder, name + ".png"); os.makedirs(os.path.dirname(out), exist_ok=True)
-        hard(Image.open(src)).save(out); print(name, "→", os.path.relpath(out, ROOT))
+        im = hard(Image.open(src))
+        if name in CROP16:      # у плитки воды рамка по краю — в Tiled видна сетка; берём центр 16×16
+            c = (im.width - 16) // 2; im = im.crop((c, c, c + 16, c + 16))
+        im.save(out); print(name, "→", os.path.relpath(out, ROOT))
