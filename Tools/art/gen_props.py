@@ -46,6 +46,8 @@ SPECS = {
     "pickup_mana": (R32, "small glowing blue mana orb set in a brass riveted cup, tiny, in the center"),
     "pickup_heart": (R32, "small red mechanical heart with brass rivets and a stitched seam, tiny, in the center"),
     "pickup_potion": (R32, "small round red potion bottle with cork stopper and a stitched leather patch, tiny, in the center"),
+    "pickup_potion_mana": (R32, "small round blue potion bottle with cork stopper and a stitched leather patch, glowing cyan liquid, tiny, in the center"),
+    "pickup_potion_mixed": (R32, "small round potion bottle split half red and half blue liquid, cork stopper, brass band, tiny, in the center"),
     "pickup_bomb": (R32, "small round dark iron bomb with a brass band, an X stitched patch and a short lit fuse with a spark, in the center"),
 }
 

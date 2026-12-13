@@ -110,23 +110,24 @@ namespace FotF.EditorTools.Build
         static void BuildPickups()
         {
             var gold = Go("pickup_gold", null);
-            Art(Sprite("Body", gold.transform, CircleSprite, Vector2.zero, new Color(1f, 0.85f, 0.2f), 0.3f, 20), ArtSprite("Pickups/pickup_gold"));
+            Art(Sprite("Body", gold.transform, CircleSprite, Vector2.zero, new Color(1f, 0.85f, 0.2f), 0.3f, 20), ArtSprite("Pickups/pickup_gold"), 0.5f);
             gold.AddComponent<GoldPickupView>();
             Save(gold, "Pickups/pickup_gold");
 
             var mana = Go("pickup_mana_orb", null);
-            Art(Sprite("Body", mana.transform, CircleSprite, Vector2.zero, new Color(0.17f, 0.6f, 0.96f), 0.25f, 20), ArtSprite("Pickups/pickup_mana"));
+            Art(Sprite("Body", mana.transform, CircleSprite, Vector2.zero, new Color(0.17f, 0.6f, 0.96f), 0.25f, 20), ArtSprite("Pickups/pickup_mana"), 0.5f);
             mana.AddComponent<ManaOrbView>();
             Save(mana, "Pickups/pickup_mana_orb");
 
             var item = Go("pickup_item", null);
             var icon = Sprite("Icon", item.transform, BoxSprite, new Vector2(0, 0.2f), new Color(0.9f, 0.3f, 0.4f), 0.45f, 20);
+            if (ArtSprite("Pickups/pickup_potion")) { icon.color = Color.white; icon.transform.localScale = Vector3.one * 0.6f; }   // иконки предметов — арт
             UiKit.Set(item.AddComponent<ItemPickupView>(), "icon", icon);
             Save(item, "Pickups/pickup_item");
 
             var bomb = Go("bomb", null);
             var bombArt = ArtSprite("Pickups/pickup_bomb");
-            Art(Sprite("Body", bomb.transform, CircleSprite, Vector2.zero, new Color(0.15f, 0.15f, 0.2f), 0.45f, 20), bombArt);
+            Art(Sprite("Body", bomb.transform, CircleSprite, Vector2.zero, new Color(0.15f, 0.15f, 0.2f), 0.45f, 20), bombArt, 0.6f);
             if (!bombArt) Sprite("Fuse", bomb.transform, CircleSprite, new Vector2(0.12f, 0.22f), new Color(0.97f, 0.46f, 0.13f), 0.12f, 21);
             UiKit.Set(bomb.AddComponent<BombView>(), "bomb", Load<ConsumableDefinition>(Root + "/Data/Items/item_bomb.asset"));
             Save(bomb, "Combat/bomb");

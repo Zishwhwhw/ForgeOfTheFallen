@@ -156,11 +156,11 @@ namespace FotF.EditorTools.Build
         public static Sprite ArtSprite(string rel) => AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/Art/Sprites/" + rel + ".png");
 
         /// <summary>Заменить серую заглушку на арт в натуральную величину (пиксель-в-пиксель, PPU 32), без оттенка.</summary>
-        public static SpriteRenderer Art(SpriteRenderer sr, Sprite art)
+        public static SpriteRenderer Art(SpriteRenderer sr, Sprite art, float scale = 1f)
         {
             if (!art || !sr) return sr;
             sr.drawMode = SpriteDrawMode.Simple; sr.sprite = art; sr.color = Color.white;
-            sr.transform.localScale = Vector3.one;
+            sr.transform.localScale = Vector3.one * scale;
             return sr;
         }
 

@@ -45,6 +45,7 @@ namespace FotF.EditorTools.Art
             }
             if (AssetDatabase.IsValidFolder(Sprites + "/Heroes/Mage") && BuildHeroSet(Sprites + "/Heroes/Mage", "hero_mage", "anim_mage")) sets++;
             weapons = WireWeapons();
+            WireItems();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Art] наборов анимаций: {sets}, оружия подключено: {weapons}");
         }
@@ -164,6 +165,24 @@ namespace FotF.EditorTools.Art
                 count++;
             }
             return count;
+        }
+
+        /// <summary>Иконки предметов (ItemPickupView): Art/Sprites/Pickups/*.png → ConsumableDefinition.icon.</summary>
+        static void WireItems()
+        {
+            var map = new Dictionary<string, string>
+            {
+                ["item_bomb"] = "pickup_bomb", ["item_chest_heart"] = "pickup_heart", ["item_spare_heart"] = "pickup_heart",
+                ["item_potion_hp_small"] = "pickup_potion", ["item_potion_hp_big"] = "pickup_potion",
+                ["item_potion_mana"] = "pickup_potion_mana", ["item_potion_mixed"] = "pickup_potion_mixed",
+            };
+            foreach (var kv in map)
+            {
+                var def = AssetDatabase.LoadAssetAtPath<ConsumableDefinition>($"Assets/_Project/Data/Items/{kv.Key}.asset");
+                var icon = AssetDatabase.LoadAssetAtPath<Sprite>($"{Sprites}/Pickups/{kv.Value}.png");
+                if (!def || !icon) continue;
+                def.icon = icon; EditorUtility.SetDirty(def);
+            }
         }
 
         static RectInt OpaqueBounds(Texture2D t)

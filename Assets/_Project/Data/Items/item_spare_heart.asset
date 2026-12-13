@@ -21,4 +21,4 @@ MonoBehaviour:
   breaksSecretWalls: 0
   areaRadius: 2
   reviveHpFraction: 0.5
-  icon: {fileID: 0}
+  icon: {fileID: 5919636899731364899, guid: 0550755ad382bfa4794c7d2f29ce81df, type: 3}

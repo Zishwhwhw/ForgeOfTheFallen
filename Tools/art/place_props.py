@@ -14,18 +14,20 @@ PICKS = {   # выбор Claude по концепт-листам 07/09 (влад
     "prop_fountain": (0, "Props"),       # стеклянный бак с сердцем, манометр, знамя — 1c
     "prop_shrine": (8, "Props"),         # каменная арка, латунный колокол, знамёна — 2b
     "prop_cage": (0, "Props"),
-    "prop_portal": (None, "Props"),
-    "prop_merchant_stall": (None, "Props"),
-    "prop_barrel": (None, "Props"),
-    "prop_cover": (None, "Props"),
-    "prop_crystal": (None, "Props"),
-    "hazard_spikes": (None, "Env"),
-    "hazard_lava": (None, "Env"),
-    "pickup_gold": (None, "Pickups"),
-    "pickup_mana": (None, "Pickups"),
-    "pickup_heart": (None, "Pickups"),
-    "pickup_potion": (None, "Pickups"),
-    "pickup_bomb": (None, "Pickups"),
+    "prop_portal": (0, "Props"),   # латунная шестерня-арка над огненной ямой — 6b
+    "prop_merchant_stall": (14, "Props"),   # тележка с красным навесом и зельями
+    "prop_barrel": (0, "Props"),   # ящики + бочка + шестерня — 4b
+    "prop_cover": (4, "Props"),   # каменный блок в клёпаном железе
+    "prop_crystal": (0, "Props"),
+    "hazard_spikes": (4, "Env"),
+    "hazard_lava": (9, "Env"),
+    "pickup_gold": (0, "Pickups"),   # валюта 1b
+    "pickup_mana": (28, "Pickups"),   # шар маны на латунной подставке (чашки не годятся) — пересмотреть
+    "pickup_heart": (2, "Pickups"),   # сердце со швом
+    "pickup_potion": (1, "Pickups"),   # красное зелье с заплаткой — 2a
+    "pickup_potion_mana": (None, "Pickups"),
+    "pickup_potion_mixed": (None, "Pickups"),
+    "pickup_bomb": (9, "Pickups"),   # бомба с латунным поясом и искрой — 3
 }
 
 
