@@ -37,7 +37,7 @@
         "potionStockMax": 3
       },
       "contact": {
-        "damage": null,
+        "damage": 5,
         "cooldownSeconds": 0.5
       },
       "merchant": {

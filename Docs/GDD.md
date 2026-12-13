@@ -194,12 +194,13 @@ PC (Steam), Windows (п.3). Камера top-down 3/4 (п.4). Unity 6, C# (п.66
 - Стартовое оружие можно сплавить, оно исчезает (п.10).
 
 ### 6.2 Правила результата (п.5–8, 12)
-- **Доминанта** — случайно при ковке: A / B / середина.
+- **Доминанта** — случайно при ковке: A / B / середина. Доминанта даёт 70% смешиваемых статов, второе оружие — 30%; середина — 50/50 (`fusion.json` dominantWeight 0.7, решение владельца 13.12.2026).
 - **Наследование:** визуал — от оружия большей редкости; смешиваются все статы: урон, крит, эффект атаки, тип атаки, способности.
 - **Превью нет.** Закинул → ритуал → гибрид.
 - **Читаемые правила (п.152):** элементы обоих родителей всегда переходят в гибрид; тип атаки — от более редкого; гибрид не слабее лучшего родителя −10%. Случайна только доминанта.
 - **Пересплава нет.** Гибрид — финальная форма.
-- **Джекпот:** любая пара, шанс 2–3% — «идеальный сплав» (100% статов обоих).
+- **Джекпот:** любая пара, шанс 2–3% — «идеальный сплав» (100% статов обоих): урон и крит суммируются, скорость атаки — лучшая из двух, расход маны — меньший (решение владельца 13.12.2026).
+- **Имя гибрида:** прилагательное от доминанты + основа от второго оружия («Гвоздевой меч»); ◆ при доминанте «середина» — чьё прилагательное, не решено. У каждого оружия в локализации своё прилагательное (RU/EN/PL, с родом основы). Решение владельца 13.12.2026; до реализации в игре — «А + Б».
 
 ### 6.3 Страховка (п.9)
 - **Перековка** за золото, 1 раз на кузнице. **В срезе нет** (решение владельца 13.12.2026; включается `fusion.json` reforgeLimit > 0).
@@ -424,7 +425,7 @@ HP 400, урон 18–25. Скелет с алебардой: выпад по л
 |---|---|---|---|
 | **Концепт-лист** | Codex (`codex exec`, low effort), 1 картинка 16:9 | — | `{SUBJECT} DESIGN SHEET for a 2D top-down pixel-art roguelike. Layout: 3x2 grid of 6 cells on plain navy #262b44, big white number 1..6; each cell = {one subject in 3 variants a, b, c / one full variant}. {list of 6 cells}. Match the attached hero sprite's pixel style and scale. No text except numbers and letters.` + референсы: спрайт Рыцаря ×8, концепт настроения `v2/g3.jpg` |
 | **Герой (тело)** | PixelLab `create-character-pro` (4 напр.) → состояние без оружия `create-character-state` | холст 64, рост 48 px | `chibi {class} hero with a big head, {silhouette features}, {materials: steel/leather/brass}, {element accents}, empty open hands, no weapon` |
-| **Враг** | PixelLab `create-character-pro`, `method: create_from_concept` (вырезка из листа) + reference = скелет S2 | 48 (крыса/мышь — 24–32 в холсте 48) ◆ масштаб — GDD §13 | `chibi {enemy} enemy, {behaviour readable in silhouette}, {scrap details: riveted plates, staples}, {eye glow colour}, same family as the reference skeleton` |
+| **Враг** | PixelLab `create-character-pro`, `method: create_from_concept` (вырезка из листа) + reference = скелет S2 | 32 (крыса/мышь — 16–24 в холсте 32); крупный/элита 48 — Art Bible §2, GDD §13 закрыт 13.12 | `chibi {enemy} enemy, {behaviour readable in silhouette}, {scrap details: riveted plates, staples}, {eye glow colour}, same family as the reference skeleton` |
 | **Мини-босс / босс** | PixelLab `create-character-pro`, `create_from_concept`, reference = Рыцарь | 96 / 160 | `giant {boss} boss, {phase-relevant parts: detachable arms, visible heart core}, {silhouette}, scrap riveted armor, ember core glow` |
 | **Анимации** | PixelLab: шаблонные анимации персонажа / `animate-with-text-v3` ◆ | как у персонажа | `{action}: {key poses in order}, {frames} frames, weight on {foot}, keep silhouette and proportions identical every frame` (кадры — Art Bible §5; ИИ-кадры чистим вручную, D10) |
 | **Оружие** | PixelLab `generate-with-style-v2` (проверено: 64 варианта за 10 генераций) | холст класса: S 16, M 28→32, L 40→48 | `{weapon} weapon, single item, diagonal: hilt at bottom-left, tip at top-right. {blade/barrel shape}, {guard/stock}, {grip: leather wrap with brass staples}, {rarity accent colour}` + style_description `same pixel art as the knight: 1px dark outline, light from top-left`; style_images = вырезка Рыцаря + готовый меч, оба в холсте класса |
@@ -500,4 +501,4 @@ HP 400, урон 18–25. Скелет с алебардой: выпад по л
 ## 13. Открытые вопросы (C20: не реализовывать до решения)
 Все закрыты 26.11 (п.152–173). Перед страницей Steam: формальная проверка товарного знака «Forge of the Fallen» в классах 9 и 41 (п.173).
 
-- ◆ **Масштаб врагов и боссов после перехода героя на 48 px (27.11.2026).** Сейчас в Art Bible §2: обычный враг 32, крупный/элита 48, мини-босс 64, босс 96–160. Оставить как есть или увеличить пропорционально (×1.5: 48 / 72 / 96 / 144–240)? Влияет на тесноту комнат 8×8 тайлов и объём арта.
+- ~~Масштаб врагов и боссов после перехода героя на 48 px~~ — **закрыт 13.12.2026:** оставить Art Bible §2 как есть — обычный враг 32, крупный/элита 48, мини-босс 64, босс 96–160.
