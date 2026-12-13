@@ -1,8 +1,20 @@
 # Контекст для следующей сессии (передача дел)
 
-Обновлено: 2026-12-13. **Рабочая ветка: `feature/slice-logic`** (поверх `art/concepts-weapon-holds`, PR в неё). Ни то, ни другое ещё не в `main`.
+Обновлено: 2026-12-14. **Рабочая ветка: `feature/slice-logic`** (поверх `art/concepts-weapon-holds`, PR в неё). Ни то, ни другое ещё не в `main`.
 На ноутбуке: `git fetch && git checkout feature/slice-logic` → **`Docs/howto/ASSEMBLY_CHECKLIST.md`** (сборка в Unity по шагам).
 Сначала прочитай `AGENTS.md` (правила), затем `Docs/GDD.md` §2, `Docs/ARCHITECTURE.md`, `Docs/DECISIONS.md`.
+
+## Ночь 13.12 → 14.12: визуал PixelLab (владелец: «сгенерировать визуал, ничего не спрашивай»)
+Коммиты `5794582`, `9473c9b`, `6782dd0`, `9d3ebca` в `feature/slice-logic` (запушены). Unity был закрыт — всё через batchmode, без окон.
+**Сделано**
+- Пол/стены/коридор — плитки тайлсета замка R3 (`Art/Sprites/Env/env_castle_floor|wall.png`, Tiled). Цвет комнаты — лёгкий оттенок пола.
+- Враги (13), голем, щитоносец, торговец (покой), маг (idle/run/dash × 3 стороны, без посоха) — персонажи PixelLab с анимациями idle/walk/windup/attack/death (только «вбок», down=up=side). Квантованы в Endesga 32, канвас кратен 8.
+- Оружие (11 шт.) в `WeaponDefinition.sprite`. Пропсы: фонтан, святилище, клетка, портал, лавка, ящики/бочка, укрытие; ловушки лава/шипы; пикапы золото/мана/бомба; иконки зелий и сердец в `ConsumableDefinition.icon`.
+- Сборщики: если арт есть — подставляется, иначе остаётся серая коробка (`SliceBuilder.Art/Tiled/ArtSprite`).
+- Конвейер: `Tools/art/gen_chars.py run all` → `pack_chars.py` → `gen_props.py` → `place_props.py` (выбор вариантов) → батч `FotF.EditorTools.Art.ArtWiring.BatchRebuild` (подключить арт + собрать срез + снимок `Logs/art_preview*.png`). Меню: «FotF → Арт → …».
+- Проверки: EditMode 146/146 (тест art bible поймал палитру/канвас — исправлено в `pack_chars.py`), `validate_balance.py` OK, батч-сборка без ошибок, снимки витрины осмотрены.
+**Не проверено**: Play с новым артом (анимации в движении, направление взгляда, размер коллайдеров против спрайтов, опора у ног). Рыцарь — прежний спрайт. Потрачено ≈ 300 генераций PixelLab.
+**На глаз владельцу**: шар маны стоит на латунной подставке (чашки — вариантов без подставки не было); фонтан/святилище/клетка мелковаты для комнат; прилавок торговца и точки взаимодействия — ещё цветные прямоугольники; HUD/UI и VFX — без арта; голем крупный (172→176 px).
 
 ## Где мы сейчас (ноутбук, Unity 6000.6.7f1) — срез собран, ждёт плейтеста владельца
 Выполнено задание `Docs/howto/NEXT_SESSION_UNITY.md`, этапы 1–5. Коммиты в `feature/slice-logic`:
@@ -16,7 +28,7 @@
 Проверено в Play **скриптами** (eval через Unity CLI): Run — 4 этажа (модификаторы тьма/лава, торговец, клетка, кузница, фонтан, тронный зал) → Голем → «Победа» → убежище, кристаллы сохраняются; пролог 5 шагов → портал → убежище, `PrologueDone`; Boot: тексты RU, смена языка, язык сохраняется; пауза (timeScale 0/1). Console — 0 ошибок и предупреждений.
 **Живой ввод не проверялся**: `unity command runtime simulate_key` не доходит до Input System (Game view без фокуса). Ощущения боя, F/R, H, G, Q, рывок, телеграфы на глаз — плейтест владельца.
 
-Техфакты ноутбука: Unity CLI `unity` (в PATH), редактор `D:\Unity\Editor\6000.6.7f1`. Батч: `Unity.exe -batchmode -nographics -quit -projectPath … -executeMethod …`. Системного Python нет — `validate_balance.py` здесь не запускался.
+Техфакты ноутбука: Unity CLI `unity` (в PATH), редактор `D:\Unity\Editor\6000.6.7f1`. Батч: `Unity.exe -batchmode -nographics -quit -projectPath … -executeMethod …`. Python 3.12 установлен (winget), `validate_balance.py` запускается: `PYTHONIOENCODING=utf-8`.
 В Unity 6.6 устарели `FindFirstObjectByType` и `FindObjectsByType(FindObjectsSortMode)` (CS0618, пока предупреждения) — заменить на `FindAnyObjectByType` / `FindObjectsByType<T>()`.
 Тестовый профиль в `persistentDataPath` после проверок: кристаллы 50, пролог пройден, 2 забега — удалить `profile.json`, если нужен чистый старт.
 
