@@ -29,6 +29,17 @@ R32 = lambda: [ref("Weapons/weapon_eternal_sword.png", 32), ref("Weapons/weapon_
 R48 = lambda: [ref("Props/prop_chest.png", 48), ref("Enemies/Skeleton/enemy_skeleton_idle_side.png", 48)]
 R64 = lambda: [ref("Props/prop_door_locked.png", 64), ref("Props/prop_training_dummy.png", 64)]
 
+def concept(name, size):
+    """Вырезка концепта убежища (ArtSource/refuge_v2/concept_*.png, пиксель ×4) → родной размер, вписать в квадрат size."""
+    im = Image.open(os.path.join(ROOT, "ArtSource", "refuge_v2", f"concept_{name}.png")).convert("RGBA")
+    im = im.resize((im.width // 4, im.height // 4), Image.NEAREST)
+    c = Image.new("RGBA", (size, size), (0, 0, 0, 0)); im.thumbnail((size, size), Image.NEAREST)
+    c.paste(im, ((size - im.width) // 2, (size - im.height) // 2)); return c
+
+
+RC64 = lambda *names: (lambda: [concept(n, 64) for n in names] + [ref("Props/prop_training_dummy.png", 64)])
+RC48 = lambda *names: (lambda: [concept(n, 48) for n in names] + [ref("Props/prop_chest.png", 48)])
+
 SPECS = {
     # пропсы комнат (концепт-лист 07: фонтан 1c, святилище 2b, бочки 4b, портал 6b)
     "prop_fountain": (R64, "healing fountain: riveted brass pipe tank with a glass cylinder full of glowing orange liquid with a heart shape inside, pressure gauge, stone base with a small red banner with a brass cross"),
@@ -51,6 +62,23 @@ SPECS = {
     "refuge_board": (R64, "wide wooden weapon rack board with iron pegs and brass rivets, empty, a small red banner on top, wall-mounted look standing on two legs"),
     "refuge_lantern": (R32, "standing brass lantern on a scrap iron pole with a warm orange flame inside, tiny"),
     "refuge_water": (R32, "square floor tile of dark calm underground lake water: deep blue and teal with small light ripples, flat on the floor, top-down, fills the whole tile"),
+    # убежище v2 — строго по концепту 02_refuge_cave_oasis (владелец 14.12: «как концепты»)
+    "r2_tent": (RC64("tent", "campfire"), "survivors' tent: cream patched canvas sheet over a wooden pole frame, open front with a bedroll and a small lantern inside, a red cloth flap, wooden crate beside it"),
+    "r2_campfire": (RC48("campfire"), "camp bonfire: stacked logs burning with big warm orange flames in a ring of grey stones, a wooden tripod with a hanging iron cooking pot"),
+    "r2_log_bench": (RC48("campfire"), "short wooden log bench, a sawn log lying on its side with a small cushion"),
+    "r2_portal_arch": (RC64("portal"), "ancient stone portal arch of grey-violet blocks with a swirling glowing purple vortex inside, stone steps in front, two red banners with a golden sun emblem on wooden poles at the sides"),
+    "r2_forge_furnace": (RC64("forge"), "Franken's forge furnace: big domed brick furnace with a glowing orange fire mouth, an oval brass-framed mirror on top, copper pipes, red banners with a sun emblem"),
+    "r2_workshop": (RC64("forge"), "scrap workshop shed: rusty corrugated metal roof on wooden posts, an anvil, hanging shields and tools, a big brass gear on the wall, crates"),
+    "r2_dock": (RC64("dock_lake"), "short wooden pier of planks on posts with a rope railing and a lantern on a post, seen from top-down, planks running vertically"),
+    "r2_fence": (RC48("dummies"), "straight section of low rope fence: three short wooden posts linked by a thick sagging rope, horizontal"),
+    "r2_banner": (RC48("dummies", "portal"), "tall wooden pole with a hanging red cloth banner with a golden sun emblem, a small lantern at the top"),
+    "r2_lantern_post": (RC48("campfire", "tent"), "wooden post with a glowing warm brass lantern hanging from a short arm, a strand of small colourful pennant flags"),
+    "r2_crates": (RC48("dock_lake"), "two wooden crates and a small barrel stacked together, rope around them"),
+    "r2_mushrooms": (RC48("farm", "lake"), "cluster of glowing pink and cyan cave mushrooms of different heights on a mossy rock"),
+    "r2_stalagmite": (RC48("cliff", "lake"), "cluster of three pointed grey-violet stalagmites rising from the floor with small glowing teal crystals at the base"),
+    "r2_rocks": (RC48("cliff"), "pile of rounded grey-violet cave boulders with moss patches"),
+    "r2_pedestal": (RC48("portal"), "round low stone hero pedestal of grey-violet blocks with a red cloth runner and two small lit brass candles"),
+    "r2_weapon_rack": (RC64("dummies", "forge"), "wooden weapon display rack with iron hooks, a small red banner with a golden sun emblem on top, empty pegs, standing on two legs"),
     # пикапы (лист 09: валюта 1b, зелья 2a, бомба 3) — мелко в центре холста 32
     "pickup_gold": (R32, "small pile of three gold coins with a brass rim, tiny, in the center"),
     "pickup_mana": (R32, "small glowing blue mana orb set in a brass riveted cup, tiny, in the center"),

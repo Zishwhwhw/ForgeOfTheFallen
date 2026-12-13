@@ -127,7 +127,17 @@ namespace FotF.Tests.PlayMode
             m.Invoke(target, args);
         }
 
-        static IEnumerator Wait(float s) { float end = Time.realtimeSinceStartup + s; while (Time.realtimeSinceStartup < end) yield return null; }
+        /// <summary>Ожидание; герой забега всё это время на полном здоровье — тест проверяет проход, а не выживание (иначе случайная смерть).</summary>
+        static IEnumerator Wait(float s)
+        {
+            float end = Time.realtimeSinceStartup + s;
+            while (Time.realtimeSinceStartup < end)
+            {
+                var d = Object.FindAnyObjectByType<RunDirector>();
+                if (d && d.Hero != null) { var st = d.Hero.State; st.Hp = st.MaxHp; st.Armor = st.MaxArmor; }
+                yield return null;
+            }
+        }
 
         static IEnumerator PickPassive()
         {

@@ -21,16 +21,23 @@ PICKS = {   # выбор Claude по концепт-листам 07/09 (влад
     "prop_crystal": (0, "Props"),
     "hazard_spikes": (4, "Env"),
     "hazard_lava": (9, "Env"),
-    # убежище (GDD §9): пещера-оазис, костры, лом, озеро
-    "refuge_campfire": (0, "Refuge"),
-    "refuge_tent": (0, "Refuge"),
-    "refuge_scrap_pile": (2, "Refuge"),
-    "refuge_rock": (1, "Refuge"),
-    "refuge_mushrooms": (3, "Refuge"),
-    "refuge_pedestal": (1, "Refuge"),
-    "refuge_board": (2, "Refuge"),
-    "refuge_lantern": (0, "Refuge"),
-    "refuge_water": (13, "Refuge"),
+    # убежище v2 по концепту 02_refuge_cave_oasis (владелец 14.12: первая версия «хуйня», делать «как концепты»)
+    "r2_tent": (0, "Refuge"),            # кремовый тент на земле
+    "r2_campfire": (2, "Refuge"),        # костёр в кольце камней, тренога с котлом
+    "r2_log_bench": (0, "Refuge"),
+    "r2_portal_arch": (1, "Refuge"),     # каменная арка, фиолетовый вихрь, ступени, знамёна
+    "r2_forge_furnace": (13, "Refuge"),  # кирпичная печь с зеркалом и знамёнами
+    "r2_workshop": (0, "Refuge"),
+    "r2_dock": (4, "Refuge"),
+    "r2_fence": (0, "Refuge"),
+    "r2_lantern_post": (1, "Refuge"),
+    "r2_banner": (1, "Refuge"),
+    "r2_crates": (1, "Refuge"),
+    "r2_mushrooms": (21, "Refuge"),
+    "r2_stalagmite": (2, "Refuge"),
+    "r2_rocks": (0, "Refuge"),
+    "r2_pedestal": (1, "Refuge"),
+    "r2_weapon_rack": (0, "Refuge"),
     "pickup_gold": (0, "Pickups"),   # валюта 1b
     "pickup_mana": (28, "Pickups"),   # шар маны на латунной подставке (чашки не годятся) — пересмотреть
     "pickup_heart": (2, "Pickups"),   # сердце со швом
@@ -41,7 +48,7 @@ PICKS = {   # выбор Claude по концепт-листам 07/09 (влад
 }
 
 
-CROP16 = {"refuge_water"}
+CROP16 = set()
 
 
 def hard(im):
