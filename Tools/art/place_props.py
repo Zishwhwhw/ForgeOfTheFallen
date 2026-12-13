@@ -25,8 +25,8 @@ PICKS = {   # выбор Claude по концепт-листам 07/09 (влад
     "pickup_mana": (28, "Pickups"),   # шар маны на латунной подставке (чашки не годятся) — пересмотреть
     "pickup_heart": (2, "Pickups"),   # сердце со швом
     "pickup_potion": (1, "Pickups"),   # красное зелье с заплаткой — 2a
-    "pickup_potion_mana": (None, "Pickups"),
-    "pickup_potion_mixed": (None, "Pickups"),
+    "pickup_potion_mana": (13, "Pickups"),
+    "pickup_potion_mixed": (4, "Pickups"),
     "pickup_bomb": (9, "Pickups"),   # бомба с латунным поясом и искрой — 3
 }
 

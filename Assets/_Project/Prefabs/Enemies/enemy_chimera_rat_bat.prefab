@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &1151545272507338649
+--- !u!1 &3981170689683688713
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,38 +8,38 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 263946869644421058}
-  - component: {fileID: 6590423815896385339}
+  - component: {fileID: 5978662787411411197}
+  - component: {fileID: 3700631709202299081}
   m_Layer: 10
-  m_Name: Line
+  m_Name: Ring
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &263946869644421058
+--- !u!4 &5978662787411411197
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1151545272507338649}
+  m_GameObject: {fileID: 3981170689683688713}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8597166069441309242}
+  m_Father: {fileID: 8350277400055248910}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &6590423815896385339
+--- !u!212 &3700631709202299081
 SpriteRenderer:
   serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1151545272507338649}
+  m_GameObject: {fileID: 3981170689683688713}
   m_Enabled: 0
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -81,7 +81,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -4466008867603875882, guid: 968c637716068874b926071681918694, type: 3}
+  m_Sprite: {fileID: -9062967940925211386, guid: 2a99639b629bdda48afc7a7a2f9d4110, type: 3}
   m_Color: {r: 1, g: 0, b: 0.27, a: 0.4}
   m_FlipX: 0
   m_FlipY: 0
@@ -92,7 +92,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!1 &2637283860726452003
+--- !u!1 &4583491581574236474
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -100,38 +100,38 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7512523221225163832}
-  - component: {fileID: 7463408405535576096}
+  - component: {fileID: 5951556053087930825}
+  - component: {fileID: 8390566260883173410}
   m_Layer: 10
-  m_Name: Fan
+  m_Name: Circle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7512523221225163832
+--- !u!4 &5951556053087930825
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2637283860726452003}
+  m_GameObject: {fileID: 4583491581574236474}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8597166069441309242}
+  m_Father: {fileID: 8350277400055248910}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &7463408405535576096
+--- !u!212 &8390566260883173410
 SpriteRenderer:
   serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2637283860726452003}
+  m_GameObject: {fileID: 4583491581574236474}
   m_Enabled: 0
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -173,71 +173,17 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 44fdfaf4f174a0d48bd4ab867d908f4e, type: 3}
+  m_Sprite: {fileID: 8238958571565945220, guid: fc512de7817c5fb4185502ff0e372957, type: 3}
   m_Color: {r: 1, g: 0, b: 0.27, a: 0.4}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1.5, y: 1.5}
+  m_Size: {x: 1, y: 1}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!1 &4051142979734387886
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8597166069441309242}
-  - component: {fileID: 8123225711237938123}
-  m_Layer: 10
-  m_Name: Telegraph
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8597166069441309242
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4051142979734387886}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 8636665284960752130}
-  - {fileID: 5299491819367116549}
-  - {fileID: 7512523221225163832}
-  - {fileID: 263946869644421058}
-  m_Father: {fileID: 8697105547000417828}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8123225711237938123
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4051142979734387886}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b506fb1a6c1b95cc7ad3f5a957c62f21, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: FotF.View::FotF.View.Enemies.TelegraphView
-  circle: {fileID: 6078547607684945880}
-  ring: {fileID: 3653005510126000241}
-  fan: {fileID: 7463408405535576096}
-  line: {fileID: 6590423815896385339}
-  startColor: {r: 1, g: 0, b: 0.27, a: 0.15}
-  endColor: {r: 1, g: 0, b: 0.27, a: 0.55}
 --- !u!1 &5060713031753523686
 GameObject:
   m_ObjectHideFlags: 0
@@ -267,7 +213,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.8, y: 0.8, z: 0.8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8697105547000417828}
@@ -321,8 +267,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 1767261884, guid: 199f70c213624ed48ba76ef00d70d897, type: 3}
-  m_Color: {r: 0.8, g: 0.45, b: 0.7, a: 1}
+  m_Sprite: {fileID: -1242494534, guid: 8eb196fa637c066409680ba3f9e1d995, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -344,7 +290,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5746b646e6057424ab646a82dd4d6282, type: 3}
   m_Name: 
   m_EditorClassIdentifier: FotF.View::FotF.View.Animation.DirectionalSpriteAnimator
-  animationSet: {fileID: 11400000, guid: 6fe1b5d9920e65d43bb9b703544e9cb5, type: 2}
+  animationSet: {fileID: 11400000, guid: 289be267416231d45a606d320e0e5049, type: 2}
   startClip: idle
 --- !u!114 &8368416025239430478
 MonoBehaviour:
@@ -361,6 +307,60 @@ MonoBehaviour:
   target: {fileID: 8401377269223504824}
   flashMaterial: {fileID: 2100000, guid: 6bad4b2b3bda3544abb2de245377e638, type: 2}
   seconds: 0.05
+--- !u!1 &5090677048696715435
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8350277400055248910}
+  - component: {fileID: 6139298908141214137}
+  m_Layer: 10
+  m_Name: Telegraph
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8350277400055248910
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5090677048696715435}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.24000001, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5951556053087930825}
+  - {fileID: 5978662787411411197}
+  - {fileID: 5491198355031458928}
+  - {fileID: 6693389991039782982}
+  m_Father: {fileID: 8697105547000417828}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6139298908141214137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5090677048696715435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b506fb1a6c1b95cc7ad3f5a957c62f21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FotF.View::FotF.View.Enemies.TelegraphView
+  circle: {fileID: 8390566260883173410}
+  ring: {fileID: 3700631709202299081}
+  fan: {fileID: 2270453209759200628}
+  line: {fileID: 3128275013088599723}
+  startColor: {r: 1, g: 0, b: 0.27, a: 0.15}
+  endColor: {r: 1, g: 0, b: 0.27, a: 0.55}
 --- !u!1 &5167580963778197323
 GameObject:
   m_ObjectHideFlags: 0
@@ -396,7 +396,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 257287165764786299}
-  - {fileID: 8597166069441309242}
+  - {fileID: 8350277400055248910}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &2247347495950236065
@@ -477,7 +477,7 @@ MonoBehaviour:
   definition: {fileID: 11400000, guid: 95aa302a9d77adc45a45b4dbcc0e9ed8, type: 2}
   body: {fileID: 4580222371104607987}
   flash: {fileID: 8368416025239430478}
-  telegraph: {fileID: 8123225711237938123}
+  telegraph: {fileID: 6139298908141214137}
   projectilePrefab: {fileID: 0}
   projectileLifetime: 3
   beam: {fileID: 0}
@@ -521,8 +521,8 @@ MonoBehaviour:
   sprite: {fileID: 8401377269223504824}
   flashMaterial: {fileID: 2100000, guid: 6bad4b2b3bda3544abb2de245377e638, type: 2}
   hideOnDeath:
-  - {fileID: 4051142979734387886}
---- !u!1 &5865526007870031999
+  - {fileID: 5090677048696715435}
+--- !u!1 &6211857391055640497
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -530,38 +530,38 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5299491819367116549}
-  - component: {fileID: 3653005510126000241}
+  - component: {fileID: 5491198355031458928}
+  - component: {fileID: 2270453209759200628}
   m_Layer: 10
-  m_Name: Ring
+  m_Name: Fan
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5299491819367116549
+--- !u!4 &5491198355031458928
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5865526007870031999}
+  m_GameObject: {fileID: 6211857391055640497}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8597166069441309242}
+  m_Father: {fileID: 8350277400055248910}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &3653005510126000241
+--- !u!212 &2270453209759200628
 SpriteRenderer:
   serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5865526007870031999}
+  m_GameObject: {fileID: 6211857391055640497}
   m_Enabled: 0
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -603,18 +603,18 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -9062967940925211386, guid: 2a99639b629bdda48afc7a7a2f9d4110, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 44fdfaf4f174a0d48bd4ab867d908f4e, type: 3}
   m_Color: {r: 1, g: 0, b: 0.27, a: 0.4}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 1.5, y: 1.5}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!1 &7587970602300756710
+--- !u!1 &6896249899160245948
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -622,38 +622,38 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8636665284960752130}
-  - component: {fileID: 6078547607684945880}
+  - component: {fileID: 6693389991039782982}
+  - component: {fileID: 3128275013088599723}
   m_Layer: 10
-  m_Name: Circle
+  m_Name: Line
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8636665284960752130
+--- !u!4 &6693389991039782982
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7587970602300756710}
+  m_GameObject: {fileID: 6896249899160245948}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8597166069441309242}
+  m_Father: {fileID: 8350277400055248910}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &6078547607684945880
+--- !u!212 &3128275013088599723
 SpriteRenderer:
   serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7587970602300756710}
+  m_GameObject: {fileID: 6896249899160245948}
   m_Enabled: 0
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -695,7 +695,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 8238958571565945220, guid: fc512de7817c5fb4185502ff0e372957, type: 3}
+  m_Sprite: {fileID: -4466008867603875882, guid: 968c637716068874b926071681918694, type: 3}
   m_Color: {r: 1, g: 0, b: 0.27, a: 0.4}
   m_FlipX: 0
   m_FlipY: 0

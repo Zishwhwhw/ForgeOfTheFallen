@@ -359,7 +359,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.6, y: 2.6, z: 2.6}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3501187011367419053}
@@ -414,7 +414,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 0}
-  m_Color: {r: 0.65, g: 0.6, b: 0.55, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -436,7 +436,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5746b646e6057424ab646a82dd4d6282, type: 3}
   m_Name: 
   m_EditorClassIdentifier: FotF.View::FotF.View.Animation.DirectionalSpriteAnimator
-  animationSet: {fileID: 11400000, guid: 6fe1b5d9920e65d43bb9b703544e9cb5, type: 2}
+  animationSet: {fileID: 11400000, guid: f186c3f38013d8446b9ede0f25d0d8a0, type: 2}
   startClip: idle
 --- !u!114 &4842842911108869342
 MonoBehaviour:

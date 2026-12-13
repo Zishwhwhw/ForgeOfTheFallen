@@ -43,6 +43,32 @@
    "background_job_id": "a8973030-756c-468c-ae80-5ee3c3c9d743",
    "character_id": "56a4689e-3585-440d-ba39-8480b7dc36dc",
    "status": "processing"
+  },
+  "anims": {
+   "idle": {
+    "jobs": [
+     "79ab4ac1-5bd5-459a-b732-086c03cca1f5"
+    ],
+    "usage": null
+   },
+   "walk": {
+    "jobs": [
+     "fc73fea8-3e89-47bf-a2c3-a277bcfd996c"
+    ],
+    "usage": null
+   },
+   "attack": {
+    "jobs": [
+     "a9231830-b4a9-43cd-a3e7-68a446fd64d9"
+    ],
+    "usage": null
+   },
+   "death": {
+    "jobs": [
+     "1b2d25e2-acd1-44a5-9d81-1a6ccc13eca3"
+    ],
+    "usage": null
+   }
   }
  },
  "mage": {
@@ -52,6 +78,32 @@
    "background_job_id": "8ea32a45-65a7-415f-a834-08aa1effdb3c",
    "character_id": "08c0d7b6-d7e4-4cef-9139-dbfec1662a7e",
    "status": "queued"
+  },
+  "anims": {
+   "idle": {
+    "jobs": [
+     "c3527512-9c4a-4d2a-a8df-193407d3d1a7",
+     "f9531e3a-ec9c-4a63-86c2-0cdb6ebebaff",
+     "0e4b8d75-1cb0-4faa-8d07-08f786642538"
+    ],
+    "usage": null
+   },
+   "run": {
+    "jobs": [
+     "edd04437-fde2-4e07-b9ee-0437c1a9581f",
+     "a3725475-0c90-4110-a9b6-b6228cea9b84",
+     "0c392167-2aef-4f6b-8b10-ebbce6ce5078"
+    ],
+    "usage": null
+   },
+   "dash": {
+    "jobs": [
+     "71533297-27a6-447c-850d-8048f81e7760",
+     "9d7054c7-b6fb-4d6f-a828-e2d1eff6ecc9",
+     "64f3053a-3478-406b-b9ab-2df9c70a9a68"
+    ],
+    "usage": null
+   }
   }
  },
  "skeleton_archer": {
@@ -170,6 +222,32 @@
    "background_job_id": "e44e5866-33a3-4d68-a775-46cb099ecd5f",
    "character_id": "96f71b74-3da0-4228-8dcb-24a07f9d788f",
    "status": "processing"
+  },
+  "anims": {
+   "idle": {
+    "jobs": [
+     "551f6801-436c-4a2d-a0ad-e5614e31760f"
+    ],
+    "usage": null
+   },
+   "walk": {
+    "jobs": [
+     "79f36d6b-f830-4492-8260-c876052794f9"
+    ],
+    "usage": null
+   },
+   "attack": {
+    "jobs": [
+     "121e85d8-17cd-4c16-a85c-31d1deeaecaf"
+    ],
+    "usage": null
+   },
+   "death": {
+    "jobs": [
+     "c28675f0-d508-46e5-8dfa-b28387b1d372"
+    ],
+    "usage": null
+   }
   }
  },
  "mimic": {
@@ -180,6 +258,32 @@
    "background_job_id": "dbb2f3a6-969d-4221-adfa-1e831efc37b9",
    "character_id": "86c033c6-e073-4648-a470-54e2ad934fa7",
    "status": "processing"
+  },
+  "anims": {
+   "idle": {
+    "jobs": [
+     "8823bc1a-4a60-45f4-86f6-3b586c02afa0"
+    ],
+    "usage": null
+   },
+   "walk": {
+    "jobs": [
+     "28ec2624-85c9-4019-8d0c-ac05c8402c23"
+    ],
+    "usage": null
+   },
+   "attack": {
+    "jobs": [
+     "db83d231-e22b-43ff-95ce-492acf4afce8"
+    ],
+    "usage": null
+   },
+   "death": {
+    "jobs": [
+     "5c217b26-d869-4084-aa84-61dda3e2ba24"
+    ],
+    "usage": null
+   }
   }
  },
  "gargoyle": {
@@ -190,6 +294,32 @@
    "background_job_id": "e6afadbe-eb5a-4594-b1b9-4b93d77a30c2",
    "character_id": "7bfd6d75-1e34-4560-8446-ef25bcd83120",
    "status": "processing"
+  },
+  "anims": {
+   "idle": {
+    "jobs": [
+     "43b97d91-dfce-4a8d-a7c4-d41b07562ed1"
+    ],
+    "usage": null
+   },
+   "walk": {
+    "jobs": [
+     "38493ad7-7042-401d-a6ad-26fe48cce976"
+    ],
+    "usage": null
+   },
+   "attack": {
+    "jobs": [
+     "f2641792-dc54-4b25-aecd-67d8ab1bd541"
+    ],
+    "usage": null
+   },
+   "death": {
+    "jobs": [
+     "391d757e-1642-40e7-b002-71a1e92a77f2"
+    ],
+    "usage": null
+   }
   }
  },
  "chimera_rat_bat": {
@@ -200,6 +330,32 @@
    "background_job_id": "dc1bb634-e594-466e-af1e-5b1f07a9bb2c",
    "character_id": "1a7790c7-bf69-4cef-8926-89743dab08f6",
    "status": "processing"
+  },
+  "anims": {
+   "idle": {
+    "jobs": [
+     "4ef61f6e-86a3-47da-97e5-0ec007b46ab4"
+    ],
+    "usage": null
+   },
+   "walk": {
+    "jobs": [
+     "476d5801-6e80-4ab7-9349-611cc8d8a803"
+    ],
+    "usage": null
+   },
+   "attack": {
+    "jobs": [
+     "a29ce1d3-995f-407a-9c01-1e54b2392200"
+    ],
+    "usage": null
+   },
+   "death": {
+    "jobs": [
+     "916a7e00-3c90-4277-8dcc-18519cf1f69c"
+    ],
+    "usage": null
+   }
   }
  },
  "chimera_shield_gargoyle": {
@@ -210,6 +366,32 @@
    "background_job_id": "c9992142-e7e5-4953-8855-708dff0c8114",
    "character_id": "62d56b06-f28c-42c5-bbbc-c738a86fe685",
    "status": "processing"
+  },
+  "anims": {
+   "idle": {
+    "jobs": [
+     "439774bd-aad9-48fa-ab2f-e3ce5ae04eca"
+    ],
+    "usage": null
+   },
+   "walk": {
+    "jobs": [
+     "49247245-c86d-418c-ab33-9d21209f623b"
+    ],
+    "usage": null
+   },
+   "attack": {
+    "jobs": [
+     "94ea49a5-873c-4b73-aa7f-942fbdec146d"
+    ],
+    "usage": null
+   },
+   "death": {
+    "jobs": [
+     "24b367d5-dfa8-4d35-956b-9bcfa3fa2d60"
+    ],
+    "usage": null
+   }
   }
  },
  "chimera_archer_cultist": {
@@ -220,6 +402,32 @@
    "background_job_id": "d9ddbdca-a6e0-418f-bbd6-6b29f3ecf8aa",
    "character_id": "e10b23d2-d841-46a5-96e2-8d1366fd1f7c",
    "status": "processing"
+  },
+  "anims": {
+   "idle": {
+    "jobs": [
+     "18385562-7f70-48b5-8fc4-c37e1f2f9f2d"
+    ],
+    "usage": null
+   },
+   "walk": {
+    "jobs": [
+     "fde8a743-1086-4558-9ee6-5b90a5aee788"
+    ],
+    "usage": null
+   },
+   "attack": {
+    "jobs": [
+     "bd5429cf-b07c-4f70-a51f-f6e30d7e577c"
+    ],
+    "usage": null
+   },
+   "death": {
+    "jobs": [
+     "7299bb7e-76c9-42f2-9dc1-cdd4e8027136"
+    ],
+    "usage": null
+   }
   }
  },
  "captain_of_the_guard": {
@@ -230,6 +438,32 @@
    "background_job_id": "e67c632e-e378-436a-a18f-2959e0c161b3",
    "character_id": "9595ccd7-ee25-4a67-a5e5-45a10568595a",
    "status": "processing"
+  },
+  "anims": {
+   "idle": {
+    "jobs": [
+     "5e654a1c-721f-48e2-a98a-0674f063a250"
+    ],
+    "usage": null
+   },
+   "walk": {
+    "jobs": [
+     "eee760ec-183b-4060-a1a1-bd108329577f"
+    ],
+    "usage": null
+   },
+   "attack": {
+    "jobs": [
+     "7916eb5e-a948-458b-b508-4216cac7e077"
+    ],
+    "usage": null
+   },
+   "death": {
+    "jobs": [
+     "61be0961-4159-4a03-9765-0f8e44433ee2"
+    ],
+    "usage": null
+   }
   }
  },
  "golem": {
@@ -240,6 +474,32 @@
    "background_job_id": "6b54b90b-9714-410e-8ee8-cd25dbc87260",
    "character_id": "0ae9fc4b-1b4d-4076-a31a-0d8bd996ee4f",
    "status": "processing"
+  },
+  "anims": {
+   "idle": {
+    "jobs": [
+     "65f162d2-e9db-4104-b7c3-de1593976282"
+    ],
+    "usage": null
+   },
+   "walk": {
+    "jobs": [
+     "3b7c9c73-f5de-4132-b72a-509f70b35024"
+    ],
+    "usage": null
+   },
+   "attack": {
+    "jobs": [
+     "115722fc-c7a0-4fac-bdb0-997896ade7e5"
+    ],
+    "usage": null
+   },
+   "death": {
+    "jobs": [
+     "4d128e3f-12fd-465a-b0b0-31a19def38b1"
+    ],
+    "usage": null
+   }
   }
  },
  "shield_minion": {
@@ -250,6 +510,32 @@
    "background_job_id": "d1efe25f-6f11-4f08-ae42-db579db2a7a4",
    "character_id": "2a9d1a2b-ed0e-4c4a-b045-10db4f2926e8",
    "status": "processing"
+  },
+  "anims": {
+   "idle": {
+    "jobs": [
+     "fa5d89c4-47a8-4935-b7df-7e6cbf3db52f"
+    ],
+    "usage": null
+   },
+   "walk": {
+    "jobs": [
+     "73dbcaae-fec5-4b42-a4a9-eadfcb247fe0"
+    ],
+    "usage": null
+   },
+   "attack": {
+    "jobs": [
+     "f33522c4-33aa-4126-82f5-25f631e3db7a"
+    ],
+    "usage": null
+   },
+   "death": {
+    "jobs": [
+     "8d792999-3752-4956-983d-b99ea01bb12e"
+    ],
+    "usage": null
+   }
   }
  },
  "merchant": {
@@ -260,6 +546,14 @@
    "background_job_id": "c66bc517-a7a4-491d-b01b-ef63a16e3749",
    "character_id": "59356ba8-4e5f-42e6-b3c6-f1fa7a57bf13",
    "status": "processing"
+  },
+  "anims": {
+   "idle": {
+    "jobs": [
+     "24eeeeb8-a7c9-4caf-b854-abcaa8d4bdc7"
+    ],
+    "usage": null
+   }
   }
  }
 }
