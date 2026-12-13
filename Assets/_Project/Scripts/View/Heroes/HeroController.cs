@@ -116,6 +116,22 @@ namespace FotF.View.Heroes
             HeroSetup.ApplyStats(State, _stats, maxHpGain);
         }
 
+        /// <summary>Убежище: герой стоит с пустыми руками, пока игрок не выбрал его у постамента.</summary>
+        public void Disarm()
+        {
+            SetSlot(0, null); SetSlot(1, null); State.ActiveSlot = 0;
+            weapon.Show(null);
+        }
+
+        /// <summary>Выбор у постамента: в руки — стартовое оружие героя (и второе, если задано).</summary>
+        public void Arm()
+        {
+            SetSlot(0, WeaponFactory.Create(hero.startWeapon));
+            SetSlot(1, WeaponFactory.Create(secondWeapon));
+            State.ActiveSlot = 0;
+            weapon.Show(State.ActiveWeapon.Instance);
+        }
+
         /// <summary>Положить экземпляр в слот (null — очистить).</summary>
         public void SetSlot(int slot, WeaponInstance w)
         {

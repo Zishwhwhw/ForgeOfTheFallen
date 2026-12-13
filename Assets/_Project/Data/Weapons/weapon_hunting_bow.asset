@@ -47,5 +47,7 @@ MonoBehaviour:
   holdType: 5
   sizeClass: 1
   sprite: {fileID: 21300000, guid: 6ffc4fa937d3d854382262363295afc9, type: 3}
-  spriteForwardAngle: 45
-  gripPixel: {x: 9, y: 22}
+  spriteForwardAngle: 315
+  gripPixel: {x: 18, y: 16}
+  secondGripPixel: {x: 13, y: 15}
+  muzzlePixel: {x: 19, y: 17}

@@ -61,7 +61,11 @@ namespace FotF.Data
         public Sprite sprite;
         [Tooltip("Куда смотрит ствол/клинок на картинке, градусы (0 — вправо, 225 — вниз-влево)")]
         public float spriteForwardAngle;
-        [Tooltip("Точка хвата в пикселях спрайта (Art Bible §2)")]
+        [Tooltip("Точка хвата в пикселях спрайта, от левого верхнего угла (Art Bible §5.1) — ведущая рука, опора спрайта")]
         public Vector2 gripPixel;
+        [Tooltip("Вторая рука у двуручных (кувалда, ружья, лук — тетива); (0,0) — нет")]
+        public Vector2 secondGripPixel;
+        [Tooltip("Дуло / навершие / тетива — откуда летит снаряд; (0,0) — от точки хвата")]
+        public Vector2 muzzlePixel;
     }
 }

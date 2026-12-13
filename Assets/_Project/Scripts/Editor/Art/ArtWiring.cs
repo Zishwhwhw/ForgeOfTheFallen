@@ -137,7 +137,28 @@ namespace FotF.EditorTools.Art
             return rects.Select(r => sprites[r.name]).ToArray();
         }
 
-        /// <summary>Оружие: weapon_&lt;id&gt;.png (диагональ, рукоять внизу-слева, остриё вверху-справа) → WeaponDefinition.sprite, угол 45°, опора в хвате.</summary>
+        /// <summary>
+        /// Хват (Art Bible §5.1): угол, куда смотрит остриё/ствол на картинке, и точки в пикселях от левого верхнего угла —
+        /// ведущая рука (она же опора спрайта), вторая рука, дуло. Размечено по спрайтам (Logs/weapons_grip.png).
+        /// </summary>
+        static readonly Dictionary<string, (float fwd, Vector2 grip, Vector2 second, Vector2 muzzle)> Grips = new Dictionary<string, (float, Vector2, Vector2, Vector2)>
+        {
+            ["weapon_eternal_sword"] = (225f, new Vector2(22, 10), default, new Vector2(5, 27)),
+            ["weapon_duelist_sabre"] = (45f, new Vector2(11, 22), default, new Vector2(25, 4)),
+            ["weapon_sledgehammer"] = (45f, new Vector2(11, 37), new Vector2(17, 31), new Vector2(32, 17)),
+            ["weapon_golem_fist"] = (45f, new Vector2(11, 37), new Vector2(16, 32), new Vector2(25, 22)),
+            ["weapon_nailgun"] = (0f, new Vector2(9, 15), default, new Vector2(27, 6)),
+            ["weapon_sawed_off"] = (45f, new Vector2(11, 23), new Vector2(20, 12), new Vector2(25, 5)),
+            ["weapon_rattler"] = (45f, new Vector2(19, 35), new Vector2(29, 29), new Vector2(37, 10)),
+            ["weapon_repeating_crossbow"] = (45f, new Vector2(9, 23), new Vector2(19, 15), new Vector2(28, 5)),
+            ["weapon_hunting_bow"] = (315f, new Vector2(18, 16), new Vector2(13, 15), new Vector2(19, 17)),
+            ["weapon_ember_staff"] = (45f, new Vector2(8, 22), default, new Vector2(20, 10)),
+            ["weapon_frost_staff"] = (45f, new Vector2(10, 22), default, new Vector2(21, 8)),
+            ["weapon_spark_staff"] = (45f, new Vector2(10, 22), default, new Vector2(25, 6)),
+            ["weapon_storm_staff"] = (45f, new Vector2(9, 22), default, new Vector2(23, 8)),
+        };
+
+        /// <summary>Оружие: weapon_&lt;id&gt;.png → WeaponDefinition.sprite, угол, точки хвата; опора спрайта — в ведущей руке.</summary>
         static int WireWeapons()
         {
             int count = 0;
@@ -146,21 +167,25 @@ namespace FotF.EditorTools.Art
                 var def = AssetDatabase.LoadAssetAtPath<WeaponDefinition>(AssetDatabase.GUIDToAssetPath(guid));
                 var file = def.id.Replace("weapon.", "weapon_");
                 var path = $"{Sprites}/Weapons/{file}.png";
-                if (!File.Exists(path) || file == "weapon_eternal_sword" || file == "weapon_nailgun") continue;   // меч и гвоздомёт собраны раньше
+                if (!File.Exists(path)) continue;
                 var tex = new Texture2D(2, 2); tex.LoadImage(File.ReadAllBytes(path));
                 var bounds = OpaqueBounds(tex); int w = tex.width, hh = tex.height; Object.DestroyImmediate(tex);
-                // хват — четверть диагонали от нижнего левого угла видимой части
-                var grip = new Vector2(bounds.xMin + bounds.width * 0.25f, bounds.yMin + bounds.height * 0.25f);
+                if (!Grips.TryGetValue(file, out var g))
+                {   // новое оружие без разметки: рукоять внизу-слева, хват — четверть диагонали видимой части
+                    var auto = new Vector2(bounds.xMin + bounds.width * 0.25f, bounds.yMin + bounds.height * 0.25f);
+                    g = (45f, new Vector2(Mathf.Round(auto.x), Mathf.Round(hh - auto.y)), default, new Vector2(bounds.xMax - 2, hh - bounds.yMax + 2));
+                    Debug.LogWarning($"[Art] {file}: точки хвата не размечены, взяты автоматически — проверь Logs/weapons_grip.png");
+                }
                 var importer = (TextureImporter)AssetImporter.GetAtPath(path);
                 var settings = new TextureImporterSettings(); importer.ReadTextureSettings(settings);
                 settings.spriteAlignment = (int)SpriteAlignment.Custom; settings.spriteMode = (int)SpriteImportMode.Single;
                 importer.SetTextureSettings(settings);
                 importer.spriteImportMode = SpriteImportMode.Single;
-                importer.spritePivot = new Vector2(grip.x / w, grip.y / hh);
+                importer.spritePivot = new Vector2((g.grip.x + 0.5f) / w, 1f - (g.grip.y + 0.5f) / hh);   // центр пикселя рукояти
                 importer.SaveAndReimport();
                 def.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-                def.spriteForwardAngle = 45f;
-                def.gripPixel = new Vector2(Mathf.Round(grip.x), Mathf.Round(hh - grip.y));
+                def.spriteForwardAngle = g.fwd;
+                def.gripPixel = g.grip; def.secondGripPixel = g.second; def.muzzlePixel = g.muzzle;
                 EditorUtility.SetDirty(def);
                 count++;
             }

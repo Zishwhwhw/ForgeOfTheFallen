@@ -23,6 +23,16 @@ namespace FotF.View.Combat
         [SerializeField] LayerMask hittableMask = ~0;
         [Tooltip("Отступ оружия от центра героя, юниты")]
         [SerializeField] float holdDistance = 0.45f;
+        [Header("Хват (Art Bible §5.1)")]
+        [Tooltip("Перчатка героя 4×4 px: рисуется на рукояти в gripPixel и secondGripPixel")]
+        [SerializeField] SpriteRenderer mainHand;
+        [SerializeField] SpriteRenderer secondHand;
+        [Tooltip("Ведущая рука у тела по направлению, юниты от опоры оружия: лицом к камере — слева от зрителя")]
+        [SerializeField] Vector2 handDown = new Vector2(-0.22f, -0.05f);
+        [SerializeField] Vector2 handSide = new Vector2(0.1f, -0.02f);
+        [SerializeField] Vector2 handUp = new Vector2(0.22f, 0f);
+        [Tooltip("Насколько рука вынесена к прицелу, юниты")]
+        [SerializeField] float reach = 0.18f;
         [Tooltip("Цвет редкости «Франкен» (Art Bible §3: #f77622)")]
         [SerializeField] Color frankenTint = new Color32(0xff, 0xc8, 0x9a, 0xff);
 
@@ -44,6 +54,8 @@ namespace FotF.View.Combat
                 weaponRenderer.color = weapon != null && weapon.IsHybrid ? frankenTint : Color.white;
                 weaponRenderer.transform.localRotation = Quaternion.Euler(0, 0, baseDef ? -baseDef.spriteForwardAngle : 0f);
             }
+            _def = baseDef;
+            PlaceGrip(baseDef);
             if (detailRenderer)
             {
                 detailRenderer.sprite = detailDef ? detailDef.sprite : null;
@@ -52,24 +64,100 @@ namespace FotF.View.Combat
             }
         }
 
-        public void Aim(Vector2 aimDir)
-        {
-            float angle = Mathf.Atan2(aimDir.y, aimDir.x) * Mathf.Rad2Deg;
-            transform.localRotation = Quaternion.Euler(0, 0, angle);
-            transform.localPosition = (Vector3)(aimDir * holdDistance) + Vector3.up * _pivotHeight;
-            transform.localScale = new Vector3(1f, aimDir.x < 0f ? -1f : 1f, 1f);       // слева оружие не вверх ногами
-            int order = aimDir.y > 0.3f ? -1 : 1;                                          // при прицеле вверх — за героем
-            if (weaponRenderer) weaponRenderer.sortingOrder = order;
-            if (detailRenderer) detailRenderer.sortingOrder = order + 1;
-        }
-
         float _pivotHeight;
         void Awake() { _pivotHeight = transform.localPosition.y; }
+
+        WeaponDefinition _def;
+        HoldType Hold => _def ? _def.holdType : HoldType.OneHandMelee;
+
+        /// <summary>Перчатки на рукоять и вторую точку хвата, дуло — по разметке спрайта (точки в пикселях от левого верхнего угла).</summary>
+        void PlaceGrip(WeaponDefinition def)
+        {
+            bool has = def && def.sprite;
+            if (mainHand) mainHand.enabled = has;
+            if (secondHand) secondHand.enabled = has && def.secondGripPixel != Vector2.zero;
+            if (!has) return;
+            float ppu = def.sprite.pixelsPerUnit;
+            Vector3 Local(Vector2 px) => new Vector3((px.x - def.gripPixel.x) / ppu, -(px.y - def.gripPixel.y) / ppu);
+            var rot = Quaternion.Euler(0, 0, -def.spriteForwardAngle);
+            if (mainHand) mainHand.transform.localPosition = Vector3.zero;
+            if (secondHand && secondHand.enabled) secondHand.transform.localPosition = rot * Local(def.secondGripPixel);
+            if (muzzle) muzzle.localPosition = def.muzzlePixel != Vector2.zero ? rot * Local(def.muzzlePixel) : Vector3.right * 0.45f;
+        }
+
+        Vector2 _aim = Vector2.right;
+        float _poseTime = 99f;
+
+        public void Aim(Vector2 aimDir)
+        {
+            _aim = aimDir.sqrMagnitude > 0.0001f ? aimDir.normalized : _aim;
+            Pose();
+        }
+
+        void LateUpdate()
+        {
+            _poseTime += Time.deltaTime;
+            Pose();
+        }
+
+        /// <summary>
+        /// Поза слоя: рука у тела по направлению (юг/бок/север, как у тела), оружие к прицелу, плюс движение атаки по типу хвата
+        /// (Art Bible §5.1) — одно на тип, подходит всем видам и гибридам.
+        /// </summary>
+        void Pose()
+        {
+            bool side = Mathf.Abs(_aim.x) > Mathf.Abs(_aim.y) * 1.1f, up = !side && _aim.y > 0f;
+            bool left = _aim.x < 0f;
+            float mirror = left ? -1f : 1f;
+            Vector2 hand = side ? new Vector2(handSide.x * mirror, handSide.y) : up ? handUp : handDown;
+
+            float angle = Mathf.Atan2(_aim.y, _aim.x) * Mathf.Rad2Deg, offset = 0f, kick = 0f;
+            float t = _poseTime;
+            switch (Hold)
+            {
+                case HoldType.OneHandMelee:     // взмах дугой −100° → +60° за 0.12 с, возврат 0.1 с
+                    if (t < 0.12f) offset = Mathf.Lerp(-100f, 60f, Ease(t / 0.12f));
+                    else if (t < 0.22f) offset = Mathf.Lerp(60f, 0f, (t - 0.12f) / 0.1f);
+                    break;
+                case HoldType.TwoHandHeavy:     // вне атаки на плече; удар вниз, задержка-«стоп», возврат на плечо
+                    const float rest = 75f;
+                    if (t < 0.07f) offset = Mathf.Lerp(rest, -35f, Ease(t / 0.07f));
+                    else if (t < 0.15f) offset = -35f;
+                    else if (t < 0.4f) offset = Mathf.Lerp(-35f, rest, Ease((t - 0.15f) / 0.25f));
+                    else offset = rest;
+                    break;
+                case HoldType.Pistol:
+                case HoldType.TwoHandGun:       // откат 2/3 px и подброс 4°, возврат 0.08 с
+                    if (t < 0.08f) { float k = 1f - t / 0.08f; kick = (Hold == HoldType.Pistol ? 2f : 3f) / 32f * k; offset = 4f * k; }
+                    break;
+                case HoldType.Staff:            // навершие вверх-вперёд, при касте приподнимается на 6°
+                    offset = 20f + (t < 0.15f ? 6f * (1f - t / 0.15f) : 0f);
+                    break;
+                case HoldType.Bow:
+                    if (t < 0.1f) kick = 2f / 32f * (1f - t / 0.1f);
+                    break;
+            }
+            if (_def == null) offset = kick = 0f;
+            float final = angle + offset * mirror;
+            transform.localRotation = Quaternion.Euler(0, 0, final);
+            transform.localScale = new Vector3(1f, left ? -1f : 1f, 1f);                  // слева оружие не вверх ногами
+            transform.localPosition = (Vector3)(hand + _aim * (reach - kick)) + Vector3.up * _pivotHeight;
+
+            // при прицеле вверх оружие за телом, иначе перед ним; перчатки поверх рукояти
+            int order = up ? -2 : 2;
+            if (weaponRenderer) weaponRenderer.sortingOrder = order;
+            if (detailRenderer) detailRenderer.sortingOrder = order + 1;
+            foreach (var h in new[] { mainHand, secondHand })
+                if (h) { h.sortingOrder = order + 2; h.transform.rotation = Quaternion.identity; h.transform.localScale = new Vector3(1f, left ? -1f : 1f, 1f); }
+        }
+
+        static float Ease(float x) => 1f - (1f - x) * (1f - x);
 
         /// <summary>Исполнить план атаки из WeaponDriver: взмах или снаряды (очередь арбалета — с задержкой).</summary>
         public void Execute(AttackPlan plan, Team team)
         {
             if (plan == null) return;
+            _poseTime = 0f;                                                           // движение атаки по типу хвата
             if (plan.IsMelee) Swing(plan.Swing, team);
             foreach (var shot in plan.Shots)
             {
@@ -89,6 +177,7 @@ namespace FotF.View.Combat
             if (projectilePrefab == null) return;
             Vector3 origin = muzzle ? muzzle.position : transform.position;
             Instantiate(projectilePrefab, origin, Quaternion.identity).Launch(shot, team);
+            if (shot.Delay > 0f) _poseTime = 0f;                                      // очередь: откат на каждый выстрел
         }
 
         void Swing(in MeleeSwing swing, Team team)

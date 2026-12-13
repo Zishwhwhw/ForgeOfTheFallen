@@ -387,6 +387,17 @@ namespace FotF.EditorTools.Build
             UiKit.Set(hc, "bombPrefab", LoadPrefab<BombView>("Combat/bomb"));
             var weapon = go.GetComponentInChildren<WeaponView>(true);
             UiKit.SetMask(weapon, "hittableMask", HittableMask);
+            // перчатки на рукояти (Art Bible §5.1): у каждого героя свои, 4×4 px
+            var who = go.name.Contains("mage") ? "Mage" : "Knight";
+            var glove = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/Sprites/Heroes/{who}/hero_{who.ToLower()}_glove.png");
+            foreach (var (name, field) in new[] { ("HandMain", "mainHand"), ("HandSecond", "secondHand") })
+            {
+                var t = weapon.transform.Find(name);
+                if (!t) t = Go(name, weapon.transform, default, go.layer).transform;
+                var sr = t.GetComponent<SpriteRenderer>() ? t.GetComponent<SpriteRenderer>() : t.gameObject.AddComponent<SpriteRenderer>();
+                sr.sprite = glove; sr.enabled = false;
+                UiKit.Set(weapon, field, sr);
+            }
             var old = go.transform.Find("HeroLight");
             if (old) Object.DestroyImmediate(old.gameObject);
             var light = Go("HeroLight", go.transform, new Vector2(0, 0.5f), go.layer).AddComponent<Light2D>();

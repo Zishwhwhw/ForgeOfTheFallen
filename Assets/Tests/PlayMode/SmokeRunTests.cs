@@ -4,9 +4,12 @@ using System.Linq;
 using System.Reflection;
 using FotF.View.Animation;
 using FotF.View.Boss;
+using FotF.View.Combat;
+using FotF.View.Heroes;
 using FotF.View.Enemies;
 using FotF.View.Run;
 using FotF.View.UI;
+using FotF.View.World;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -57,6 +60,17 @@ namespace FotF.Tests.PlayMode
             Shot("hub");
             ShotWide("hub_wide", Vector3.zero, 9.5f);
             yield return CheckAnimates("герой в убежище");
+
+            // пустые руки до выбора героя; E у постамента — стартовое оружие в руках
+            var hub = Object.FindAnyObjectByType<HubDirector>();
+            var hubHero = Object.FindAnyObjectByType<HeroController>();
+            Assert.IsTrue(hubHero.State.ActiveWeapon.IsEmpty, "в убежище герой с оружием до выбора");
+            var ped = Object.FindObjectsByType<HeroPedestalView>(FindObjectsSortMode.None).First(p => p.Hero && p.Hero.id == "hero.knight");
+            Invoke(hub, "OnPedestal", ped);
+            yield return Wait(0.3f);
+            hubHero = Object.FindAnyObjectByType<HeroController>();
+            Assert.IsFalse(hubHero.State.ActiveWeapon.IsEmpty, "после выбора у постамента нет стартового оружия");
+            yield return GripSheet(hubHero);
 
             // ── забег ──
             GameSession.SelectedHeroId = "hero.knight";
@@ -177,6 +191,67 @@ namespace FotF.Tests.PlayMode
         }
 
         /// <summary>Общий план: камера временно отводится на центр и орторазмер size.</summary>
+        /// <summary>
+        /// Лист хвата (Art Bible §5.1): каждое оружие из каталога в руках героя — вниз, вправо, влево, вверх; покой и середина атаки.
+        /// Logs/play/grip_sheet.png — для глазной проверки рукоятей, перчаток и слоёв.
+        /// </summary>
+        IEnumerator GripSheet(HeroController hero)
+        {
+            var cam = Camera.main;
+            if (!cam || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) yield break;
+            var view = hero.GetComponentInChildren<WeaponView>();
+            var body = hero.GetComponentInChildren<DirectionalSpriteAnimator>();
+            var defs = view.Catalog.weapons.Where(w => w && w.sprite).ToArray();
+            hero.enabled = false;
+            var follow = cam.GetComponents<MonoBehaviour>().Where(m => m && m.enabled && (m.GetType().Name.Contains("Follow") || m.GetType().Name.Contains("PixelPerfect"))).ToArray();
+            foreach (var f in follow) f.enabled = false;
+            var dirs = new[] { Vector2.down, Vector2.right, Vector2.left, Vector2.up };
+            const int tile = 160;
+            var sheet = new Texture2D(tile * dirs.Length * 2, tile * defs.Length, TextureFormat.RGB24, false);
+            var poseField = typeof(WeaponView).GetField("_poseTime", BindingFlags.NonPublic | BindingFlags.Instance);
+            float ortho = cam.orthographicSize; var camPos = cam.transform.position;
+            cam.orthographicSize = 1.1f;
+            cam.transform.position = new Vector3(hero.transform.position.x, hero.transform.position.y + 0.6f, camPos.z);
+            for (int r = 0; r < defs.Length; r++)
+            {
+                hero.SetSlot(0, WeaponFactory.Create(defs[r])); hero.State.ActiveSlot = 0; view.Show(hero.State.ActiveWeapon.Instance);
+                for (int d = 0; d < dirs.Length; d++)
+                {
+                    body.SetFacing(dirs[d]); body.Play("idle");
+                    view.Aim(dirs[d]);
+                    yield return null;
+                    for (int k = 0; k < 2; k++)
+                    {
+                        poseField.SetValue(view, k == 0 ? 99f : 0.05f);
+                        view.Aim(dirs[d]);
+                        var tex = Capture(cam, tile, tile);
+                        sheet.SetPixels((d * 2 + k) * tile, (defs.Length - 1 - r) * tile, tile, tile, tex.GetPixels());
+                        Object.Destroy(tex);
+                    }
+                }
+            }
+            sheet.Apply();
+            File.WriteAllBytes("Logs/play/grip_sheet.png", sheet.EncodeToPNG());
+            Object.Destroy(sheet);
+            cam.orthographicSize = ortho; cam.transform.position = camPos;
+            foreach (var f in follow) f.enabled = true;
+            hero.enabled = true;
+        }
+
+        static Texture2D Capture(Camera cam, int w, int h)
+        {
+            var rt = new RenderTexture(w, h, 24);
+            var prev = cam.targetTexture; cam.targetTexture = rt;
+            var urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            bool batcher = urp && urp.useSRPBatcher; if (urp) urp.useSRPBatcher = false;
+            cam.Render();
+            if (urp) urp.useSRPBatcher = batcher;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply();
+            RenderTexture.active = null; cam.targetTexture = prev; Object.Destroy(rt);
+            return tex;
+        }
+
         void ShotWide(string name, Vector3 center, float size)
         {
             var cam = Camera.main; if (!cam) return;

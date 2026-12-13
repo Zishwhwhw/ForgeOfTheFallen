@@ -88,14 +88,18 @@ namespace FotF.View.Run
             _hero.RestartSceneOnDeath = false;          // манекены не бьют, но на всякий случай
             if (cameraFollow) { cameraFollow.SetTarget(_hero); cameraFollow.Snap(); }
             if (hud) hud.Bind(_hero);
+            if (_armed) _hero.Arm(); else _hero.Disarm();
         }
+
+        /// <summary>Оружие в руках только после выбора героя у постамента (решение владельца 14.12).</summary>
+        bool _armed;
 
         string PedestalPrompt(HeroPedestalView ped)
         {
             var h = ped.Hero; if (!h) return "";
             var name = Names.Of(h.id);
             if (!MetaService.IsUnlocked(Profile, h.id)) return Loc.T("hub.prompt_unlock", name, h.unlockPrice);
-            return h.id == _selected ? Loc.T("hub.prompt_selected", name) : Loc.T("hub.prompt_select", name);
+            return h.id == _selected && _armed ? Loc.T("hub.prompt_selected", name) : Loc.T("hub.prompt_select", name);
         }
 
         void OnPedestal(HeroPedestalView ped)
@@ -108,6 +112,8 @@ namespace FotF.View.Run
                 GameSession.SaveProfile();
                 Say(Loc.T("hub.unlocked", Names.Of(h.id)));
             }
+            bool wasArmed = _armed;
+            _armed = true;
             if (_selected != h.id)
             {
                 _selected = h.id;
@@ -115,6 +121,7 @@ namespace FotF.View.Run
                 GameSession.SaveProfile();
                 SpawnHero(_hero ? _hero.transform.position : ped.transform.position);
             }
+            else if (!wasArmed && _hero) _hero.Arm();
             Refresh();
         }
 
