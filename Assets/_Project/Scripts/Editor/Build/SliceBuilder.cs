@@ -139,6 +139,31 @@ namespace FotF.EditorTools.Build
             return sr;
         }
 
+        public static Sprite FloorTile => AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/Art/Sprites/Env/env_castle_floor.png");
+        public static Sprite WallTile => AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/Art/Sprites/Env/env_castle_wall.png");
+
+        /// <summary>Прямоугольник → плитка тайлсета замка R3 (Tiled), если плитка есть; иначе остаётся серая коробка.</summary>
+        public static SpriteRenderer Tiled(SpriteRenderer sr, Sprite tile, Color tint)
+        {
+            if (!tile || !sr) return sr;
+            var size = sr.size;
+            sr.sprite = tile; sr.drawMode = SpriteDrawMode.Tiled; sr.tileMode = SpriteTileMode.Continuous;
+            sr.size = size; sr.color = tint;
+            return sr;
+        }
+
+        /// <summary>Спрайт сгенерированного арта: Art/Sprites/&lt;rel&gt;.png или null (тогда остаётся серая коробка).</summary>
+        public static Sprite ArtSprite(string rel) => AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/Art/Sprites/" + rel + ".png");
+
+        /// <summary>Заменить серую заглушку на арт в натуральную величину (пиксель-в-пиксель, PPU 32), без оттенка.</summary>
+        public static SpriteRenderer Art(SpriteRenderer sr, Sprite art)
+        {
+            if (!art || !sr) return sr;
+            sr.drawMode = SpriteDrawMode.Simple; sr.sprite = art; sr.color = Color.white;
+            sr.transform.localScale = Vector3.one;
+            return sr;
+        }
+
         public static SpriteRenderer Sprite(string name, Transform parent, Sprite sprite, Vector2 pos, Color color, float scale = 1f, int order = 0, int layer = 0)
         {
             var go = Go(name, parent, pos, layer);
@@ -151,7 +176,7 @@ namespace FotF.EditorTools.Build
         /// <summary>Стена: видимый прямоугольник + BoxCollider2D на слое Walls.</summary>
         public static BoxCollider2D Wall(string name, Transform parent, Vector2 pos, Vector2 size, int layer = Walls)
         {
-            var sr = Rect(name, parent, pos, size, WallColor, -50, layer);
+            var sr = Tiled(Rect(name, parent, pos, size, WallColor, -50, layer), WallTile, Color.white);
             var c = sr.gameObject.AddComponent<BoxCollider2D>();
             c.size = size;
             return c;

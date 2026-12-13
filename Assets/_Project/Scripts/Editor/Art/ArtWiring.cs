@@ -24,6 +24,14 @@ namespace FotF.EditorTools.Art
             ["attack"] = (12f, false), ["death"] = (12f, false), ["dash"] = (14f, false),
         };
 
+        /// <summary>Для batchmode: подключить арт → пересобрать срез → снимок витрины.</summary>
+        public static void BatchRebuild()
+        {
+            WireAll();
+            FotF.EditorTools.Build.SliceBuilder.BuildAll();
+            ArtPreview.Render();
+        }
+
         [MenuItem("FotF/Арт/Подключить сгенерированный арт")]
         public static void WireAll()
         {

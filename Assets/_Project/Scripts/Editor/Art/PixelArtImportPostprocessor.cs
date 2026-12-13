@@ -24,6 +24,11 @@ namespace FotF.EditorTools.Art
             importer.mipmapEnabled = false;
             importer.alphaIsTransparency = true;
             importer.wrapMode = TextureWrapMode.Clamp;
+            if (assetPath.Contains("/Sprites/Env/"))
+            {   // плитки окружения рисуются SpriteRenderer в режиме Tiled — нужен прямоугольный меш
+                var settings = new TextureImporterSettings(); importer.ReadTextureSettings(settings);
+                settings.spriteMeshType = SpriteMeshType.FullRect; importer.SetTextureSettings(settings);
+            }
         }
     }
 }

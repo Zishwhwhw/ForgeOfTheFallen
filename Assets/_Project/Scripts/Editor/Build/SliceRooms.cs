@@ -28,7 +28,7 @@ namespace FotF.EditorTools.Build
         /// </summary>
         public static List<SocketParts> RoomShell(Transform parent, Vector2 dims, Color floorColor)
         {
-            Rect("Floor", parent, Vector2.zero, dims, floorColor, -100);
+            Tiled(Rect("Floor", parent, Vector2.zero, dims, floorColor, -100), FloorTile, Color.Lerp(Color.white, floorColor, 0.35f));
             float w = dims.x, h = dims.y, t = WallThickness;
             var walls = Go("Walls", parent).transform;
             var result = new List<SocketParts>();
@@ -139,7 +139,7 @@ namespace FotF.EditorTools.Build
 
             var fountain = NewRoom("room_fountain", new[] { RoomType.Fountain }, RoomSize.Small, Small, out _, out _);
             var fv = Go("Fountain", fountain.transform, new Vector2(0, 1)).AddComponent<FountainView>();
-            var water = Sprite("Water", fv.transform, CircleSprite, Vector2.zero, new Color(0.17f, 0.6f, 0.96f), 2f, 0);
+            var water = Art(Sprite("Water", fv.transform, CircleSprite, Vector2.zero, new Color(0.17f, 0.6f, 0.96f), 2f, 0), ArtSprite("Props/prop_fountain"));
             UiKit.Set(fv, "water", water);
             fv.fullHeal = ServicePoint("FullHeal", fv.transform, new Vector2(-1.5f, -2f), new Color(0.9f, 0.3f, 0.4f));
             fv.maxHp = ServicePoint("MaxHp", fv.transform, new Vector2(1.5f, -2f), new Color(0.95f, 0.75f, 0.3f));
@@ -147,14 +147,14 @@ namespace FotF.EditorTools.Build
 
             var shrine = NewRoom("room_shrine", new[] { RoomType.Shrine }, RoomSize.Small, Small, out _, out _);
             var sv = Go("Shrine", shrine.transform, new Vector2(0, 1)).AddComponent<ShrineView>();
-            Rect("Pillar", sv.transform, new Vector2(0, 0.8f), new Vector2(1.2f, 1.6f), new Color(0.45f, 0.3f, 0.6f), 0);
+            Art(Rect("Pillar", sv.transform, new Vector2(0, 0.8f), new Vector2(1.2f, 1.6f), new Color(0.45f, 0.3f, 0.6f), 0), ArtSprite("Props/prop_shrine"));
             sv.altar = ServicePoint("Altar", sv.transform, new Vector2(0, -1f), new Color(0.6f, 0.4f, 0.9f));
             SaveRoom(shrine, "room_shrine");
 
             var cage = NewRoom("room_helper_cage", new[] { RoomType.HelperCage }, RoomSize.Small, Small, out _, out _);
             var cg = Go("Cage", cage.transform, new Vector2(0, 0.5f));
             Trigger(cg, new Vector2(1.6f, 1.6f));
-            var closed = Rect("Closed", cg.transform, Vector2.zero, new Vector2(1.4f, 1.6f), new Color(0.55f, 0.55f, 0.6f), 0).gameObject;
+            var closed = Art(Rect("Closed", cg.transform, Vector2.zero, new Vector2(1.4f, 1.6f), new Color(0.55f, 0.55f, 0.6f), 0), ArtSprite("Props/prop_cage")).gameObject;
             var opened = Rect("Opened", cg.transform, new Vector2(0, -0.6f), new Vector2(1.4f, 0.3f), new Color(0.35f, 0.35f, 0.4f), 0).gameObject;
             opened.SetActive(false);
             var cv = cg.AddComponent<HelperCageView>();
@@ -178,6 +178,15 @@ namespace FotF.EditorTools.Build
             var room = NewRoom("room_merchant", new[] { RoomType.Merchant }, RoomSize.Medium, Medium, out _, out _);
             var m = Go("Merchant", room.transform, new Vector2(0, 3), Enemy);
             var body = Rect("Body", m.transform, new Vector2(0, 0.7f), new Vector2(1f, 1.4f), new Color(0.35f, 0.7f, 0.45f), 0, Enemy);
+            var merchantArt = AssetDatabase.LoadAssetAtPath<FotF.View.Animation.SpriteAnimationSet>(Root + "/Art/Sprites/NPC/Merchant/anim_merchant.asset");
+            if (merchantArt && merchantArt.clips.Length > 0 && merchantArt.clips[0].side.Length > 0)
+            {   // торговец PixelLab: анимация покоя, опора у ног
+                Art(body, merchantArt.clips[0].side[0]);
+                body.transform.localPosition = Vector3.zero;
+                UiKit.Set(body.gameObject.AddComponent<FotF.View.Animation.DirectionalSpriteAnimator>(), "animationSet", merchantArt);
+            }
+            var stall = ArtSprite("Props/prop_merchant_stall");
+            if (stall) Sprite("Stall", room.transform, stall, new Vector2(-5.5f, 3.2f), Color.white, 1f, 0);
             var col = m.AddComponent<BoxCollider2D>(); col.size = new Vector2(1f, 1.4f); col.offset = new Vector2(0, 0.7f);
             var speech = WorldText("Speech", m.transform, new Vector2(0, 2.2f), "", 2.5f);
             Rect("Counter", room.transform, new Vector2(0, 1.6f), new Vector2(10, 0.8f), new Color(0.45f, 0.3f, 0.2f), -20);

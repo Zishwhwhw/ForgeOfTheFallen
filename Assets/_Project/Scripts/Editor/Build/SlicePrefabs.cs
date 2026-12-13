@@ -110,12 +110,12 @@ namespace FotF.EditorTools.Build
         static void BuildPickups()
         {
             var gold = Go("pickup_gold", null);
-            Sprite("Body", gold.transform, CircleSprite, Vector2.zero, new Color(1f, 0.85f, 0.2f), 0.3f, 20);
+            Art(Sprite("Body", gold.transform, CircleSprite, Vector2.zero, new Color(1f, 0.85f, 0.2f), 0.3f, 20), ArtSprite("Pickups/pickup_gold"));
             gold.AddComponent<GoldPickupView>();
             Save(gold, "Pickups/pickup_gold");
 
             var mana = Go("pickup_mana_orb", null);
-            Sprite("Body", mana.transform, CircleSprite, Vector2.zero, new Color(0.17f, 0.6f, 0.96f), 0.25f, 20);
+            Art(Sprite("Body", mana.transform, CircleSprite, Vector2.zero, new Color(0.17f, 0.6f, 0.96f), 0.25f, 20), ArtSprite("Pickups/pickup_mana"));
             mana.AddComponent<ManaOrbView>();
             Save(mana, "Pickups/pickup_mana_orb");
 
@@ -125,8 +125,9 @@ namespace FotF.EditorTools.Build
             Save(item, "Pickups/pickup_item");
 
             var bomb = Go("bomb", null);
-            Sprite("Body", bomb.transform, CircleSprite, Vector2.zero, new Color(0.15f, 0.15f, 0.2f), 0.45f, 20);
-            Sprite("Fuse", bomb.transform, CircleSprite, new Vector2(0.12f, 0.22f), new Color(0.97f, 0.46f, 0.13f), 0.12f, 21);
+            var bombArt = ArtSprite("Pickups/pickup_bomb");
+            Art(Sprite("Body", bomb.transform, CircleSprite, Vector2.zero, new Color(0.15f, 0.15f, 0.2f), 0.45f, 20), bombArt);
+            if (!bombArt) Sprite("Fuse", bomb.transform, CircleSprite, new Vector2(0.12f, 0.22f), new Color(0.97f, 0.46f, 0.13f), 0.12f, 21);
             UiKit.Set(bomb.AddComponent<BombView>(), "bomb", Load<ConsumableDefinition>(Root + "/Data/Items/item_bomb.asset"));
             Save(bomb, "Combat/bomb");
         }
@@ -138,7 +139,7 @@ namespace FotF.EditorTools.Build
             {
                 var go = Go(name, null);
                 Trigger(go, new Vector2(2, 2));
-                var visual = Rect("Visual", go.transform, Vector2.zero, new Vector2(2, 2), color, -40);
+                var visual = Tiled(Rect("Visual", go.transform, Vector2.zero, new Vector2(2, 2), color, -40), ArtSprite("Env/" + name), Color.white);
                 var view = go.AddComponent<HazardZoneView>();
                 UiKit.SetValue(view, "kind", (int)kind);
                 UiKit.Set(view, "visual", visual);
@@ -148,7 +149,7 @@ namespace FotF.EditorTools.Build
             foreach (var (name, size, color) in new[] { ("prop_cover", new Vector2(1.5f, 1f), new Color(0.55f, 0.45f, 0.35f)), ("prop_barrel", new Vector2(0.8f, 0.8f), new Color(0.6f, 0.35f, 0.2f)) })
             {
                 var go = Go(name, null, default, Cover);
-                var body = Rect("Body", go.transform, Vector2.zero, size, color, 0, Cover);
+                var body = Art(Rect("Body", go.transform, Vector2.zero, size, color, 0, Cover), ArtSprite("Props/" + name));
                 var box = go.AddComponent<BoxCollider2D>(); box.size = size;
                 var debris = Rect("Debris", go.transform, Vector2.zero, size * 0.8f, color * 0.6f, -30, Cover);
                 debris.gameObject.SetActive(false);
@@ -166,7 +167,7 @@ namespace FotF.EditorTools.Build
         static void BuildPortalAndCorridor()
         {
             var portal = Go("portal", null);
-            Sprite("Ring", portal.transform, RingSprite, Vector2.zero, new Color(0.17f, 0.91f, 0.96f), 1.6f, 10);
+            Art(Sprite("Ring", portal.transform, RingSprite, Vector2.zero, new Color(0.17f, 0.91f, 0.96f), 1.6f, 10), ArtSprite("Props/prop_portal"));
             Sprite("Core", portal.transform, CircleSprite, Vector2.zero, new Color(0.17f, 0.91f, 0.96f, 0.35f), 1.3f, 9);
             var pl = Go("Light", portal.transform).AddComponent<Light2D>();
             pl.lightType = Light2D.LightType.Point; pl.pointLightOuterRadius = 3f; pl.color = new Color(0.17f, 0.91f, 0.96f);
@@ -176,7 +177,7 @@ namespace FotF.EditorTools.Build
 
             const float width = 3f;
             var corridor = Go("corridor", null);
-            var floor = Rect("Floor", corridor.transform, Vector2.zero, new Vector2(4, width), FloorAltColor, -100);
+            var floor = Tiled(Rect("Floor", corridor.transform, Vector2.zero, new Vector2(4, width), FloorAltColor, -100), FloorTile, new Color(0.8f, 0.8f, 0.85f));
             floor.drawMode = SpriteDrawMode.Tiled;
             var left = Go("WallLeft", corridor.transform, new Vector2(0, width * 0.5f + 0.25f), Walls).AddComponent<BoxCollider2D>();
             var right = Go("WallRight", corridor.transform, new Vector2(0, -width * 0.5f - 0.25f), Walls).AddComponent<BoxCollider2D>();

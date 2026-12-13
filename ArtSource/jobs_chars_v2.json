@@ -7,6 +7,32 @@
    "background_job_id": "3db08505-345b-4c36-8fb8-97b97127e73c",
    "character_id": "d67df231-c4cb-464c-91d3-a990f18aa42b",
    "status": "processing"
+  },
+  "anims": {
+   "idle": {
+    "jobs": [
+     "7c319899-a9fd-4f4c-8de9-1d2a85a7fb92"
+    ],
+    "usage": null
+   },
+   "walk": {
+    "jobs": [
+     "e68f4597-604c-4ad5-afea-05b1cf4ad2aa"
+    ],
+    "usage": null
+   },
+   "attack": {
+    "jobs": [
+     "a275630a-49fe-46c0-a316-27daafd78100"
+    ],
+    "usage": null
+   },
+   "death": {
+    "jobs": [
+     "b2da0fcc-4294-4eb4-a0a0-e2d4a53a9918"
+    ],
+    "usage": null
+   }
   }
  },
  "cultist": {
@@ -36,6 +62,32 @@
    "background_job_id": "d47b2b84-92e3-4011-9e02-e740cf404689",
    "character_id": "c43c5c27-13be-4ad8-840a-2814af629da7",
    "status": "processing"
+  },
+  "anims": {
+   "idle": {
+    "jobs": [
+     "a41d4f37-398c-4b43-af25-aa7c13165320"
+    ],
+    "usage": null
+   },
+   "walk": {
+    "jobs": [
+     "5c85f344-5eb4-48ce-aaba-9b941105052b"
+    ],
+    "usage": null
+   },
+   "attack": {
+    "jobs": [
+     "beca8095-17ef-440e-8b2c-bfaace3c6205"
+    ],
+    "usage": null
+   },
+   "death": {
+    "jobs": [
+     "c1feca74-aae9-4d54-88a6-a16f9930ff23"
+    ],
+    "usage": null
+   }
   }
  },
  "skeleton_shieldbearer": {
@@ -46,6 +98,32 @@
    "background_job_id": "b20a8f44-4874-43c8-8352-1954bf960ae8",
    "character_id": "7fd6646e-882a-4815-89f9-daca2890378c",
    "status": "processing"
+  },
+  "anims": {
+   "idle": {
+    "jobs": [
+     "ef49c6d6-3fce-4fa9-ad2e-ae7eb86a51ad"
+    ],
+    "usage": null
+   },
+   "walk": {
+    "jobs": [
+     "f94951b0-be4d-47c7-9aaa-606b7c6253d1"
+    ],
+    "usage": null
+   },
+   "attack": {
+    "jobs": [
+     "a93712e4-5292-465a-8d84-0dc980b35217"
+    ],
+    "usage": null
+   },
+   "death": {
+    "jobs": [
+     "be64ad36-0ed4-4096-aada-92c0cfba2b77"
+    ],
+    "usage": null
+   }
   }
  },
  "bat": {
@@ -56,6 +134,32 @@
    "background_job_id": "4706a10b-4c06-4577-9178-08eb8a88249e",
    "character_id": "92db33c4-ce0e-44e2-a6eb-6a481a0783d8",
    "status": "processing"
+  },
+  "anims": {
+   "idle": {
+    "jobs": [
+     "f6c7a902-9be4-43e6-99c7-925eb5128ef0"
+    ],
+    "usage": null
+   },
+   "walk": {
+    "jobs": [
+     "01319d34-762d-4cd7-9870-1b7595f2e6cd"
+    ],
+    "usage": null
+   },
+   "attack": {
+    "jobs": [
+     "cafbbae0-d3a7-40d3-9633-1995e16a916f"
+    ],
+    "usage": null
+   },
+   "death": {
+    "jobs": [
+     "85e078c3-c0a4-4716-a6e9-7b5121859c33"
+    ],
+    "usage": null
+   }
   }
  },
  "slime": {

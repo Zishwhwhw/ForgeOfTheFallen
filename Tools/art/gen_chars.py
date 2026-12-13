@@ -108,7 +108,8 @@ def animate(ids, names=None):
             if names and name not in names: continue
             if name in anims: continue
             dirs = ["east", "south", "north"] if i == "mage" else ["east"]
-            body = dict(character_id=cid, animation_name=name, directions=dirs, keep_first_frame=False, **p)
+            body = dict(character_id=cid, animation_name=name, directions=dirs, **p)
+            if "template_action" not in p: body["keep_first_frame"] = False
             r = pl.req("POST", "/animate-character", body, timeout=300)
             anims[name] = {"jobs": r.get("background_job_ids") or r.get("background_job_id"), "usage": r.get("usage")}
             print(i, name, r.get("usage"))
