@@ -20,6 +20,8 @@ namespace UnityEngine
         public static void DestroyImmediate(Object obj) { }
         public static void DontDestroyOnLoad(Object target) { }
         public static T FindFirstObjectByType<T>() where T : Object => null;
+        public static T FindAnyObjectByType<T>() where T : Object => null;
+        public static T[] FindObjectsByType<T>() where T : Object => null;
         public static T[] FindObjectsByType<T>(FindObjectsSortMode mode) where T : Object => null;
         public HideFlags hideFlags { get; set; }
     }

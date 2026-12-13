@@ -109,7 +109,7 @@ namespace FotF.View.Enemies
         void Update()
         {
             if (!_initialized || State.IsDead) return;
-            if (_target == null) _target = FindFirstObjectByType<HeroController>();
+            if (_target == null) _target = FindAnyObjectByType<HeroController>();
             float dt = Time.deltaTime;
             if (_contactCooldown > 0f) _contactCooldown -= dt;
 

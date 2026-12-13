@@ -17,7 +17,7 @@ namespace FotF.View.Boss
         public void Run(int damage, float speed, float maxRadius, float thickness, float heroRadius)
         {
             _damage = damage; _speed = Mathf.Max(0.1f, speed); _max = maxRadius; _thickness = Mathf.Max(0.2f, thickness); _heroRadius = heroRadius;
-            _hero = FindFirstObjectByType<HeroController>();
+            _hero = FindAnyObjectByType<HeroController>();
             _running = true;
         }
 

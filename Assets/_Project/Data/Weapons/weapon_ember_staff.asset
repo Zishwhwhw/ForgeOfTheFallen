@@ -37,6 +37,6 @@ MonoBehaviour:
     values: []
   holdType: 4
   sizeClass: 1
-  sprite: {fileID: 0}
-  spriteForwardAngle: 0
-  gripPixel: {x: 0, y: 0}
+  sprite: {fileID: 21300000, guid: d55b355f7488b8f4f822e69c4dafbd8c, type: 3}
+  spriteForwardAngle: 45
+  gripPixel: {x: 8, y: 22}

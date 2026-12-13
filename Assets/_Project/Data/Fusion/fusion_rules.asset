@@ -38,3 +38,10 @@ MonoBehaviour:
   - forge.line.16
   - forge.line.17
   - forge.line.18
+  jackpotLines:
+  - forge.jackpot.01
+  - forge.jackpot.02
+  - forge.jackpot.03
+  repeatLines:
+  - forge.repeat.01
+  - forge.repeat.02

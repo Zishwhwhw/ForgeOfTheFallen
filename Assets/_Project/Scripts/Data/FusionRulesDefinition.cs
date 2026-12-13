@@ -20,5 +20,9 @@ namespace FotF.Data
         public int reforgePrice = 50;
         [Tooltip("Ключи реплик Франкена из темноты (GDD п.155: 15–20 реплик × RU/EN/PL); тексты — Assets/_Project/Localization. Черновые, текст — за владельцем")]
         public string[] frankenLines = { "forge.line.01", "forge.line.02", "forge.line.03" };
+        [Tooltip("Реплики после идеального сплава (после «ИДЕАЛЬНЫЙ СПЛАВ!»); пусто — обычные")]
+        public string[] jackpotLines = { "forge.jackpot.01", "forge.jackpot.02", "forge.jackpot.03" };
+        [Tooltip("Реплики, когда пара уже есть в дневнике сплавов; пусто — обычные")]
+        public string[] repeatLines = { "forge.repeat.01", "forge.repeat.02" };
     }
 }

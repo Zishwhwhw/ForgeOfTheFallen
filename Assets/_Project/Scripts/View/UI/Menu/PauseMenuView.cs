@@ -79,7 +79,7 @@ namespace FotF.View.UI.Menu
 
         static void LockHeroes(bool locked)
         {
-            foreach (var h in FindObjectsByType<HeroController>(FindObjectsSortMode.None)) h.InputLocked = locked;
+            foreach (var h in FindObjectsByType<HeroController>()) h.InputLocked = locked;
         }
 
         void OnDestroy() { if (IsOpen) { FotF.View.Combat.HitStop.Paused = false; Time.timeScale = _timeScaleBefore; } }

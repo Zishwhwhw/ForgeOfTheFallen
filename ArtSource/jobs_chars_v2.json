@@ -1,0 +1,161 @@
+{
+ "rat": {
+  "character_id": "d67df231-c4cb-464c-91d3-a990f18aa42b",
+  "job": "3db08505-345b-4c36-8fb8-97b97127e73c",
+  "resp": {
+   "usage": null,
+   "background_job_id": "3db08505-345b-4c36-8fb8-97b97127e73c",
+   "character_id": "d67df231-c4cb-464c-91d3-a990f18aa42b",
+   "status": "processing"
+  }
+ },
+ "cultist": {
+  "character_id": "56a4689e-3585-440d-ba39-8480b7dc36dc",
+  "job": "a8973030-756c-468c-ae80-5ee3c3c9d743",
+  "resp": {
+   "usage": null,
+   "background_job_id": "a8973030-756c-468c-ae80-5ee3c3c9d743",
+   "character_id": "56a4689e-3585-440d-ba39-8480b7dc36dc",
+   "status": "processing"
+  }
+ },
+ "mage": {
+  "character_id": "08c0d7b6-d7e4-4cef-9139-dbfec1662a7e",
+  "resp": {
+   "usage": null,
+   "background_job_id": "8ea32a45-65a7-415f-a834-08aa1effdb3c",
+   "character_id": "08c0d7b6-d7e4-4cef-9139-dbfec1662a7e",
+   "status": "queued"
+  }
+ },
+ "skeleton_archer": {
+  "character_id": "c43c5c27-13be-4ad8-840a-2814af629da7",
+  "job": "d47b2b84-92e3-4011-9e02-e740cf404689",
+  "resp": {
+   "usage": null,
+   "background_job_id": "d47b2b84-92e3-4011-9e02-e740cf404689",
+   "character_id": "c43c5c27-13be-4ad8-840a-2814af629da7",
+   "status": "processing"
+  }
+ },
+ "skeleton_shieldbearer": {
+  "character_id": "7fd6646e-882a-4815-89f9-daca2890378c",
+  "job": "b20a8f44-4874-43c8-8352-1954bf960ae8",
+  "resp": {
+   "usage": null,
+   "background_job_id": "b20a8f44-4874-43c8-8352-1954bf960ae8",
+   "character_id": "7fd6646e-882a-4815-89f9-daca2890378c",
+   "status": "processing"
+  }
+ },
+ "bat": {
+  "character_id": "92db33c4-ce0e-44e2-a6eb-6a481a0783d8",
+  "job": "4706a10b-4c06-4577-9178-08eb8a88249e",
+  "resp": {
+   "usage": null,
+   "background_job_id": "4706a10b-4c06-4577-9178-08eb8a88249e",
+   "character_id": "92db33c4-ce0e-44e2-a6eb-6a481a0783d8",
+   "status": "processing"
+  }
+ },
+ "slime": {
+  "character_id": "96f71b74-3da0-4228-8dcb-24a07f9d788f",
+  "job": "e44e5866-33a3-4d68-a775-46cb099ecd5f",
+  "resp": {
+   "usage": null,
+   "background_job_id": "e44e5866-33a3-4d68-a775-46cb099ecd5f",
+   "character_id": "96f71b74-3da0-4228-8dcb-24a07f9d788f",
+   "status": "processing"
+  }
+ },
+ "mimic": {
+  "character_id": "86c033c6-e073-4648-a470-54e2ad934fa7",
+  "job": "dbb2f3a6-969d-4221-adfa-1e831efc37b9",
+  "resp": {
+   "usage": null,
+   "background_job_id": "dbb2f3a6-969d-4221-adfa-1e831efc37b9",
+   "character_id": "86c033c6-e073-4648-a470-54e2ad934fa7",
+   "status": "processing"
+  }
+ },
+ "gargoyle": {
+  "character_id": "7bfd6d75-1e34-4560-8446-ef25bcd83120",
+  "job": "e6afadbe-eb5a-4594-b1b9-4b93d77a30c2",
+  "resp": {
+   "usage": null,
+   "background_job_id": "e6afadbe-eb5a-4594-b1b9-4b93d77a30c2",
+   "character_id": "7bfd6d75-1e34-4560-8446-ef25bcd83120",
+   "status": "processing"
+  }
+ },
+ "chimera_rat_bat": {
+  "character_id": "1a7790c7-bf69-4cef-8926-89743dab08f6",
+  "job": "dc1bb634-e594-466e-af1e-5b1f07a9bb2c",
+  "resp": {
+   "usage": null,
+   "background_job_id": "dc1bb634-e594-466e-af1e-5b1f07a9bb2c",
+   "character_id": "1a7790c7-bf69-4cef-8926-89743dab08f6",
+   "status": "processing"
+  }
+ },
+ "chimera_shield_gargoyle": {
+  "character_id": "62d56b06-f28c-42c5-bbbc-c738a86fe685",
+  "job": "c9992142-e7e5-4953-8855-708dff0c8114",
+  "resp": {
+   "usage": null,
+   "background_job_id": "c9992142-e7e5-4953-8855-708dff0c8114",
+   "character_id": "62d56b06-f28c-42c5-bbbc-c738a86fe685",
+   "status": "processing"
+  }
+ },
+ "chimera_archer_cultist": {
+  "character_id": "e10b23d2-d841-46a5-96e2-8d1366fd1f7c",
+  "job": "d9ddbdca-a6e0-418f-bbd6-6b29f3ecf8aa",
+  "resp": {
+   "usage": null,
+   "background_job_id": "d9ddbdca-a6e0-418f-bbd6-6b29f3ecf8aa",
+   "character_id": "e10b23d2-d841-46a5-96e2-8d1366fd1f7c",
+   "status": "processing"
+  }
+ },
+ "captain_of_the_guard": {
+  "character_id": "9595ccd7-ee25-4a67-a5e5-45a10568595a",
+  "job": "e67c632e-e378-436a-a18f-2959e0c161b3",
+  "resp": {
+   "usage": null,
+   "background_job_id": "e67c632e-e378-436a-a18f-2959e0c161b3",
+   "character_id": "9595ccd7-ee25-4a67-a5e5-45a10568595a",
+   "status": "processing"
+  }
+ },
+ "golem": {
+  "character_id": "0ae9fc4b-1b4d-4076-a31a-0d8bd996ee4f",
+  "job": "6b54b90b-9714-410e-8ee8-cd25dbc87260",
+  "resp": {
+   "usage": null,
+   "background_job_id": "6b54b90b-9714-410e-8ee8-cd25dbc87260",
+   "character_id": "0ae9fc4b-1b4d-4076-a31a-0d8bd996ee4f",
+   "status": "processing"
+  }
+ },
+ "shield_minion": {
+  "character_id": "2a9d1a2b-ed0e-4c4a-b045-10db4f2926e8",
+  "job": "d1efe25f-6f11-4f08-ae42-db579db2a7a4",
+  "resp": {
+   "usage": null,
+   "background_job_id": "d1efe25f-6f11-4f08-ae42-db579db2a7a4",
+   "character_id": "2a9d1a2b-ed0e-4c4a-b045-10db4f2926e8",
+   "status": "processing"
+  }
+ },
+ "merchant": {
+  "character_id": "59356ba8-4e5f-42e6-b3c6-f1fa7a57bf13",
+  "job": "c66bc517-a7a4-491d-b01b-ef63a16e3749",
+  "resp": {
+   "usage": null,
+   "background_job_id": "c66bc517-a7a4-491d-b01b-ef63a16e3749",
+   "character_id": "59356ba8-4e5f-42e6-b3c6-f1fa7a57bf13",
+   "status": "processing"
+  }
+ }
+}

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using FotF.Data;
 using FotF.View.Allies;
@@ -226,9 +227,20 @@ namespace FotF.EditorTools.Build
         {
             go.layer = Enemy;
             var body = go.transform.Find("Body");
-            body.localScale = Vector3.one * look.scale;
             var sr = body.GetComponent<SpriteRenderer>();
-            sr.color = look.tint;
+            var art = ArtSet("Enemies", def ? def.id.Replace("enemy.", "") : go.name.Replace("enemy_", ""));
+            if (art)
+            {   // сгенерированный арт (FotF → Арт → Подключить): свой спрайт в натуральную величину, без оттенка
+                body.localScale = Vector3.one;
+                sr.color = Color.white;
+                UiKit.Set(body.GetComponent<DirectionalSpriteAnimator>(), "animationSet", art);
+                if (art.clips.Length > 0 && art.clips[0].side.Length > 0) sr.sprite = art.clips[0].side[0];
+            }
+            else
+            {   // серая коробка: спрайт скелета с оттенком
+                body.localScale = Vector3.one * look.scale;
+                sr.color = look.tint;
+            }
             if (go.TryGetComponent<CircleCollider2D>(out var col)) col.radius = 0.3f * look.scale;
             var rb = go.GetComponent<Rigidbody2D>();
             rb.gravityScale = 0; rb.constraints = RigidbodyConstraints2D.FreezeRotation;
@@ -285,12 +297,23 @@ namespace FotF.EditorTools.Build
             return view;
         }
 
+        /// <summary>Набор анимаций сгенерированного арта: Art/Sprites/&lt;kind&gt;/&lt;FolderId&gt;/anim_&lt;id&gt;.asset (Tools/art/pack_chars.py + ArtWiring).</summary>
+        static SpriteAnimationSet ArtSet(string kind, string id)
+        {
+            var folder = string.Concat(id.Split('_').Select(p => p.Length > 0 ? char.ToUpperInvariant(p[0]) + p.Substring(1) : p));
+            return AssetDatabase.LoadAssetAtPath<SpriteAnimationSet>($"{Root}/Art/Sprites/{kind}/{folder}/anim_{id}.asset");
+        }
+
         // ---------- босс ----------
         static void BuildBoss()
         {
             var skeletonAnim = Load<SpriteAnimationSet>(Root + "/Art/Sprites/Enemies/Skeleton/anim_skeleton.asset");
+            var minionArt = ArtSet("Bosses", "shield_minion");
+            var golemArt = ArtSet("Bosses", "golem");
 
-            var minion = BossBody("boss_shield_minion", skeletonAnim, new Color(0.7f, 0.75f, 0.9f), 1.1f, 0.35f, out var mBody, out var mCol);
+            var minion = minionArt
+                ? BossBody("boss_shield_minion", minionArt, Color.white, 1f, 0.35f, out var mBody, out var mCol)
+                : BossBody("boss_shield_minion", skeletonAnim, new Color(0.7f, 0.75f, 0.9f), 1.1f, 0.35f, out mBody, out mCol);
             var mt = BuildTelegraph(minion.transform, new Vector2(0, 0.35f));
             var mc = minion.AddComponent<ShieldMinionController>();
             UiKit.Set(mc, "body", mBody.GetComponent<DirectionalSpriteAnimator>());
@@ -299,7 +322,9 @@ namespace FotF.EditorTools.Build
             UiKit.Set(mc, "bodyCollider", mCol);
             var minionPrefab = Save(minion, "Boss/boss_shield_minion");
 
-            var golem = BossBody("boss_golem", skeletonAnim, new Color(0.65f, 0.6f, 0.55f), 2.6f, 1f, out var gBody, out var gCol);
+            var golem = golemArt
+                ? BossBody("boss_golem", golemArt, Color.white, 1f, 1f, out var gBody, out var gCol)
+                : BossBody("boss_golem", skeletonAnim, new Color(0.65f, 0.6f, 0.55f), 2.6f, 1f, out gBody, out gCol);
             golem.GetComponent<Rigidbody2D>().mass = 20f;
             var gt = BuildTelegraph(golem.transform, new Vector2(0, 0.8f));
             var gc = golem.AddComponent<BossGolemController>();
@@ -343,7 +368,14 @@ namespace FotF.EditorTools.Build
                 var hc = go.GetComponent<HeroController>();
                 UiKit.Set(hc, "hero", Load<HeroDefinition>(Root + "/Data/Heroes/hero_mage.asset"));
                 UiKit.Set(hc, "secondWeapon", null);
-                go.transform.Find("Body").GetComponent<SpriteRenderer>().color = new Color(0.6f, 0.7f, 1f);   // заглушка: спрайта Мага нет
+                var body = go.transform.Find("Body");
+                var mageArt = AssetDatabase.LoadAssetAtPath<SpriteAnimationSet>(Root + "/Art/Sprites/Heroes/Mage/anim_mage.asset");
+                if (mageArt)
+                {
+                    UiKit.Set(body.GetComponent<DirectionalSpriteAnimator>(), "animationSet", mageArt);
+                    body.GetComponent<SpriteRenderer>().color = Color.white;
+                }
+                else body.GetComponent<SpriteRenderer>().color = new Color(0.6f, 0.7f, 1f);   // заглушка: спрайта Мага нет
             });
         }
 

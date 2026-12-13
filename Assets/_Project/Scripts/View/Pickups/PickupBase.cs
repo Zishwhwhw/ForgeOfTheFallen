@@ -36,7 +36,7 @@ namespace FotF.View.Pickups
         {
             _age += Time.deltaTime;
             if (_taken || _age < pickupDelay) return;
-            if (Hero == null) Hero = FindFirstObjectByType<HeroController>();
+            if (Hero == null) Hero = FindAnyObjectByType<HeroController>();
             if (Hero == null || Hero.State.IsDead) return;
             float radius = attractRadius;
             var mods = CombatContext.ModsOrDefault;

@@ -90,6 +90,7 @@ namespace FotF.View.World
             FotF.View.Audio.AudioDirector.PlayOver("forge"); FotF.View.Audio.AudioDirector.Sfx("forge_ritual");
             var fr = rules ? new FusionRules(rules.dominantWeight, rules.jackpotChance, rules.floorOfBestParent) : FusionRules.Default;
             var parentA = OnA; var parentB = OnB;
+            bool repeat = JournalHint != null && !string.IsNullOrEmpty(JournalHint(parentA, parentB));   // пара уже в дневнике — до записи нового сплава
             var result = FuseOverride != null ? FuseOverride(parentA, parentB) : FusionService.Fuse(parentA, parentB, _rng, fr);
             LastResult = result;
             float total = rules ? rules.ritualSeconds : 3.2f, t = 0f;
@@ -116,9 +117,18 @@ namespace FotF.View.World
             Fused?.Invoke(result, parentA, parentB);
             FotF.View.Audio.AudioDirector.Sfx(result.Jackpot ? "jackpot" : "forge_done");
             FotF.View.Audio.AudioDirector.Restore();
-            var lines = rules ? rules.frankenLines : null;
-            Say((result.Jackpot ? Loc.T("forge.jackpot") : "") + (lines != null && lines.Length > 0 ? Loc.T(lines[_rng.NextInt(0, lines.Length)]) : ""));
+            Say((result.Jackpot ? Loc.T("forge.jackpot") : "") + Line(result.Jackpot, repeat));
             Busy = false;
+        }
+
+        /// <summary>Реплика Франкена после сплава: джекпот → jackpotLines, повтор пары из дневника → repeatLines, иначе frankenLines.</summary>
+        string Line(bool jackpot, bool repeat)
+        {
+            if (!rules) return "";
+            var lines = jackpot && rules.jackpotLines != null && rules.jackpotLines.Length > 0 ? rules.jackpotLines
+                      : repeat && rules.repeatLines != null && rules.repeatLines.Length > 0 ? rules.repeatLines
+                      : rules.frankenLines;
+            return lines != null && lines.Length > 0 ? Loc.T(lines[_rng.NextInt(0, lines.Length)]) : "";
         }
 
         void Set(bool a, WeaponInstance w)
