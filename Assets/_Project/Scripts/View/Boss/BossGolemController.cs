@@ -146,6 +146,7 @@ namespace FotF.View.Boss
             if (dealt <= 0) return;
             ShowNumber(dealt, hit.IsCrit);
             if (flash) flash.Flash();
+            CombatContext.HitFx((Vector2)transform.position + Vector2.up * 0.8f, hit.Payload.Elements);
             if (State.Hp <= 0) { State.Phase = BossPhase.Dead; Die(); }
         }
 

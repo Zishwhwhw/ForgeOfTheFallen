@@ -43,7 +43,13 @@ namespace FotF.View.Pickups
             if (Magnetic && mods != null && mods.Magnet) radius = Mathf.Max(radius, mods.MagnetRadius);
             if (_forced) radius = float.MaxValue;
             Vector2 to = Hero.transform.position - transform.position;
-            if (to.magnitude <= 0.35f) { _taken = true; Collect(Hero); Destroy(gameObject); return; }
+            if (to.magnitude <= 0.35f)
+            {
+                _taken = true; Collect(Hero);
+                var lib = CombatContext.Current ? CombatContext.Current.FxLib : null;
+                if (lib && lib.pickupSparkle) CombatContext.Fx(lib.pickupSparkle, transform.position, 0f, 1f, 31);
+                Destroy(gameObject); return;
+            }
             if (to.magnitude <= radius) transform.position += (Vector3)(to.normalized * attractSpeed * Time.deltaTime);
         }
 

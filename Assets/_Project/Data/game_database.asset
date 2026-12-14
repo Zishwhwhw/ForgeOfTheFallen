@@ -91,6 +91,7 @@ MonoBehaviour:
   constants: {fileID: 11400000, guid: b7d8c42380e75ca43863a0101b6faa3d, type: 2}
   fusion: {fileID: 11400000, guid: a1c4976f21ae8c749b2f6fae9f453d20, type: 2}
   gameFeel: {fileID: 11400000, guid: ea50e21c16087604ba596ab7db63d196, type: 2}
+  fx: {fileID: 11400000, guid: 915b5e6db302bb34ab10d2a3360da87e, type: 2}
   localization:
   - {fileID: 4900000, guid: 3c5ac958e042a799ae5e9ac2fd15514d, type: 3}
   - {fileID: 4900000, guid: 3fa1cd2106cd3a1848928c3fcdaddf1e, type: 3}

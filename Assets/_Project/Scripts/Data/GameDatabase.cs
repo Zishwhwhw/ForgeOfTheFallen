@@ -23,6 +23,8 @@ namespace FotF.Data
         public BalanceConstants constants;
         public FusionRulesDefinition fusion;
         public GameFeelSettings gameFeel;
+        [Tooltip("Боевые эффекты: взрыв, искры, вспышки, снаряды стихий (PixelLab /vfx)")]
+        public FxLibrary fx;
         /// <summary>Таблицы текстов RU/EN/PL (Assets/_Project/Localization/*.json), кладёт импортёр.</summary>
         public TextAsset[] localization = Array.Empty<TextAsset>();
 

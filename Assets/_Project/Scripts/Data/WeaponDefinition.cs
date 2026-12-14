@@ -46,6 +46,8 @@ namespace FotF.Data
         public float meleeArcDegrees = 120f;
         [Tooltip("Срезает вражеские пули во взмахе (Вечный меч)")]
         public bool cutsProjectiles;
+        [Tooltip("Вид снаряда (стрела, дробь). Пусто — по стихии из FxLibrary, иначе спрайт префаба (гвоздь)")]
+        public FxAnimation projectileLook;
 
         [Header("Статус и механика (GDD §7.1)")]
         [Range(0f, 1f), Tooltip("Шанс наложить статус своей стихии при попадании (Искровой посох: шок 20%)")]

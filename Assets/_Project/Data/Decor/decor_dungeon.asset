@@ -1,0 +1,125 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4425becf3576994ab0b33fdf7688bc2, type: 3}
+  m_Name: decor_dungeon
+  m_EditorClassIdentifier: FotF.Data::FotF.Data.DecorRuleSet
+  seed: 11
+  pathWidth: 1.8
+  rules:
+  - name: "\u041E\u0433\u043E\u043D\u044C \u0443 \u0441\u0435\u0432\u0435\u0440\u043D\u043E\u0439 \u0441\u0442\u0435\u043D\u044B"
+    prefabs:
+    - {fileID: 8071043274630990080, guid: 631e0733f953e494fb04de750f5cadec, type: 3}
+    - {fileID: 3709232114194674184, guid: b04f5cc0430fc514da614d63ff6c31b6, type: 3}
+    - {fileID: 4799049217401127232, guid: 85386b06c33342443b5d48b2b006bcd0, type: 3}
+    - {fileID: 1766061345052894224, guid: 6812b1ba22ca5d44b8c517337e009e57, type: 3}
+    place: 6
+    anchor: 
+    anchorRange: {x: 1.5, y: 3.5}
+    density: 14
+    minDistance: 4.5
+    clusterScale: 0
+    clusterThreshold: 0.5
+    blocks: 1
+    randomFlip: 1
+    scale: {x: 1, y: 1}
+  - name: "\u0423\u0431\u0440\u0430\u043D\u0441\u0442\u0432\u043E \u0443 \u0441\u0435\u0432\u0435\u0440\u043D\u043E\u0439 \u0441\u0442\u0435\u043D\u044B"
+    prefabs:
+    - {fileID: 4347494146518347183, guid: 1867bca8075a27340b559e59fee1bfeb, type: 3}
+    - {fileID: 6086410123319751984, guid: 9fa3d4e57018156449570d3fca878439, type: 3}
+    - {fileID: 984313626307121192, guid: 2dab12c6790223a43bca66a24ade551c, type: 3}
+    - {fileID: 816843972062167980, guid: 9f8396bf5c3d87c47a48d96c557cbc28, type: 3}
+    - {fileID: 3548899366957247990, guid: 153869420f35bd949bf4ec78e7a0c50f, type: 3}
+    - {fileID: 6989321223159780400, guid: 96059932ff573664a9f94e3f1e2b8639, type: 3}
+    - {fileID: 8770600212037395893, guid: 44e4cf4a5094a7643997bf79ba857832, type: 3}
+    - {fileID: 7673430067696273967, guid: c5f927d03eb46584bbbeb330303aedc7, type: 3}
+    - {fileID: 1649762890992500245, guid: 9348952ac2468c54389def6570f0a8bc, type: 3}
+    - {fileID: 6000156881088885294, guid: 34a60ad404762a74abfe339ebdb7de67, type: 3}
+    - {fileID: 4884361546157206435, guid: 6ba57fbf753506f418f194a66721febf, type: 3}
+    - {fileID: 6909261014069943564, guid: 6d2d3234b2c7ef54a8f1c4391cc26f87, type: 3}
+    place: 6
+    anchor: 
+    anchorRange: {x: 1.5, y: 3.5}
+    density: 22
+    minDistance: 2.2
+    clusterScale: 0
+    clusterThreshold: 0.5
+    blocks: 1
+    randomFlip: 1
+    scale: {x: 1, y: 1}
+  - name: "\u041F\u0430\u0443\u0442\u0438\u043D\u0430 \u043F\u043E \u0443\u0433\u043B\u0430\u043C"
+    prefabs:
+    - {fileID: 1445174839888955919, guid: 930584f9de90a96428285b1c097fc9ed, type: 3}
+    - {fileID: 2134239034342681916, guid: 76a21b9175b20a2478405bdf4cd3e53e, type: 3}
+    place: 7
+    anchor: 
+    anchorRange: {x: 1.5, y: 3.5}
+    density: 100
+    minDistance: 3
+    clusterScale: 0
+    clusterThreshold: 0.5
+    blocks: 0
+    randomFlip: 1
+    scale: {x: 1, y: 1}
+  - name: "\u0425\u043B\u0430\u043C \u0443 \u0441\u0442\u0435\u043D"
+    prefabs:
+    - {fileID: 911433096247646708, guid: 064340dd87a31fd4ab0ffe4c3e9fdf29, type: 3}
+    - {fileID: 7283547362353242634, guid: ff7efb06f1397454ea5fcf8e951a4d9c, type: 3}
+    - {fileID: 5575687676880706165, guid: 481d95819268f8a448029768c74d9d23, type: 3}
+    - {fileID: 8770600212037395893, guid: 44e4cf4a5094a7643997bf79ba857832, type: 3}
+    - {fileID: 6000156881088885294, guid: 34a60ad404762a74abfe339ebdb7de67, type: 3}
+    - {fileID: 4884361546157206435, guid: 6ba57fbf753506f418f194a66721febf, type: 3}
+    place: 1
+    anchor: 
+    anchorRange: {x: 1.5, y: 3.5}
+    density: 7
+    minDistance: 2.6
+    clusterScale: 0
+    clusterThreshold: 0.5
+    blocks: 1
+    randomFlip: 1
+    scale: {x: 1, y: 1}
+  - name: "\u041A\u043E\u0441\u0442\u0438 \u0438 \u0441\u0432\u0435\u0447\u0438 \u0443 \u0441\u0442\u0435\u043D"
+    prefabs:
+    - {fileID: 2225251545220954625, guid: d8ca024394a5b9f4ea787d56aee83719, type: 3}
+    - {fileID: 2841613540060730894, guid: 7f921661877b37945bd1c4fdccf0c5c7, type: 3}
+    - {fileID: 8103507628573909455, guid: 63b50da0a0b5f8e41869a40bb59091fb, type: 3}
+    - {fileID: 5233131093890224532, guid: cba5fc0f4c636554f9772a86c162bce1, type: 3}
+    - {fileID: 5257346621257541249, guid: 0edc989e3422d094b9ea3a56eef65708, type: 3}
+    - {fileID: 6490363221824132811, guid: 6ea58dceeeae7ab41b342a7d6dff2450, type: 3}
+    - {fileID: 5513042040020678448, guid: 374a539f0a090ea45938cef3f255f798, type: 3}
+    place: 1
+    anchor: 
+    anchorRange: {x: 1.5, y: 3.5}
+    density: 7
+    minDistance: 2.2
+    clusterScale: 0
+    clusterThreshold: 0.5
+    blocks: 0
+    randomFlip: 1
+    scale: {x: 1, y: 1}
+  - name: "\u041F\u043E\u043B: \u0442\u0440\u0435\u0449\u0438\u043D\u044B, \u043C\u043E\u0445"
+    prefabs:
+    - {fileID: 1861502092577407192, guid: 92995740914b1a44c960859a3a6e31f4, type: 3}
+    - {fileID: 1726348347852715037, guid: 1286ee4dd314c5644b9f7c5d5228d052, type: 3}
+    - {fileID: 7900217487174174076, guid: 6f0eefe57ec3ad1408b5f5dbfeb9ef56, type: 3}
+    - {fileID: 1600599479834073881, guid: 8292ace66753ef741a81f15cf0d531c0, type: 3}
+    - {fileID: 3824302592267930996, guid: f3a8aef549212084c819d919ce2de0df, type: 3}
+    place: 0
+    anchor: 
+    anchorRange: {x: 1.5, y: 3.5}
+    density: 2.6
+    minDistance: 3
+    clusterScale: 4
+    clusterThreshold: 0.35
+    blocks: 0
+    randomFlip: 1
+    scale: {x: 1, y: 1}

@@ -37,6 +37,26 @@ def concept(name, size):
     c.paste(im, ((size - im.width) // 2, (size - im.height) // 2)); return c
 
 
+def lobby(name, size):
+    """Вырезка концепта лобби (ArtSource/concepts/refuge_ring/crops/lobby_*.png, владелец 14.12) → вписать в квадрат size."""
+    im = Image.open(os.path.join(ROOT, "ArtSource", "concepts", "refuge_ring", "crops", f"lobby_{name}.png")).convert("RGBA")
+    c = Image.new("RGBA", (size, size), (0, 0, 0, 0)); im.thumbnail((size, size), Image.LANCZOS)
+    c.paste(im, ((size - im.width) // 2, (size - im.height) // 2)); return c
+
+
+RL64 = lambda *names: (lambda: [lobby(n, 64) for n in names] + [ref("Refuge/r2_tent.png", 64)])
+RL48 = lambda *names: (lambda: [lobby(n, 48) for n in names] + [ref("Refuge/r2_crates.png", 48)])
+RL32 = lambda *names: (lambda: [lobby(n, 32) for n in names] + [ref("Refuge/r2_mushrooms.png", 32)])
+
+RF32 = lambda: [ref("Refuge/l3_stump.png", 32), ref("Refuge/r2_mushrooms.png", 32)]
+RF48 = lambda: [ref("Refuge/l3_barrels.png", 48), ref("Refuge/r2_rocks.png", 48)]
+RF64 = lambda: [ref("Refuge/l3_rug.png", 64), ref("Refuge/r2_rocks.png", 64)]
+
+# подземелье замка (рассыпатель decor_dungeon): стиль — синий камень пола/стен, бочка и укрытие срезов
+DG32 = lambda: [ref("Props/prop_barrel.png", 32), ref("Env/env_castle_wall.png", 32)]
+DG48 = lambda: [ref("Props/prop_cover.png", 48), ref("Props/prop_barrel.png", 48)]
+DG64 = lambda: [ref("Props/prop_cover.png", 64), ref("Props/prop_door_locked.png", 64)]
+
 RC64 = lambda *names: (lambda: [concept(n, 64) for n in names] + [ref("Props/prop_training_dummy.png", 64)])
 RC48 = lambda *names: (lambda: [concept(n, 48) for n in names] + [ref("Props/prop_chest.png", 48)])
 
@@ -79,6 +99,71 @@ SPECS = {
     "r2_rocks": (RC48("cliff"), "pile of rounded grey-violet cave boulders with moss patches"),
     "r2_pedestal": (RC48("portal"), "round low stone hero pedestal of grey-violet blocks with a red cloth runner and two small lit brass candles"),
     "r2_weapon_rack": (RC64("dummies", "forge"), "wooden weapon display rack with iron hooks, a small red banner with a golden sun emblem on top, empty pegs, standing on two legs"),
+    # убежище v3 «Кольцо» — остров лобби по концепту lobby.webp (владелец 14.12: максимализм, всё забито)
+    "l3_campfire": (RL64("campfire"), "big camp bonfire: logs burning with tall warm orange flames in a ring of grey stones, a wooden tripod over it with a hanging black iron cauldron of bubbling orange stew"),
+    "l3_tent": (RL64("tent_r"), "survivors' tent: cream canvas tent with two square colourful patches, open front flap showing a rolled bedroll inside, a small wooden chest beside it"),
+    "l3_tent_b": (RL64("tent_l", "tent_r"), "small lean-to tent of patched cream canvas over wooden poles, a hanging lantern on the front pole, a green bedroll inside"),
+    "l3_jukebox": (RL64("jukebox"), "music automaton built from scrap: riveted brass and iron box on small wheels with a big brass gramophone horn on top, glowing orange tubes, gears and a round speaker grille"),
+    "l3_sofa": (RL64("sofa"), "old worn three-seat sofa in faded brown fabric covered with colourful square patches and two cushions, seen from top-down 3/4"),
+    "l3_crate_table": (RL48("sofa"), "small low table made of a wooden crate with two tin mugs and a teapot on top"),
+    "l3_rug": (RL64("sofa"), "flat rectangular woven rug in faded red and blue with a fringe, lying on the floor, top-down"),
+    "l3_notice_board": (RL64("board"), "wooden notice board on two posts with a carved top, covered with pinned yellowed quest papers, a small map and wanted posters"),
+    "l3_altar": (RL64("altar"), "mystic stone altar: square grey stone block with a glowing violet rune circle on top, two short stone pillars beside it with floating pink and cyan glowing runes, open books on the floor"),
+    "l3_log_bench": (RL48("campfire", "log_bench"), "long wooden log bench: a sawn log lying on its side with a blue cushion on top"),
+    "l3_stump": (RL32("stump"), "short sawn tree stump used as a seat, rings visible on top"),
+    "l3_firewood": (RL48("firewood"), "neat stack of chopped firewood logs, an axe stuck in the top log"),
+    "l3_laundry": (RL64("laundry", "tent_l"), "laundry line: two wooden poles with a rope between them, hanging shirts, trousers and socks in faded colours"),
+    "l3_crates_sacks": (RL48("crates"), "pile of supplies: two wooden crates, a burlap grain sack and a blue folded blanket on top"),
+    "l3_barrels": (RL48("barrels", "toolbox"), "two wooden barrels with iron bands standing side by side"),
+    "l3_toolbox": (RL32("toolbox"), "small red metal toolbox with a handle, a wrench lying beside it"),
+    "l3_backpack": (RL32("crates"), "brown leather traveller's backpack with a rolled blanket strapped on top"),
+    "l3_books": (RL32("altar"), "small stack of old leather books with a lit candle on top"),
+    "l3_bedroll": (RL48("tent_r"), "unrolled green bedroll with a small pillow lying flat on the ground, top-down"),
+    "l3_pennants": (RL64("tent_r"), "string of small colourful triangular pennant flags hanging between two thin wooden poles, horizontal"),
+    "l3_bridge": (RL64("bridge"), "horizontal rope bridge segment: wooden planks running across with thick ropes along both sides, seen from top-down, spans the full width"),
+    "l3_stairs": (RL64("stairs"), "wide wooden staircase going up and away from the viewer, planks with rope railings and a lantern post on one side, seen from top-down 3/4"),
+    "l3_crystals": (RL48("bridge", "laundry"), "cluster of glowing cyan cave crystals growing out of a dark violet rock"),
+    "l3_cushion": (RL32("campfire"), "single square cushion with a stitched patch lying on the ground"),
+    "l3_pot_stand": (RL32("campfire"), "small wooden barrel with a ladle and a wooden bowl on top"),
+    # мелкий декор для рассыпателя (заполнение пола, берега, воды) — без земли под предметом
+    "d_grass": (RF32, "small tuft of dark green cave grass blades, a few blades, no ground under it, tiny"),
+    "d_grass_b": (RF32, "small tuft of yellow-green dry grass with two tiny white flowers, no ground under it, tiny"),
+    "d_pebbles": (RF32, "three small grey-violet pebbles lying flat on the ground, top-down, tiny, no ground"),
+    "d_reeds": (RF48, "clump of tall green reeds and two brown cattails growing up, seen from low top-down, no ground, no water"),
+    "d_lily": (RF32, "two round green lily pads with one small pink flower floating flat, seen from top-down, no water around"),
+    "d_water_rock": (RF48, "dark grey-violet boulder sticking out of water with moss on top and two small glowing teal crystals, no water drawn"),
+    "d_flagstones": (RF64, "flat patch of irregular grey flagstone paving slabs with dark gaps between them, lying flat on the floor, seen from top-down, roughly round patch"),
+    "d_crack": (RF32, "thin dark crack in a dirt floor with two small stones, flat, top-down, tiny"),
+    "d_flowers": (RF32, "small cluster of glowing blue and pink cave flowers on short stems, no ground, tiny"),
+    "d_bones": (RF32, "small pile of old bones and a cracked skull lying flat on the floor, top-down, tiny"),
+    "d_bucket": (RF32, "small wooden bucket with iron band and water inside, tiny"),
+    "d_sack": (RF32, "single burlap grain sack tied with rope, slumped, tiny"),
+    "d_lantern_floor": (RF32, "small brass lantern standing on the floor with a warm orange flame inside, tiny"),
+    "d_shore_rocks": (RF48, "row of small rounded grey stones and pebbles along a shoreline, seen from top-down, no water, no grass"),
+    # подземелье замка: убранство комнат (рассыпатель decor_dungeon) и решётки дверей
+    "dg_brazier": (DG48, "iron brazier on three legs with burning orange fire and embers, dungeon, standing on the floor"),
+    "dg_torch_stand": (DG48, "tall iron torch stand with a burning torch and orange flame on top, dungeon, standing on the floor"),
+    "dg_rubble": (DG48, "pile of broken blue-grey stone blocks and rubble with dust, fallen from a castle wall"),
+    "dg_pillar_broken": (DG64, "broken blue-grey stone column stump with cracks and moss, the top snapped off, debris at the base"),
+    "dg_crates": (DG48, "two stacked old wooden crates with iron corner bands, one with a cracked lid, dungeon storage"),
+    "dg_pots": (DG32, "three clay pots and an amphora standing together, one cracked, dungeon"),
+    "dg_candles": (DG32, "cluster of melted white candles of different heights with small flames and wax drips on the floor"),
+    "dg_statue": (DG64, "small stone gargoyle statue crouching on a square pedestal, weathered blue-grey stone, cracks"),
+    "dg_banner": (DG64, "tattered dark red cloth banner hanging from an iron pole stand with a crossbar, torn bottom edge, no emblem"),
+    "dg_weapon_rack": (DG48, "wooden weapon rack with two rusty spears and an old shield leaning, dungeon"),
+    "dg_chains": (DG48, "heavy rusty iron chains and shackles lying in a heap on the floor"),
+    "dg_puddle": (DG48, "flat dark water puddle on the floor reflecting a little blue light, irregular shape, seen from top-down, no floor around it"),
+    "dg_moss": (DG32, "flat patch of green moss with tiny white mushrooms growing between floor cracks, seen from top-down, no floor around it"),
+    "dg_cracks": (DG48, "thin dark cracks spreading on a stone floor, only the black crack lines and a few small chips, seen from top-down, no floor around it"),
+    "dg_cobweb": (DG32, "white dusty cobweb stretched in a corner, triangular, top-down, no wall around it"),
+    "dg_grate": (DG32, "square rusty iron floor drain grate, flat, seen from top-down"),
+    "dg_skull_pile": (DG32, "small pile of skulls and bones with a melted candle on top, dungeon"),
+    "dg_bars": (DG64, "iron portcullis gate of thick vertical bars with horizontal crossbars and spiked bottom ends, wide, front view, no wall around it"),
+    "dg_bars_side": (DG32, "narrow iron portcullis seen from the side: one thick vertical iron beam with rivets and a spiked bottom, tall and thin, no wall"),
+    # ориентир «разрушенный тронный зал» (GDD §8, решение 13.12) и лавка торговца
+    "dg_throne": (DG64, "ruined stone throne with a cracked tall back, torn red velvet cushion, gold trim, rubble at its base, castle throne hall"),
+    "dg_merchant_table": (DG64, "long wooden merchant table with a green cloth, small scales, a coin purse and potion bottles on top, front view"),
+    "dg_display_stand": (DG32, "small wooden display pedestal with a red cloth on top, empty, for an item for sale"),
     # пикапы (лист 09: валюта 1b, зелья 2a, бомба 3) — мелко в центре холста 32
     "pickup_gold": (R32, "small pile of three gold coins with a brass rim, tiny, in the center"),
     "pickup_mana": (R32, "small glowing blue mana orb set in a brass riveted cup, tiny, in the center"),

@@ -17,6 +17,8 @@ namespace FotF.View.Combat
         [SerializeField] DamageNumberView damageNumberPrefab;
         [SerializeField] ExplosionFxView explosionPrefab;
         [SerializeField] ChainFxView chainPrefab;
+        [Tooltip("Носитель покадровых эффектов (FX/fx_sprite)")]
+        [SerializeField] SpriteFxView fxPrefab;
         [Tooltip("Грозовая сфера — ульта Мага (GDD §4.2)")]
         [SerializeField] StormSphereView stormSpherePrefab;
         [SerializeField] Pickups.GoldPickupView goldPrefab;
@@ -74,7 +76,34 @@ namespace FotF.View.Combat
 
         public StormSphereView StormSpherePrefab => stormSpherePrefab;
 
-        public void Explosion(Vector2 at, float radius) { if (explosionPrefab) Instantiate(explosionPrefab, at, Quaternion.identity).Play(radius); GameFeel.Shake(1.5f); }
+        public FxLibrary FxLib => database ? database.fx : null;
+
+        public void Explosion(Vector2 at, float radius)
+        {
+            var lib = FxLib;
+            if (lib && lib.explosion && fxPrefab) Spawn(lib.explosion, at, 0f, Mathf.Max(0.6f, radius), 40);    // кадр 64 px = 2 юнита ≈ диаметр 2r при r=1
+            else if (explosionPrefab) Instantiate(explosionPrefab, at, Quaternion.identity).Play(radius);
+            GameFeel.Shake(1.5f);
+        }
+
+        /// <summary>Разовый/повторяющийся эффект в точке; без контекста или арта — ничего.</summary>
+        public static SpriteFxView Fx(FxAnimation anim, Vector2 at, float angleDeg = 0f, float scale = 1f, int order = 30)
+            => Current ? Current.Spawn(anim, at, angleDeg, scale, order) : null;
+
+        /// <summary>Вспышка попадания по стихиям удара (искры — физический).</summary>
+        public static void HitFx(Vector2 at, Element[] elements)
+        {
+            var lib = Current ? Current.FxLib : null;
+            if (lib) Fx(lib.HitFor(elements), at + Random.insideUnitCircle * 0.12f, Random.Range(0f, 360f), 1f, 45);
+        }
+
+        SpriteFxView Spawn(FxAnimation anim, Vector2 at, float angleDeg, float scale, int order)
+        {
+            if (!anim || !fxPrefab || anim.frames.Length == 0) return null;
+            var fx = Instantiate(fxPrefab, at, Quaternion.Euler(0, 0, angleDeg));
+            fx.Play(anim, scale, order);
+            return fx;
+        }
         public void Chain(Vector2[] points) { if (chainPrefab && points.Length > 1) Instantiate(chainPrefab, points[0], Quaternion.identity).Play(points); }
 
         public void DropGold(Vector2 at, int amount)

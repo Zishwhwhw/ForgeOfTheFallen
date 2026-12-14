@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8f6eba4b419a1e4ea73192599399fa6, type: 3}
+  m_Name: fx_muzzle_flash
+  m_EditorClassIdentifier: FotF.Data::FotF.Data.FxAnimation
+  id: fx_muzzle_flash
+  frames:
+  - {fileID: 196941958, guid: 7535df398b5792c41825a585f44a72f0, type: 3}
+  - {fileID: -226735678, guid: 7535df398b5792c41825a585f44a72f0, type: 3}
+  - {fileID: -91714576, guid: 7535df398b5792c41825a585f44a72f0, type: 3}
+  fps: 24
+  loop: 0
+  scale: 1

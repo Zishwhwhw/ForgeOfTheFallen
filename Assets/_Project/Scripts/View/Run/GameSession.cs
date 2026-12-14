@@ -26,6 +26,8 @@ namespace FotF.View.Run
 
         /// <summary>Герой следующего забега (выбирается в убежище).</summary>
         public static string SelectedHeroId { get; set; }
+        /// <summary>«Играть» из меню → убежище открывается выбором героя (GDD §4.3); после забега — сразу выбранный герой.</summary>
+        public static bool OpenHeroSelect { get; set; } = true;
 
         public static ProfileState Profile
         {

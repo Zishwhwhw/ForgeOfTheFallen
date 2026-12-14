@@ -6,6 +6,25 @@
       "headers": {
         "Authorization": "Bearer ${RETRO_DIFFUSION_API_KEY}"
       }
+    },
+    "unityMCP": {
+      "command": "python",
+      "args": [
+        "-m",
+        "uv",
+        "tool",
+        "run",
+        "--from",
+        "mcpforunityserver==10.3.0",
+        "mcp-for-unity",
+        "--transport",
+        "stdio"
+      ],
+      "env": {
+        "UV_CACHE_DIR": "D:/game/.uv-cache",
+        "TMP": "D:/game/.uv-cache/tmp",
+        "TEMP": "D:/game/.uv-cache/tmp"
+      }
     }
   }
 }

@@ -34,7 +34,7 @@ namespace FotF.View.UI.Menu
             if (play) play.Select();
         }
 
-        void Play() => SceneManager.LoadScene(GameSession.Profile.PrologueDone ? GameSession.HubScene : GameSession.PrologueScene);
+        void Play() { GameSession.OpenHeroSelect = true; SceneManager.LoadScene(GameSession.Profile.PrologueDone ? GameSession.HubScene : GameSession.PrologueScene); }
 
         void OpenSettings()
         {

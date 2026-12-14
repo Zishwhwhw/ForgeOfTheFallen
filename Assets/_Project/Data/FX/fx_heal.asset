@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8f6eba4b419a1e4ea73192599399fa6, type: 3}
+  m_Name: fx_heal
+  m_EditorClassIdentifier: FotF.Data::FotF.Data.FxAnimation
+  id: fx_heal
+  frames:
+  - {fileID: 2125592345, guid: d0fa67141d2e5504eb743e0b70545ebe, type: 3}
+  - {fileID: -413071104, guid: d0fa67141d2e5504eb743e0b70545ebe, type: 3}
+  - {fileID: 1537848865, guid: d0fa67141d2e5504eb743e0b70545ebe, type: 3}
+  - {fileID: -1159091945, guid: d0fa67141d2e5504eb743e0b70545ebe, type: 3}
+  - {fileID: -153539890, guid: d0fa67141d2e5504eb743e0b70545ebe, type: 3}
+  - {fileID: 1876654966, guid: d0fa67141d2e5504eb743e0b70545ebe, type: 3}
+  - {fileID: -1614478502, guid: d0fa67141d2e5504eb743e0b70545ebe, type: 3}
+  - {fileID: 1023272282, guid: d0fa67141d2e5504eb743e0b70545ebe, type: 3}
+  fps: 12
+  loop: 0
+  scale: 1

@@ -176,7 +176,13 @@ namespace FotF.View.Combat
         {
             if (projectilePrefab == null) return;
             Vector3 origin = muzzle ? muzzle.position : transform.position;
-            Instantiate(projectilePrefab, origin, Quaternion.identity).Launch(shot, team);
+            var p = Instantiate(projectilePrefab, origin, Quaternion.identity);
+            var lib = CombatContext.Current ? CombatContext.Current.FxLib : null;
+            var look = _def && _def.projectileLook ? _def.projectileLook : lib ? lib.ProjectileFor(shot.Hit.Elements) : null;
+            if (look) p.SetLook(look);
+            p.Launch(shot, team);
+            bool gun = (Hold == HoldType.Pistol || Hold == HoldType.TwoHandGun) && !(_def && _def.family == WeaponFamily.Crossbow);
+            if (lib && gun) CombatContext.Fx(lib.muzzleFlash, origin, shot.AngleDeg, 1f, 40);     // вспышка из дула; арбалет — без неё
             if (shot.Delay > 0f) _poseTime = 0f;                                      // очередь: откат на каждый выстрел
         }
 

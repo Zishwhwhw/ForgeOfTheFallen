@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8f6eba4b419a1e4ea73192599399fa6, type: 3}
+  m_Name: fx_storm_orb
+  m_EditorClassIdentifier: FotF.Data::FotF.Data.FxAnimation
+  id: fx_storm_orb
+  frames:
+  - {fileID: 1545802169, guid: 39e4147049ecd334da704bc47e2cd17c, type: 3}
+  - {fileID: 1069632713, guid: 39e4147049ecd334da704bc47e2cd17c, type: 3}
+  - {fileID: -1326027594, guid: 39e4147049ecd334da704bc47e2cd17c, type: 3}
+  - {fileID: 1473477126, guid: 39e4147049ecd334da704bc47e2cd17c, type: 3}
+  - {fileID: 657455541, guid: 39e4147049ecd334da704bc47e2cd17c, type: 3}
+  - {fileID: 371969138, guid: 39e4147049ecd334da704bc47e2cd17c, type: 3}
+  fps: 12
+  loop: 1
+  scale: 1

@@ -173,4 +173,5 @@ MonoBehaviour:
   wallMask:
     serializedVersion: 2
     m_Bits: 256
+  art: {fileID: 5427826973390717986}
   homingRange: 7

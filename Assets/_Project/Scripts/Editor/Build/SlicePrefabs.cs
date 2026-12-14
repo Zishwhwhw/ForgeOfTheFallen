@@ -51,6 +51,7 @@ namespace FotF.EditorTools.Build
         {
             BuildEnemyArrow();
             BuildFx();
+            BuildDecorPrefabs();
             BuildPickups();
             BuildHazardsAndCover();
             BuildPortalAndCorridor();
@@ -66,7 +67,7 @@ namespace FotF.EditorTools.Build
         static void BuildEnemyArrow()
         {
             const string nail = PrefabRoot + "/Projectiles/proj_nail.prefab", arrow = PrefabRoot + "/Projectiles/proj_enemy_arrow.prefab";
-            EditPrefab(nail, go => UiKit.SetMask(go.GetComponent<ProjectileView>(), "wallMask", WallMask));
+            EditPrefab(nail, go => { UiKit.SetMask(go.GetComponent<ProjectileView>(), "wallMask", WallMask); UiKit.Set(go.GetComponent<ProjectileView>(), "art", go.GetComponent<SpriteRenderer>()); });
             if (!AssetDatabase.LoadAssetAtPath<GameObject>(arrow)) AssetDatabase.CopyAsset(nail, arrow);
             EditPrefab(arrow, go =>
             {
@@ -82,6 +83,12 @@ namespace FotF.EditorTools.Build
             var circle = Sprite("Circle", explosion.transform, CircleSprite, Vector2.zero, new Color(0.97f, 0.46f, 0.13f, 0.7f), 1f, 40);
             UiKit.Set(explosion.AddComponent<ExplosionFxView>(), "circle", circle);
             Save(explosion, "FX/fx_explosion");
+
+            // носитель покадровых эффектов (FxAnimation из PixelLab /vfx): искры, вспышки, облачка, взрыв
+            var fxSprite = Go("fx_sprite", null);
+            var fxSr = fxSprite.AddComponent<SpriteRenderer>(); fxSr.sortingOrder = 30;
+            UiKit.Set(fxSprite.AddComponent<SpriteFxView>(), "sprite", fxSr);
+            Save(fxSprite, "FX/fx_sprite");
 
             var chain = Go("fx_chain", null);
             var line = chain.AddComponent<LineRenderer>();

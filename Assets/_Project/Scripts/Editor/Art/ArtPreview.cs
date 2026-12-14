@@ -45,6 +45,26 @@ namespace FotF.EditorTools.Art
             Debug.Log("[Art] снимки: Logs/art_preview.png, Logs/art_preview_rooms.png");
         }
 
+        /// <summary>Снимок убежища без Play: общий план острова лобби и крупный кадр у костра → Logs/refuge_*.png.</summary>
+        [MenuItem("FotF/Арт/Снимок убежища")]
+        public static void RefugeShot()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Refuge.unity", OpenSceneMode.Single);
+            var main = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)[0];
+            foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) c.enabled = false;
+            Shot(new Vector3(0, 0.6f, -10), 8.6f, "Logs/refuge_wide.png", main);
+            Shot(new Vector3(0, 0.5f, -10), 5.2f, "Logs/refuge_close.png", main);
+            Shot(new Vector3(0, 7.5f, -10), 4.5f, "Logs/refuge_portal.png", main);
+            Debug.Log("[Art] убежище: Logs/refuge_wide.png, refuge_close.png, refuge_portal.png");
+        }
+
+        public static void BatchRefuge()
+        {
+            FotF.EditorTools.Build.SliceBuilder.BuildAll();
+            RefugeShot();
+            EditorApplication.Exit(0);
+        }
+
         static GameObject Place(string rel, Vector2 pos, bool full = false)
         {
             var path = full ? rel : P + rel + ".prefab";
@@ -67,13 +87,17 @@ namespace FotF.EditorTools.Art
             return go;
         }
 
-        static void Shot(Vector3 pos, float size, string file)
+        static void Shot(Vector3 pos, float size, string file, Camera like = null)
         {
             var camGo = new GameObject("PreviewCam");
             var cam = camGo.AddComponent<Camera>();
+            if (like) cam.CopyFrom(like);                                  // настройки камеры сцены (2D-рендерер со светом)
+            cam.enabled = false;
             cam.orthographic = true; cam.orthographicSize = size; cam.transform.position = pos;
             cam.backgroundColor = new Color32(0x18, 0x14, 0x25, 0xff); cam.clearFlags = CameraClearFlags.SolidColor;
-            camGo.AddComponent<UniversalAdditionalCameraData>();
+            var data = camGo.AddComponent<UniversalAdditionalCameraData>();
+            var likeData = like ? like.GetComponent<UniversalAdditionalCameraData>() : null;
+            if (likeData) { data.renderPostProcessing = likeData.renderPostProcessing; }
             int w = 1280, h = 720;
             var rt = new RenderTexture(w, h, 24); cam.targetTexture = rt;
             var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;

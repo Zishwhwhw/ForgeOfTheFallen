@@ -116,6 +116,12 @@ namespace FotF.View.Heroes
             HeroSetup.ApplyStats(State, _stats, maxHpGain);
         }
 
+        /// <summary>Живая примерка в убежище (GDD §4.3): прицел в точку, спуск и навык — от HubDirector, а не от игрока.</summary>
+        public Vector2? DemoAimPoint { get; set; }
+        public bool DemoFire { get; set; }
+        bool _demoSkill, _demoFirePrev;
+        public void DemoSkill() => _demoSkill = true;
+
         /// <summary>Убежище: герой стоит с пустыми руками, пока игрок не выбрал его у постамента.</summary>
         public void Disarm()
         {
@@ -194,7 +200,7 @@ namespace FotF.View.Heroes
             bool control = !InputLocked && !_frozen;
             _moveInput = control ? Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f) : Vector2.zero;
             Vector2 screen = _aim.ReadValue<Vector2>();
-            AimWorldPoint = worldCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -worldCamera.transform.position.z));
+            AimWorldPoint = DemoAimPoint ?? (Vector2)worldCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -worldCamera.transform.position.z));
             Vector2 toAim = AimWorldPoint - (Vector2)transform.position;
             if (toAim.sqrMagnitude > 0.01f) _aimDir = toAim.normalized;
             if (FotF.View.Run.GameSession.Settings.AssistAim) _aimDir = AssistAim(_aimDir);
@@ -211,17 +217,25 @@ namespace FotF.View.Heroes
                 _dashDir = _moveInput.sqrMagnitude > 0.01f ? _moveInput.normalized : _aimDir;
                 WeaponDriver.OnDash(State, mods);
                 Dashed?.Invoke();
+                var lib = CombatContext.Current ? CombatContext.Current.FxLib : null;
+                if (lib) CombatContext.Fx(lib.dashDust, (Vector2)transform.position + _dashDir * -0.3f, 0f, 1f, 3);
                 FotF.View.Audio.AudioDirector.Sfx("dash");
             }
             if (control && _bomb != null && _bomb.WasPressedThisFrame()) ThrowBomb();
             if (control && _potion != null && _potion.WasPressedThisFrame()) DrinkPotion();
-            if (control && _skill != null && _skill.WasPressedThisFrame() && HeroAbilities.TryUseSkill(State, Abilities)) UseSkill();
+            bool skillPressed = (control && _skill != null && _skill.WasPressedThisFrame()) || _demoSkill;
+            _demoSkill = false;
+            if (skillPressed && HeroAbilities.TryUseSkill(State, Abilities)) UseSkill();
             if (control && _ult != null && _ult.WasPressedThisFrame() && HeroAbilities.TryUseUltimate(State, Abilities, _spec.UltimateCooldown)) UseUltimate();
             DashSpecial();
 
             // оружие: активный слот получает спуск, второй — только перезарядку/остывание
-            bool fireOk = control && !State.IsDashing;
-            var input = new TriggerInput(fireOk && _fire.IsPressed(), fireOk && _fire.WasPressedThisFrame(), _fire.WasReleasedThisFrame(), _aimDir.Deg());
+            bool fireOk = (control || DemoAimPoint.HasValue) && !State.IsDashing;
+            bool held = DemoAimPoint.HasValue ? DemoFire : _fire.IsPressed();
+            bool down = DemoAimPoint.HasValue ? DemoFire && !_demoFirePrev : _fire.WasPressedThisFrame();
+            bool up = DemoAimPoint.HasValue ? !DemoFire && _demoFirePrev : _fire.WasReleasedThisFrame();
+            _demoFirePrev = DemoFire;
+            var input = new TriggerInput(fireOk && held, fireOk && down, up, _aimDir.Deg());
             var plan = WeaponDriver.Tick(State, State.ActiveWeapon, mods, input, dt, _rng);
             WeaponDriver.Tick(State, State.Weapons[1 - State.ActiveSlot], mods, new TriggerInput(false, false, false, 0f), dt, _rng);
             if (plan != null) weapon.Execute(plan, Team);
@@ -373,6 +387,12 @@ namespace FotF.View.Heroes
         {
             if (State.IsDead || amount <= 0) return;
             State.Hp = Mathf.Min(State.MaxHp, State.Hp + Mathf.RoundToInt(amount * Mods.PotionHealMultiplier));
+            var lib = CombatContext.Current ? CombatContext.Current.FxLib : null;
+            if (lib && lib.heal)
+            {   // зелёные искры лечения идут за героем
+                var fx = CombatContext.Fx(lib.heal, transform.position + Vector3.up * 0.5f, 0f, 1f, 31);
+                if (fx) fx.transform.SetParent(transform, true);
+            }
         }
 
         public void AddMana(int amount) => Vitals.AddMana(State, amount);

@@ -31,6 +31,7 @@ MonoBehaviour:
   meleeRadius: 1.3
   meleeArcDegrees: 120
   cutsProjectiles: 0
+  projectileLook: {fileID: 11400000, guid: 5451400cd99cc204989a274de5e13b05, type: 2}
   statusChance: 0
   special:
     type: Charge

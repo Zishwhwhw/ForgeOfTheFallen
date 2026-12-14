@@ -14,6 +14,8 @@ namespace FotF.View.Combat
     public sealed class ProjectileView : MonoBehaviour
     {
         [SerializeField] LayerMask wallMask;
+        [Tooltip("Спрайт снаряда: его кадры подменяет SetLook (снаряды стихий, стрела, дробь)")]
+        [SerializeField] SpriteRenderer art;
         [Tooltip("Радиус поиска цели самонаводящимся снарядом, юниты")]
         [SerializeField] float homingRange = 7f;
 
@@ -29,6 +31,18 @@ namespace FotF.View.Combat
         static readonly List<Collider2D> Near = new List<Collider2D>();
 
         public Team Team => _team;
+        FotF.Data.FxAnimation _look; float _lookT;
+
+        /// <summary>Вид снаряда — покадровая анимация вместо спрайта префаба (рисуется остриём вправо).</summary>
+        public void SetLook(FotF.Data.FxAnimation look)
+        {
+            if (!look || look.frames.Length == 0) return;
+            if (!art) art = GetComponentInChildren<SpriteRenderer>();
+            _look = look; _lookT = 0f;
+            if (!art) return;
+            art.sprite = look.Frame(0f); art.color = Color.white;
+            if (art.transform != transform) art.transform.localScale = Vector3.one * look.scale;     // корень не трогаем — на нём коллайдер
+        }
 
         void Awake() { _body = GetComponent<Rigidbody2D>(); }
 
@@ -89,6 +103,7 @@ namespace FotF.View.Combat
         void Update()
         {
             _lifeLeft -= Time.deltaTime;
+            if (_look && art) { _lookT += Time.deltaTime; art.sprite = _look.Frame(_lookT); }
             if (_lifeLeft <= 0f) { Expire(); return; }
             if (!_fromEnemy && _shot.HomingTurnRate > 0f) Home(Time.deltaTime);
         }
@@ -146,6 +161,8 @@ namespace FotF.View.Combat
                 Apply();
                 return;
             }
+            var lib = CombatContext.Current ? CombatContext.Current.FxLib : null;
+            if (lib) CombatContext.Fx(_fromEnemy ? lib.wallHit : (_look ? lib.HitFor(_shot.Hit.Elements) : lib.wallHit), transform.position, Random.Range(0f, 360f), 1f, 45);
             Expire();
         }
 

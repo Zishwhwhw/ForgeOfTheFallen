@@ -46,7 +46,9 @@ namespace FotF.EditorTools.Art
             if (AssetDatabase.IsValidFolder(Sprites + "/Heroes/Mage") && BuildHeroSet(Sprites + "/Heroes/Mage", "hero_mage", "anim_mage")) sets++;
             weapons = WireWeapons();
             WireItems();
+            int fx = WireFx();
             AssetDatabase.SaveAssets();
+            Debug.Log($"[Art] эффектов подключено: {fx}");
             Debug.Log($"[Art] наборов анимаций: {sets}, оружия подключено: {weapons}");
         }
 
@@ -193,6 +195,93 @@ namespace FotF.EditorTools.Art
         }
 
         /// <summary>Иконки предметов (ItemPickupView): Art/Sprites/Pickups/*.png → ConsumableDefinition.icon.</summary>
+        // ---------- Эффекты (PixelLab /vfx → Tools/art/place_vfx.py) ----------
+
+        /// <summary>Лента эффекта → поле FxLibrary. Вид снаряда для семейств без стихии — WeaponFamily → файл.</summary>
+        static readonly (string file, string slot)[] FxSlots =
+        {
+            ("fx_explosion", "explosion"), ("fx_hit_spark", "hitSpark"), ("fx_wall_hit", "wallHit"), ("fx_muzzle_flash", "muzzleFlash"),
+            ("fx_death_puff", "deathPuff"), ("fx_dash_dust", "dashDust"), ("fx_heal", "heal"), ("fx_pickup_sparkle", "pickupSparkle"),
+            ("fx_fire_bolt", "fireBolt"), ("fx_frost_shard", "frostShard"), ("fx_spark_bolt", "sparkBolt"), ("fx_storm_orb", "stormOrb"),
+            ("fx_enemy_bolt", "enemyBolt"), ("fx_fire_hit", "fireHit"), ("fx_frost_hit", "frostHit"), ("fx_shock_hit", "shockHit"),
+            ("fx_arrow", null), ("fx_pellet", null),
+        };
+
+        [System.Serializable] class FxJobSize { public int w, h; }
+        [System.Serializable] class FxJobAnchor { public float x, y; }
+        [System.Serializable] class FxJob { public FxJobSize canvas; public int fps; public bool loop; public FxJobAnchor anchor; }
+
+        static int WireFx()
+        {
+            const string dataDir = "Assets/_Project/Data/FX";
+            if (!AssetDatabase.IsValidFolder(dataDir)) AssetDatabase.CreateFolder("Assets/_Project/Data", "FX");
+            var lib = AssetDatabase.LoadAssetAtPath<FxLibrary>(dataDir + "/fx_library.asset");
+            if (!lib) { lib = ScriptableObject.CreateInstance<FxLibrary>(); AssetDatabase.CreateAsset(lib, dataDir + "/fx_library.asset"); }
+            var so = new SerializedObject(lib);
+            var anims = new Dictionary<string, FxAnimation>();
+            foreach (var (file, slot) in FxSlots)
+            {
+                var png = $"{Sprites}/VFX/{file}.png";
+                var jobPath = Path.Combine(Application.dataPath, "..", "ArtSource", "raw", "pixellab", "vfx_v1", file, "job.json");
+                if (!File.Exists(png) || !File.Exists(jobPath)) continue;
+                var job = JsonUtility.FromJson<FxJob>(File.ReadAllText(jobPath));
+                int W = (job.canvas.w + 7) / 8 * 8, H = (job.canvas.h + 7) / 8 * 8;
+                float ax = job.anchor != null ? job.anchor.x : job.canvas.w * 0.5f, ay = job.anchor != null ? job.anchor.y : job.canvas.h * 0.5f;
+                var pivot = new Vector2((ax + (W - job.canvas.w) / 2) / W, 1f - (ay + (H - job.canvas.h) / 2) / H);
+                if (file == "fx_muzzle_flash") pivot.x = 0f;                     // вспышка растёт от дула вперёд, а не вокруг него
+                var frames = SliceFx(png, W, H, pivot);
+                var path = $"{dataDir}/{file}.asset";
+                var anim = AssetDatabase.LoadAssetAtPath<FxAnimation>(path);
+                if (!anim) { anim = ScriptableObject.CreateInstance<FxAnimation>(); AssetDatabase.CreateAsset(anim, path); }
+                anim.id = file; anim.frames = frames; anim.fps = Mathf.Max(1, job.fps); anim.loop = job.loop;
+                EditorUtility.SetDirty(anim);
+                anims[file] = anim;
+                if (slot != null) so.FindProperty(slot).objectReferenceValue = anim;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(lib);
+            foreach (var guid in AssetDatabase.FindAssets("t:GameDatabase"))
+            {
+                var db = AssetDatabase.LoadAssetAtPath<GameDatabase>(AssetDatabase.GUIDToAssetPath(guid));
+                db.fx = lib; EditorUtility.SetDirty(db);
+                foreach (var w in db.weapons)
+                {
+                    if (!w) continue;
+                    string look = w.family == WeaponFamily.Bow || w.family == WeaponFamily.Crossbow ? "fx_arrow"
+                                : w.family == WeaponFamily.Shotgun ? "fx_pellet" : null;
+                    w.projectileLook = look != null && anims.TryGetValue(look, out var a) ? a : null;
+                    EditorUtility.SetDirty(w);
+                }
+            }
+            return anims.Count;
+        }
+
+        /// <summary>Горизонтальная лента кадров W×H → спрайты с общей опорой (якорь эффекта).</summary>
+        static Sprite[] SliceFx(string path, int w, int h, Vector2 pivot)
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.spriteImportMode = SpriteImportMode.Multiple;
+            var tex = new Texture2D(2, 2); tex.LoadImage(File.ReadAllBytes(path));
+            int n = Mathf.Max(1, tex.width / w); Object.DestroyImmediate(tex);
+            var factory = new SpriteDataProviderFactories(); factory.Init();
+            var dp = factory.GetSpriteEditorDataProviderFromObject(importer); dp.InitSpriteEditorDataProvider();
+            var old = dp.GetSpriteRects().ToDictionary(r => r.name, r => r.spriteID);
+            var baseName = Path.GetFileNameWithoutExtension(path);
+            var rects = new List<SpriteRect>();
+            for (int i = 0; i < n; i++)
+            {
+                var name = $"{baseName}_{i:00}";
+                rects.Add(new SpriteRect { name = name, rect = new Rect(i * w, 0, w, h), alignment = SpriteAlignment.Custom, pivot = pivot,
+                                           spriteID = old.TryGetValue(name, out var id) ? id : GUID.Generate() });
+            }
+            dp.SetSpriteRects(rects.ToArray());
+            dp.GetDataProvider<ISpriteNameFileIdDataProvider>()?.SetNameFileIdPairs(rects.Select(r => new SpriteNameFileIdPair(r.name, r.spriteID)));
+            dp.Apply();
+            importer.SaveAndReimport();
+            var sprites = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToDictionary(s => s.name);
+            return rects.Select(r => sprites[r.name]).ToArray();
+        }
+
         static void WireItems()
         {
             var map = new Dictionary<string, string>

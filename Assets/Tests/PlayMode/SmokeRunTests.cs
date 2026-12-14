@@ -61,15 +61,27 @@ namespace FotF.Tests.PlayMode
             ShotWide("hub_wide", Vector3.zero, 9.5f);
             yield return CheckAnimates("герой в убежище");
 
-            // пустые руки до выбора героя; E у постамента — стартовое оружие в руках
+            // выбор героя (GDD §4.3): панель открыта, примерка — герой встал с оружием и бьёт манекен; листание; «Выбрать»
             var hub = Object.FindAnyObjectByType<HubDirector>();
-            var hubHero = Object.FindAnyObjectByType<HeroController>();
-            Assert.IsTrue(hubHero.State.ActiveWeapon.IsEmpty, "в убежище герой с оружием до выбора");
-            var ped = Object.FindObjectsByType<HeroPedestalView>(FindObjectsSortMode.None).First(p => p.Hero && p.Hero.id == "hero.knight");
-            Invoke(hub, "OnPedestal", ped);
-            yield return Wait(0.3f);
-            hubHero = Object.FindAnyObjectByType<HeroController>();
-            Assert.IsFalse(hubHero.State.ActiveWeapon.IsEmpty, "после выбора у постамента нет стартового оружия");
+            var selectView = Object.FindAnyObjectByType<HeroSelectView>();
+            Assert.IsTrue(selectView && selectView.IsOpen, "«Играть» должно открывать выбор героя");
+            var demo = Object.FindAnyObjectByType<HeroController>();
+            Assert.IsNotNull(demo, "нет героя на примерке");
+            Assert.IsFalse(demo.State.ActiveWeapon.IsEmpty, "на примерке герой без оружия");
+            yield return Wait(1.6f);
+            yield return ShotScreen("select_knight");
+            Invoke(hub, "Browse", 1);
+            yield return Wait(1.6f);
+            yield return ShotScreen("select_mage");
+            Invoke(hub, "Browse", 0);
+            yield return Wait(0.5f);
+            Invoke(hub, "ChooseBrowsed");
+            yield return Wait(0.5f);
+            Assert.IsFalse(selectView.IsOpen, "после выбора панель не закрылась");
+            var hubHero = Object.FindObjectsByType<HeroController>(FindObjectsSortMode.None).Single();
+            Assert.IsFalse(hubHero.InputLocked, "выбранным героем нельзя управлять");
+            Assert.IsFalse(hubHero.State.ActiveWeapon.IsEmpty, "выбранный герой без оружия");
+            Shot("hub_chosen");
             yield return GripSheet(hubHero);
 
             // ── забег ──
@@ -250,6 +262,24 @@ namespace FotF.Tests.PlayMode
             var tex = new Texture2D(w, h, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply();
             RenderTexture.active = null; cam.targetTexture = prev; Object.Destroy(rt);
             return tex;
+        }
+
+        /// <summary>
+        /// Кадр вместе с интерфейсом. В batchmode нет «конца кадра» (WaitForEndOfFrame и ScreenCapture зависают),
+        /// поэтому оверлейные канвасы на кадр переводятся в Screen Space Camera и рендерятся камерой.
+        /// </summary>
+        IEnumerator ShotScreen(string name)
+        {
+            var cam = Camera.main;
+            if (!cam || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) yield break;
+            var overlays = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)
+                                 .Where(c => c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay).ToArray();
+            var orders = overlays.Select(c => c.sortingOrder).ToArray();
+            foreach (var c in overlays) { c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = cam; c.planeDistance = 1f; c.sortingOrder = 1000 + c.sortingOrder; }
+            yield return null;                                                        // канвасы перестраиваются под камеру
+            Canvas.ForceUpdateCanvases();
+            Shot(name);
+            for (int i = 0; i < overlays.Length; i++) { overlays[i].renderMode = RenderMode.ScreenSpaceOverlay; overlays[i].sortingOrder = orders[i]; }
         }
 
         void ShotWide(string name, Vector3 center, float size)

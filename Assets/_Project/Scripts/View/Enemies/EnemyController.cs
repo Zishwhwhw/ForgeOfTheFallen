@@ -249,11 +249,14 @@ namespace FotF.View.Enemies
             if (r.Outcome == HitOutcome.Blocked) { ShowNumber(0, false); return; }      // щит/неуязвимость: без цифры урона
             ShowNumber(r.Dealt + r.Absorbed, hit.IsCrit);
             if (flash) flash.Flash();
+            CombatContext.HitFx(BodyCenter, hit.Payload.Elements);
             if (hit.Payload.HitStop) GameFeel.HeavyHit();
             if (r.Killed) { Die(); return; }
             if (hit.Payload.Knockback > 0f)
                 _knockback += Geometry.Knockback(hit.SourcePosition.ToVec(), self.ToVec(), hit.Payload.Knockback, hit.Payload.KnockbackMaxDistance).ToVector();
         }
+
+        Vector2 BodyCenter => bodyCollider ? (Vector2)bodyCollider.bounds.center : (Vector2)transform.position;
 
         void ShowNumber(int amount, bool crit)
         {
@@ -272,6 +275,8 @@ namespace FotF.View.Enemies
             Active.Remove(this);
             if (death) { if (body) body.enabled = false; death.Play(); }
             else if (body) body.Play("death", true);
+            var lib = CombatContext.Current ? CombatContext.Current.FxLib : null;
+            if (lib) CombatContext.Fx(lib.deathPuff, BodyCenter, 0f, 1f, 35);
             GameFeel.KillPause();                     // GDD §10.2: микропауза на убийстве
             FotF.View.Audio.AudioDirector.Sfx("kill");
             SpreadStatuses();

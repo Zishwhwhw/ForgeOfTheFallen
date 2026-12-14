@@ -31,10 +31,11 @@ namespace FotF.EditorTools.Art
             // и после смены размера файла старый прямоугольник выходит за текстуру — спрайт пропадает. Только для новых файлов и Refuge,
             // чтобы не сменить fileID спрайтов, на которые уже ссылаются префабы.
             var file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
-            bool strip = file.EndsWith("_side") || file.EndsWith("_east") || file.EndsWith("_south") || file.EndsWith("_north");
-            if (!strip && (importer.importSettingsMissing || assetPath.Contains("/Sprites/Refuge/")))
+            bool strip = file.EndsWith("_side") || file.EndsWith("_east") || file.EndsWith("_south") || file.EndsWith("_north")
+                         || assetPath.Contains("/Sprites/VFX/fx_");                                       // ленты эффектов режет ArtWiring.SliceFx
+            if (!strip && (importer.importSettingsMissing || assetPath.Contains("/Sprites/Refuge/") || assetPath.Contains("/Sprites/Dungeon/")))
                 importer.spriteImportMode = SpriteImportMode.Single;
-            if (assetPath.Contains("/Sprites/Env/") || assetPath.EndsWith("_water.png"))
+            if (assetPath.Contains("/Sprites/Env/") || assetPath.EndsWith("_water.png") || file.StartsWith("dg_bars") || file.StartsWith("dg_carpet"))
             {   // плитки окружения рисуются SpriteRenderer в режиме Tiled — нужен прямоугольный меш
                 var settings = new TextureImporterSettings(); importer.ReadTextureSettings(settings);
                 settings.spriteMeshType = SpriteMeshType.FullRect; importer.SetTextureSettings(settings);
