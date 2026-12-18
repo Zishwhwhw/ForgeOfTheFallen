@@ -1,8 +1,10 @@
-# Сборка среза в Unity после ветки `feature/slice-logic`
+# Архивный план полного забега в 2D
+
+Для первой версии 2.5D использовать [план ForgeArena](NEXT_SESSION_UNITY.md). Ниже сохранена последовательность для исходного проекта.
 
 Код написан на Mac без Unity. Проверено: Logic — 97 EditMode-тестов через `Tools/logic-harness/run.sh`;
 Data/View/Editor — компиляция против заглушек Unity API (`Tools/logic-harness/check-unity-code.sh`). **В Unity не запускалось.**
-Порядок ниже — сверху вниз; после каждого блока — Play и Console. Ошибки присылать Claude целиком (текст Console + шаги).
+Порядок ниже — сверху вниз; после каждого блока — Play и Console. Для каждой ошибки сохранить полный отчёт (текст Console + шаги).
 
 ## 0. Открыть проект
 1. `git fetch && git checkout feature/slice-logic`, открыть в Unity 6000.6.7f1.

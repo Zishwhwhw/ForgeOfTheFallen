@@ -6,7 +6,7 @@ namespace FotF.Logic.Fusion
 {
     public enum Dominance { A, B, Middle }
 
-    /// <summary>Числа сплава. В GDD заданы только шанс джекпота (2–3%) и порог −10%; веса — калибровать (вопрос владельцу).</summary>
+    /// <summary>Числа сплава. Правила в GDD §6.2, параметры в fusion.json.</summary>
     public readonly struct FusionRules
     {
         /// <summary>Доля статов доминирующего родителя при доминанте A или B (калибровать).</summary>
@@ -70,7 +70,7 @@ namespace FotF.Logic.Fusion
 
             if (jackpot)
             {
-                // «100% статов обоих» — трактовка до решения владельца: урон и крит складываются, темп — лучший, мана — меньшая
+                // «100% статов обоих» — GDD §6.2: урон и крит складываются, темп — лучший, мана — меньшая
                 h.Damage = a.Damage + b.Damage;
                 h.CritChance = Math.Min(1f, a.CritChance + b.CritChance);
                 h.AttacksPerSecond = Math.Max(a.AttacksPerSecond, b.AttacksPerSecond);
@@ -93,7 +93,7 @@ namespace FotF.Logic.Fusion
             // статус: стихии обоих переходят всегда, шанс — лучший из родителей (Обрез + Посох углей → дробь с горением, GDD §6.5)
             h.StatusChance = Math.Max(a.StatusChance, b.StatusChance);
             // спецмеханики формы атаки (перегрев, натяжение, очередь, взрыв, самонаводка…) — от родителя, давшего тип атаки.
-            // Трактовка до решения владельца: в примере §6.5 у «Огнедроби» нет взрыва посоха.
+            // В примере §6.5 у «Огнедроби» нет взрыва посоха.
             foreach (var sp in rare.Specials) h.Specials.Add(sp.Clone());
             if (h.AttackType == AttackType.Melee) h.ManaCost = 0;        // GDD §5.3: ближнее без снаряда — 0 маны
 

@@ -1,14 +1,14 @@
 # Forge of the Fallen — инструкции для агентов (Claude Code, Codex, Gemini)
 
-Игра: Forge of the Fallen (репозиторий ForgeOfTheFallen, бывш. FrankenArms) — Unity 6 2D top-down roguelike со сплавом двух оружий. Владелец — геймдизайнер и финальный судья качества.
+Игра: Forge of the Fallen (репозиторий ForgeOfTheFallen, бывш. FrankenArms) — Unity 6 2.5D top-down roguelike со сплавом двух оружий. Владелец — геймдизайнер и финальный судья качества.
 
 ## Читать перед работой
-1. `Docs/GDD.md` — единственный источник геймдизайна. Работаем по §2 (вертикальный срез).
+1. `Docs/GDD.md` — единственный источник геймдизайна. Работаем по §2.0 (одна комната).
 2. `Docs/ARCHITECTURE.md` — слои, сцены, папки. Обязательно.
-3. `Research/07_ART_BIBLE_SPEC.md` — для любого арта.
+3. `Research/07_ART_BIBLE_SPEC.md` — архив 2D. Для 2.5D см. GDD §10.1.
 4. `Docs/DECISIONS.md`, `Docs/WORKBOARD.md`.
 5. `Docs/SESSION_CONTEXT.md` — где остановилась прошлая сессия, открытые вопросы, техфакты. Обновляй в конце своей сессии.
-Архив, не источник истины: тег `legacy-prototype`, `Docs/FrankenArms_GDD_RU.html`, `Research/*`.
+Архив, не источник истины: тег `legacy-prototype`, `Docs/Archive/FrankenArms_GDD_RU.html`, `Research/*`.
 
 ## Главные правила
 - **Сцены и префабы, не спавн кодом.** Всё видимое собирается в редакторе и правится в Inspector; код только инстанцирует готовые префабы. Никаких сцен/UI из `new GameObject` в `Start()` (п.141, G7).

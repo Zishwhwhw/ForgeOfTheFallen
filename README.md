@@ -1,13 +1,25 @@
 # Forge of the Fallen
 
-2D top-down roguelike на Unity 6: сплавляешь два оружия в кузнице падшего кузнеца и спускаешься к его Сердцу.
-Репозиторий: github.com/Zishwhwhw/ForgeOfTheFallen (раньше FrankenArms).
+В кузнице можно сплавить Обрез и Посох углей. Положи первым Обрез и получишь огненную дробь. Начни с посоха и сохранишь взрыв огненного шара. Цель первой версии — дать игроку проверить оба варианта в одной комнате.
 
-- Геймдизайн: [`Docs/GDD.md`](Docs/GDD.md)
-- Архитектура: [`Docs/ARCHITECTURE.md`](Docs/ARCHITECTURE.md)
-- Правила для агентов: [`AGENTS.md`](AGENTS.md)
-- Решения и лицензии: [`Docs/DECISIONS.md`](Docs/DECISIONS.md)
-- Исследования (видео, арт-референсы, инструменты, art bible): [`Research/`](Research)
-- Старый прототип: тег `legacy-prototype`
+**Windows · Unity 6000.6.7f1 · URP · C#**
 
-Unity: 6000.x, Universal 2D (URP 2D). Цель — Windows PC (Steam). Вертикальный срез — середина января 2027.
+Сейчас в репозитории есть прототип GreyBox в 2D и игровая логика. Следующий этап — арена 2.5D с объёмными моделями и фиксированной камерой сверху под углом. Играбельной сборки этой арены пока нет.
+
+## С чего начать
+
+1. [Первый плейтест и правила сплава](Docs/GDD.md) — §2.0 и §6.
+2. [Сборка арены на Windows](Docs/howto/NEXT_SESSION_UNITY.md) и [архитектура](Docs/ARCHITECTURE.md).
+3. [Текущее состояние](Docs/SESSION_CONTEXT.md), [решения и лицензии](Docs/DECISIONS.md), [правила разработки](AGENTS.md).
+
+## Проверки без Unity
+
+Из корня проекта с Python 3 и .NET SDK 8 выполните команды ниже. Последняя проверяет совместимость со стендом API. Сцены и префабы проверяются в редакторе.
+
+```powershell
+python Tools/data/validate_balance.py
+python Tools/data/check_so_fields.py
+python -m unittest discover -s Tools/data
+dotnet test Tools/logic-harness/FotF.Logic.Tests.csproj
+dotnet build Tools/logic-harness/FotF.UnityCode.csproj
+```
