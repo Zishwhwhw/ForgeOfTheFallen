@@ -9,7 +9,7 @@ namespace UnityEngine
     public class Object
     {
         public string name { get; set; }
-        public int GetInstanceID() => 0;
+        public EntityId GetEntityId() => default;
         public static implicit operator bool(Object o) => !ReferenceEquals(o, null);
         public static T Instantiate<T>(T original) where T : Object => original;
         public static T Instantiate<T>(T original, Vector3 position, Quaternion rotation) where T : Object => original;
@@ -23,6 +23,7 @@ namespace UnityEngine
         public static T[] FindObjectsByType<T>(FindObjectsSortMode mode) where T : Object => null;
         public HideFlags hideFlags { get; set; }
     }
+    public struct EntityId : IEquatable<EntityId> { public bool Equals(EntityId other) => true; public override int GetHashCode() => 0; }
     public enum FindObjectsSortMode { None, InstanceID }
     [Flags] public enum HideFlags { None = 0, DontSave = 52 }
 

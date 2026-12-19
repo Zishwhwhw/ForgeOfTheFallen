@@ -54,7 +54,7 @@ namespace FotF.View.Boss
         void Awake()
         {
             _rb = GetComponent<Rigidbody2D>();
-            _rng = new SeededRandom(GetInstanceID());
+            _rng = new SeededRandom(GetEntityId().GetHashCode());
             Spec = Bridge.DataBridge.Boss(definition);
             GolemBrain.Init(State, Spec);
         }

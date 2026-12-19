@@ -78,7 +78,7 @@ namespace FotF.View.Enemies
             _rb = GetComponent<Rigidbody2D>();
             _groundLayer = gameObject.layer;
             if (!string.IsNullOrEmpty(flyingLayerName)) _flyingLayer = LayerMask.NameToLayer(flyingLayerName);
-            _rng = new SeededRandom(GetInstanceID());
+            _rng = new SeededRandom(GetEntityId().GetHashCode());
             if (beam) beam.enabled = false;
         }
 
